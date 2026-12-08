@@ -14,6 +14,19 @@ library(BenchPlot)
 
 A benchmark table works best when a reader can follow one method across several outcomes and then compare that method with its peers. Choose one identifier per configuration. For repeated labels, create a configuration ID and keep the method family as an annotation.
 
+## Install and load
+
+Install BenchPlot from GitHub with R 4.1 or later.
+
+```{r install, eval=FALSE}
+install.packages("remotes")  # once
+remotes::install_github("EthanShenx/BenchPlot")
+```
+
+```{r load}
+library(BenchPlot)
+```
+
 ## Define the comparison
 
 These are synthetic measurements of three search implementations on the same workload. Recall is bounded by 0 and 1. The experiment defines a latency budget of 80 milliseconds. Fixed reference bounds keep the normalized utilities comparable if a fourth implementation is added.
