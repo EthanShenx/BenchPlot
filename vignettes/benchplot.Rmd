@@ -1,0 +1,87 @@
+---
+title: "Comparing benchmark methods with BenchPlot"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Comparing benchmark methods with BenchPlot}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 3.6)
+library(BenchPlot)
+```
+
+A benchmark table works best when a reader can follow one method across several outcomes and then compare that method with its peers. Choose one identifier per configuration. For repeated labels, create a configuration ID and keep the method family as an annotation.
+
+## Define the comparison
+
+These are synthetic measurements of three search implementations on the same workload. Recall is bounded by 0 and 1. The experiment defines a latency budget of 80 milliseconds. Fixed reference bounds keep the normalized utilities comparable if a fourth implementation is added.
+
+```{r scores}
+d <- data.frame(
+  Method = c("Flat scan", "Graph search", "Coarse index"),
+  Index = c("Flat", "Graph", "Inverted"),
+  Recall = c(.99, .96, .87), Latency = c(75, 18, 12),
+  Memory = c(180, 420, NA)
+)
+limits <- list(Recall = c(0, 1), Latency = c(0, 80))
+d$Utility <- bench_aggregate(d, c("Recall", "Latency"), weights = c(2, 1),
+                             direction = c("maximize", "minimize"), bounds = limits)
+d
+```
+
+A utility of 1 means that all positive-weight metrics achieved their best reference value. With observed ranges, a constant metric contributes 0.5 to every complete row. Default aggregation propagates missing measurements from positive-weight metrics. Set `missing = "available"` to divide each row by the sum of its available weights. Report that choice because methods may then draw on different evidence. Zero-weight metrics contribute nothing.
+
+## Assign channels independently
+
+```{r table}
+p <- benchplot(d, "Method", order_by = "Utility", decreasing = TRUE) +
+  bench_annotation("Index") +
+  bench_group("Overall", "Utility", bench_geom_bar(TRUE), palette = "Purples",
+              bounds = list(Utility = c(0, 1))) +
+  bench_group("Retrieval", "Recall", bench_geom_bubble(TRUE),
+              size = "score", fill = "rank", parent = "Workload") +
+  bench_scale_size("Retrieval", limits = c(0, 1)) +
+  bench_group("Resource use", c("Latency", "Memory"), "bar",
+              direction = "minimize", parent = "Workload", palette = "Teals",
+              labels = c("Latency (ms)", "Memory (MB)"), bounds = limits["Latency"])
+p
+```
+
+The number beside each circle is the raw recall. A raw area of 0 occupies zero area and 1 occupies the maximum area. First place receives the dark end of the named rank palette. For resource use, longer bars indicate better efficiency. The `(min)` suffix identifies lower-is-better raw metrics. Missing values have their own text marker. Changing theme and guides leaves the numerical table intact.
+
+```{r audit}
+subset(bench_data(p), metric == "Latency",
+       select = c(method, direction, raw, normalized, rank))
+```
+
+## Extend one cell at a time
+
+A geometry list can combine marks under a single header. Supply a character path such as `parent = c("Evaluation", "Retrieval")` for deeper groups. Group and metric declaration order sets column order. Raw colour domains pool the metrics using that group's fill scale, so give quantities with different units separate raw scales.
+
+```{r custom}
+tick <- bench_geom_custom(function(cell) {
+  grid::segmentsGrob(x0 = .1, x1 = .1 + .8 * cell$length, y0 = .5, y1 = .5,
+                     gp = grid::gpar(col = cell$fill, lwd = 3))
+}, channels = c("length", "fill"))
+benchplot(d, "Method") +
+  bench_group("Retrieval", c("Recall", "Latency"),
+              geom = list(tick, bench_geom_rank()),
+              labels = c("Recall", "Latency rank"), direction = c("maximize", "minimize"),
+              bounds = limits) +
+  theme_bench(stripe = FALSE, border = TRUE) +
+  bench_legend(ncol = 2)
+```
+
+## Save and reproduce
+
+`bench_save(p, "table.pdf")` sizes the page for the figure. Set `width` in inches for a target journal column. When you reduce width the entire figure shrinks, including text. Check the result at the final printed size. For editable SVG text install **svglite**. For raster output use `bench_save(p, "table.png", dpi = 600)`.
+
+The installed package includes two complete scripts. Run the classifier example as follows.
+
+```{r gallery, eval=FALSE}
+source(system.file("examples", "classifiers.R", package = "BenchPlot"))
+print(classifiers)
+bench_save(classifiers, "classifiers.pdf")
+```

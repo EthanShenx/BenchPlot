@@ -1,0 +1,57 @@
+# BenchPlot
+
+BenchPlot is an R package for comparing methods across multiple metrics in a single aligned table. Each metric group specifies its geometry, score direction and visual channels. The renderer uses native grid graphics for editable figures.
+
+![Synthetic classification benchmark with utility bars, accuracy bubbles and resource columns](man/figures/classifiers.png)
+
+In this synthetic classifier example, numbers beside shapes are raw measurements. The overall bar is a weighted utility. Circle area shows the score on a fixed 0–1 scale and colour shows the within-metric rank. Resource bars grow with better efficiency. A missing recall measurement appears as `NA`. [Figure script](inst/examples/classifiers.R) · [PDF](man/figures/classifiers.pdf) · [SVG](man/figures/classifiers.svg)
+
+## Install
+
+```r
+# From GitHub (R >= 4.1)
+install.packages("remotes")
+remotes::install_github("EthanShenx/BenchPlot", build_vignettes = TRUE)
+```
+
+## Build a figure
+
+```r
+library(BenchPlot)
+
+d <- data.frame(
+  Method = c("A", "B", "C"), Backend = c("CPU", "GPU", "CPU"),
+  AUROC = c(.84, .93, .89), F1 = c(.79, .88, .82), Time = c(3, 8, NA)
+)
+
+p <- benchplot(d, "Method", order_by = "AUROC", decreasing = TRUE) +
+  bench_annotation("Backend") +
+  bench_group("Accuracy", c("AUROC", "F1"), bench_geom_bubble(TRUE),
+              size = "raw", fill = "rank") +
+  bench_scale_size("Accuracy", limits = c(0, 1)) +
+  bench_group("Resources", "Time", bench_geom_bar(TRUE),
+              direction = "minimize", palette = "Teals")
+p
+bench_data(p)
+bench_save(p, "benchmark.svg")
+```
+
+## Score semantics
+
+| Value | Definition |
+| --- | --- |
+| `raw` (alias `score`) | Original measurement in its own units. Optional cell labels show this value. |
+| `normalized` | Within-metric min–max transformation, reversed for minimize. Supply named `bounds` for a fixed reference across figures. An observed constant maps to 0.5. |
+| `rank` | Within-metric rank, best = 1. Competition ranking is the default. Ties can also use average or maximum rank. |
+
+Each group trains its own scales. Size and length default to normalized values. For absolute raw areas or lengths, choose `"raw"` and set common limits when comparing figures. `bench_aggregate()` creates explicit weighted utilities from normalized metrics. Its default propagates missing inputs. See the [worked vignette](vignettes/benchplot.Rmd) for the available-case option and a custom grid glyph.
+
+## Numerical optimization example
+
+![Synthetic solver comparison with method metadata, heatmap, bubbles, ranks and exact runtimes](man/figures/solvers.png)
+
+Residual colour shows within-column rank, bubble area shows success rate, and the two convergence columns show iteration rank and raw runtime respectively. [Figure script](inst/examples/solvers.R) · [PDF](man/figures/solvers.pdf) · [SVG](man/figures/solvers.svg)
+
+## Reproduce
+
+Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. Both examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](design/architecture.md) record the visual analysis, software choices and roadmap.

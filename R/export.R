@@ -32,8 +32,14 @@ bench_save <- function(plot, filename, width = NULL, height = NULL, dpi = 300) {
   tmp <- tempfile(".benchplot-", tmpdir = dir, fileext = paste0(".", ext))
   on.exit(unlink(tmp), add = TRUE)
   switch(ext,
-    pdf = grDevices::pdf(tmp, width, height, useDingbats = FALSE, paper = "special",
-                         bg = l$th$background),
+    pdf = {
+      if (capabilities("cairo")) {
+        grDevices::cairo_pdf(tmp, width, height, bg = l$th$background)
+      } else {
+        grDevices::pdf(tmp, width, height, useDingbats = FALSE, paper = "special",
+                       bg = l$th$background)
+      }
+    },
     svg = {
       if (requireNamespace("svglite", quietly = TRUE)) {
         svglite::svglite(tmp, width, height, bg = l$th$background)

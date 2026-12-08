@@ -1,0 +1,22 @@
+template:
+  bootstrap: 5
+reference:
+- title: Compose a table
+  contents:
+  - benchplot
+  - bench_group
+  - bench_annotation
+  - bench_geom_bar
+- title: Inspect and score
+  contents:
+  - bench_data
+  - bench_normalize
+  - bench_rank
+  - bench_aggregate
+- title: Style and export
+  contents:
+  - bench_scale_fill
+  - theme_bench
+  - bench_legend
+  - bench_grob
+  - bench_save
