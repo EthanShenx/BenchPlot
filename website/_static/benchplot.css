@@ -1,0 +1,19 @@
+/* BenchPlot additions to the unmodified scverse-doc theme. */
+.bd-article img {
+    background: white;
+    border-radius: .2rem;
+}
+.bd-article .figure {
+    margin: 1.25rem 0;
+}
+.bd-article table {
+    display: block;
+    overflow-x: auto;
+}
+.bd-article .highlight pre {
+    overflow-x: auto;
+}
+.bd-sidebar-primary .navbar-brand {
+    font-weight: 650;
+    letter-spacing: -.03em;
+}

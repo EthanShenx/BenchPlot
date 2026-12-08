@@ -1,0 +1,4 @@
+scverse-doc[theme]==0.6.1
+pydata-sphinx-theme==0.25.0
+Sphinx==9.2.0
+beautifulsoup4==4.15.0

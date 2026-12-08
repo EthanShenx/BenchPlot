@@ -13,3 +13,6 @@ docs/
 Rplots.pdf
 /pkgdown/index.html
 tests/testthat/_snaps/**/new-*
+
+.pkgdown/
+__pycache__/

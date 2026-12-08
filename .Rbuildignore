@@ -9,3 +9,6 @@
 ^man/figures$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^website$
+^tools/build_site\.py$
+^\.pkgdown$
