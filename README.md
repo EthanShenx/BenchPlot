@@ -44,6 +44,20 @@ bench_data(p)
 bench_save(p, "benchmark.svg")
 ```
 
+## Angles, categorical text and broken bars
+
+![Rotated labels, green one-stage entries, binary GPU marks and a broken runtime scale](man/figures/cell-controls.png)
+
+The runtime bars share a break from 20 to 925 seconds. Every observed endpoint stays visible, with its raw time printed beside the bar. Validation dots show values and held-out dots use area alone. Green text identifies single-stage training, and the GPU column distinguishes yes, no and missing. [Runnable example](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/cell-controls.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/cell-controls.svg)
+
+| Control | Example |
+| --- | --- |
+| Rotate bottom labels | `theme_bench(label_angle = 32.5)`. Negative angles lean the other way. |
+| Show yes/no as signs | `bench_annotation("GPU", binary = TRUE)`. Logical, yes/no and 1/0 values are accepted. |
+| Colour one category | `bench_annotation("Training", colours = c("One Stage" = "#238B45"))`. Other values use the theme ink. The same options work with `bench_geom_text()` in a metric group. |
+| Toggle raw values | `bench_geom_bubble(labels = FALSE)` hides dot values. `bench_geom_bar(labels = TRUE)` shows bar values. |
+| Omit an empty range | Use `length_by = "raw"` in the bar group, then add `bench_scale_length("Runtime", omit = c(20, 925))`. The interval is expressed in the units of the length channel. |
+
 ## Score semantics
 
 | Value | Definition |
@@ -62,4 +76,4 @@ Residual colour shows within-column rank, bubble area shows success rate, and th
 
 ## Reproduce
 
-Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. All three examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](https://github.com/EthanShenx/BenchPlot/blob/main/design/architecture.md) record the visual analysis, software choices and roadmap.
+Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. All four examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](https://github.com/EthanShenx/BenchPlot/blob/main/design/architecture.md) record the visual analysis, software choices and roadmap.

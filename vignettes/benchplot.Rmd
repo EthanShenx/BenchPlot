@@ -74,6 +74,26 @@ benchplot(d, "Method") +
   bench_legend(ncol = 2)
 ```
 
+## Style categories and use a broken length scale
+
+For a binary annotation, `binary = TRUE` displays logicals, yes/no, 1/0 or existing signs as `+` and `-`. Missing inputs use the theme's missing label. A named colour vector matches the original values exactly. Use a separate annotation call per column when the mappings differ. Categorical metrics can also be drawn inside a group with `bench_geom_text(colours = ...)`. Their values appear in the `raw_text` field of `bench_data()`.
+
+```{r controls, fig.alt="Search methods with green one-stage labels, GPU plus/minus signs, and an explicitly broken latency scale."}
+d$Training <- c("One Stage", "Two Stage", "One Stage")
+d$GPU <- c(FALSE, TRUE, NA)
+benchplot(d, "Method") +
+  bench_annotation("Training", colours = c("One Stage" = "#238B45")) +
+  bench_annotation("GPU", binary = TRUE) +
+  bench_group("Recall", "Recall", bench_geom_bubble(labels = FALSE),
+              bounds = list(Recall = c(0, 1))) +
+  bench_group("Runtime", "Latency", bench_geom_bar(labels = TRUE), length_by = "raw",
+              direction = "minimize", palette = "Oranges") +
+  bench_scale_length("Runtime", omit = c(20, 65), show = FALSE) +
+  theme_bench(label_angle = -35)
+```
+
+All runtime bars share the same baseline and retained intervals. The double slash marks the omitted 20–65 ms interval on crossing bars, and its limits appear with the column label. Choose an open interval containing no observed endpoints. To keep the full scale, omit the `omit` argument. The number printed beside a bar or circle always uses its raw value.
+
 ## Save and reproduce
 
 `bench_save(p, "table.pdf")` sizes the page for the figure. Set `width` in inches for a target journal column. When you reduce width the entire figure shrinks, including text. Check the result at the final printed size. For editable SVG text install **svglite**. For raster output use `bench_save(p, "table.png", dpi = 600)`.

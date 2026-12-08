@@ -128,7 +128,8 @@ draw_table <- function(plot, l, zoom) {
         cx <- x0 + (w - label_space) / 2
         if (geom$type == "text") {
           column <- l$text_columns[[k]]
-          label(column$label[r], cx, y, col = column$ink[r])
+          label(column$label[r], cx, y, size = if (column$missing[r]) .85 else 1,
+                col = column$ink[r])
           next
         }
         if (is.na(cells$raw[r])) {
