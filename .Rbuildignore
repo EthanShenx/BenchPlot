@@ -1,0 +1,11 @@
+^\.git
+^\.github$
+^_pkgdown\.yml$
+^docs$
+^design$
+^tools/gallery\.R$
+^LICENSE\.md$
+^README\.md$
+^man/figures$
+^.*\.Rproj$
+^\.Rproj\.user$

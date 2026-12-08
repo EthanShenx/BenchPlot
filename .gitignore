@@ -1,0 +1,15 @@
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.DS_Store
+.Rcheck/
+*.Rcheck/
+*.tar.gz
+inst/doc/
+doc/
+Meta/
+docs/
+Rplots.pdf
+/pkgdown/index.html
+tests/testthat/_snaps/**/new-*
