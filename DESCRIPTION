@@ -12,7 +12,7 @@ BugReports: https://github.com/EthanShenx/BenchPlot/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: grid, grDevices, tools, utils
-Suggests: knitr, pkgdown, rmarkdown, roxygen2, svglite, testthat (>= 3.0.0), vdiffr
+Suggests: knitr, pkgdown, ragg, rmarkdown, roxygen2, svglite, testthat (>= 3.2.0), vdiffr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 RoxygenNote: 7.3.2

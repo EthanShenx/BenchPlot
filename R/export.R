@@ -31,11 +31,13 @@ bench_save <- function(plot, filename, width = NULL, height = NULL, dpi = 300) {
   height <- height %or% (width * l$h / l$w)
   tmp <- tempfile(".benchplot-", tmpdir = dir, fileext = paste0(".", ext))
   on.exit(unlink(tmp), add = TRUE)
+  previous <- grDevices::dev.cur()
   switch(ext,
     pdf = {
-      if (capabilities("cairo")) {
+      opened <- capabilities("cairo") && try_device(
         grDevices::cairo_pdf(tmp, width, height, bg = l$th$background)
-      } else {
+      )
+      if (!opened) {
         grDevices::pdf(tmp, width, height, useDingbats = FALSE, paper = "special",
                        bg = l$th$background)
       }
@@ -51,17 +53,32 @@ bench_save <- function(plot, filename, width = NULL, height = NULL, dpi = 300) {
     png = {
       args <- list(filename = tmp, width = width, height = height, units = "in",
                    res = dpi, bg = l$th$background)
-      if (capabilities("cairo")) args$type <- "cairo"
-      do.call(grDevices::png, args)
+      opened <- capabilities("cairo") && try_device(do.call(grDevices::png, c(args, type = "cairo")))
+      if (!opened) {
+        if (requireNamespace("ragg", quietly = TRUE)) {
+          ragg::agg_png(tmp, width, height, units = "in", res = dpi, background = l$th$background)
+        } else do.call(grDevices::png, args)
+      }
     }
   )
   device <- grDevices::dev.cur()
+  if (device == previous) abort("Unable to open the ", ext, " graphics device.")
   tryCatch({
     grid::grid.newpage()
     grid::grid.draw(grob)
-  }, finally = grDevices::dev.off(device))
+  }, finally = {
+    grDevices::dev.off(device)
+    if (previous %in% grDevices::dev.list()) grDevices::dev.set(previous)
+  })
   if (!file.exists(tmp) || file.size(tmp) == 0 || !file.rename(tmp, filename)) {
     abort("Could not publish the exported file.")
   }
   invisible(filename)
+}
+
+# Some R builds report Cairo support before loading its shared library.
+try_device <- function(open) {
+  before <- grDevices::dev.cur()
+  tryCatch(suppressWarnings(open), error = function(e) NULL)
+  grDevices::dev.cur() != before
 }

@@ -23,3 +23,22 @@ test_that("failed drawing preserves the destination and releases the device", {
   expect_identical(readLines(file), "previous")
   expect_identical(grDevices::dev.cur(), current)
 })
+
+test_that("unavailable Cairo falls back without closing an existing device", {
+  p <- benchplot(data.frame(id = 1, value = 1), "id") + bench_group("G", "value")
+  grDevices::pdf(NULL)
+  first <- grDevices::dev.cur()
+  grDevices::pdf(NULL)
+  second <- grDevices::dev.cur()
+  on.exit({ grDevices::dev.off(second); grDevices::dev.off(first) })
+  grDevices::dev.set(first)
+  expect_false(try_device(warning("shared library unavailable")))
+  expect_false(try_device(stop("failed to load")))
+  local_mocked_bindings(try_device = function(open) FALSE)
+  for (ext in c("pdf", "png")) {
+    path <- tempfile(fileext = paste0(".", ext))
+    expect_no_error(bench_save(p, path))
+    expect_gt(file.size(path), 100)
+    expect_identical(grDevices::dev.cur(), first)
+  }
+})
