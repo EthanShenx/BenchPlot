@@ -1,0 +1,147 @@
+#' Start a benchmark table
+#'
+#' @param data Wide data frame, one record per evaluated configuration.
+#' @param method Name of the unique, non-missing identifier column.
+#' @param order_by Optional input column to sort rows by. Ties retain input order
+#'   and missing values sort last. For best-first ordering set decreasing to
+#'   TRUE for a higher-is-better raw score.
+#' @param decreasing Logical sort direction.
+#' @return A benchplot specification. Add groups, scales, annotations, guides
+#'   and a theme with the plus operator.
+#' @examples
+#' d <- data.frame(Method = c("A", "B"), Accuracy = c(.85, .9))
+#' p <- benchplot(d, "Method") + bench_group("Quality", "Accuracy")
+#' bench_data(p)
+#' @export
+benchplot <- function(data, method, order_by = NULL, decreasing = FALSE) {
+  if (!is.data.frame(data) || !nrow(data)) abort("data must be a non-empty data frame.")
+  data <- as.data.frame(data)
+  strings(names(data), "Column names", unique = TRUE)
+  one_string(method, "method")
+  columns_exist(data, method)
+  id <- data[[method]]
+  if (!is.atomic(id) || !is.null(dim(id)) || anyNA(id) ||
+      any(!nzchar(trimws(as.character(id)))) || anyDuplicated(as.character(id))) {
+    abort("Method identifiers must be unique and non-missing.")
+  }
+  flag(decreasing, "decreasing")
+  rows <- seq_len(nrow(data))
+  if (!is.null(order_by)) {
+    one_string(order_by, "order_by")
+    columns_exist(data, order_by)
+    key <- data[[order_by]]
+    if (!is.atomic(key) || !is.null(dim(key))) abort("Invalid sorting column.")
+    rows <- order(key, decreasing = decreasing, na.last = TRUE, method = "radix")
+  }
+  structure(list(data = data, method = method, rows = rows, groups = list(),
+                 annotations = character(), scales = list(), theme = list(),
+                 legend = list()), class = "benchplot")
+}
+
+component <- function(type, ...) structure(list(...), class = c(type, "bench_component"))
+
+#' Declare a group of metric columns
+#'
+#' @param name Unique displayed group name, also used to target scales.
+#' @param metrics Ordered numeric columns. Their order sets the displayed order.
+#' @param geom A geometry name or constructor, or a list with one per metric.
+#'   Supported names are bar, bubble, heatmap, text and rank.
+#' @param palette Named palette (Blues, Purples, Greens, Oranges, Greys, Teals)
+#'   or at least two R colours, from low to high numeric scale value.
+#' @param fill,size,length_by Visual channels mapped to "normalized", "rank" or
+#'   "raw". The alias "score" means raw. Size controls circle area and length_by
+#'   controls bar length. The default rank palette makes rank 1 the darkest.
+#' @param direction One or more metric directions. See [bench_aggregate()].
+#' @param parent Optional character path of enclosing header names, outermost
+#'   first. Adjacent groups with the same prefix share a header.
+#' @param labels Optional display names in metric order or named by metric.
+#' @param bounds Named list of fixed raw limits for normalization.
+#' @param ties Rank tie method passed to [bench_rank()].
+#' @return A component to add to a benchplot.
+#' @examples
+#' bench_group("Resources", c("Time", "Memory"), geom = "bar", direction = "minimize")
+#' @export
+bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
+                        fill = "normalized", size = "normalized", length_by = "normalized",
+                        direction = "maximize", parent = character(), labels = metrics,
+                        bounds = list(), ties = c("min", "average", "max")) {
+  one_string(name, "name")
+  strings(metrics, "metrics", unique = TRUE)
+  if (length(parent)) strings(parent, "parent")
+  labels <- by_metric(strings(labels, "labels"), metrics, "labels")
+  validate_bounds(bounds, metrics)
+  if (inherits(geom, "bench_geom")) geom <- list(geom)
+  geoms <- lapply(by_metric(geom, metrics, "geom"), as_geom)
+  component("bench_group", name = name, metrics = metrics, geoms = geoms,
+            palette = palette, fill = channel(fill), size = channel(size),
+            length_by = channel(length_by), direction = directions(direction, metrics),
+            parent = parent, labels = labels, bounds = bounds, ties = match.arg(ties))
+}
+
+channel <- function(x) {
+  match.arg(one_string(x, "channel"), c("normalized", "rank", "raw", "score")) -> value
+  if (value == "score") "raw" else value
+}
+
+#' Add method metadata before the metric columns
+#' @param columns Ordered names of atomic columns in the data frame.
+#' @return An annotation component.
+#' @export
+bench_annotation <- function(columns) {
+  component("bench_annotation", columns = strings(columns, "columns", unique = TRUE))
+}
+
+#' @export
+`+.benchplot` <- function(e1, e2) {
+  if (!inherits(e2, "bench_component")) abort("Add a BenchPlot component.")
+  switch(class(e2)[1],
+    bench_group = {
+      if (e2$name %in% names(e1$groups)) abort("Duplicate group name: ", e2$name)
+      columns_exist(e1$data, e2$metrics)
+      for (metric in e2$metrics) numbers(e1$data[[metric]], metric, missing = TRUE)
+      e1$groups[[e2$name]] <- e2
+    },
+    bench_annotation = {
+      columns_exist(e1$data, e2$columns)
+      if (any(e2$columns %in% c(e1$annotations, e1$method))) abort("Duplicate annotation.")
+      for (column in e2$columns) {
+        x <- e1$data[[column]]
+        if (!is.atomic(x) || !is.null(dim(x))) abort("Invalid metadata column: ", column)
+      }
+      e1$annotations <- c(e1$annotations, e2$columns)
+    },
+    bench_scale = {
+      if (!e2$group %in% names(e1$groups)) abort("Add the target group before its scale.")
+      e1$scales[[e2$group]][[e2$aesthetic]] <- e2
+    },
+    bench_theme = { e1$theme <- utils::modifyList(e1$theme, unclass(e2)) },
+    bench_legend = { e1$legend <- utils::modifyList(e1$legend, unclass(e2)) },
+    abort("Unknown component type.")
+  )
+  e1
+}
+
+#' Inspect the measurements used by a benchmark figure
+#' @param plot A composed benchplot with at least one group.
+#' @return A data frame with one row per method, metric and group, including
+#'   display row and column, method ID, group, metric, direction, raw,
+#'   normalized and rank. The original input is accessible as plot$data.
+#' @export
+bench_data <- function(plot) {
+  if (!inherits(plot, "benchplot") || !length(plot$groups)) abort("Add at least one metric group.")
+  cells <- list()
+  for (g in plot$groups) {
+    for (j in seq_along(g$metrics)) {
+      metric <- g$metrics[j]
+      x <- plot$data[[metric]][plot$rows]
+      cells[[length(cells) + 1L]] <- data.frame(
+        row = seq_along(x), column = length(cells) + 1L,
+        method = as.character(plot$data[[plot$method]][plot$rows]),
+        group = g$name, metric = metric, direction = g$direction[j],
+        raw = x, normalized = bench_normalize(x, g$direction[j], g$bounds[[metric]]),
+        rank = bench_rank(x, g$direction[j], g$ties), stringsAsFactors = FALSE
+      )
+    }
+  }
+  do.call(rbind, unname(cells))
+}

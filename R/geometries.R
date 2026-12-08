@@ -1,0 +1,51 @@
+#' Select a built-in cell geometry or supply a grid drawing function
+#'
+#' @param labels Add an adjacent raw numeric label to a bar or bubble.
+#' @param draw Function taking one list per cell and returning a grid grob in
+#'   local [0, 1] viewport coordinates. The list contains the fields of
+#'   [bench_data()], fill (mapped colour), area and length (fractions) and theme.
+#'   Missing cells are drawn by the package before calling this function.
+#' @param channels A subset of "fill", "size" and "length" used by a custom
+#'   geometry. Controls which scales are trained and shown in guides.
+#' @return A geometry specification for [bench_group()].
+#' @examples
+#' bench_geom_bar(labels = TRUE)
+#' bench_geom_custom(function(cell) grid::textGrob(format(cell$raw, digits = 2)))
+#' @export
+bench_geom_bar <- function(labels = FALSE) geom_spec("bar", c("fill", "length"), labels)
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_bubble <- function(labels = FALSE) geom_spec("bubble", c("fill", "size"), labels)
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_heatmap <- function() geom_spec("heatmap", "fill")
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_text <- function() geom_spec("text", character())
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_rank <- function() geom_spec("rank", character())
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_custom <- function(draw, channels = character()) {
+  if (!is.function(draw)) abort("draw must be a function.")
+  if (!all(channels %in% c("fill", "size", "length"))) abort("Invalid custom channels.")
+  geom_spec("custom", unique(channels), draw = draw)
+}
+
+geom_spec <- function(type, channels, labels = FALSE, draw = NULL) {
+  structure(list(type = type, channels = channels, labels = flag(labels, "labels"),
+                 draw = draw), class = "bench_geom")
+}
+
+as_geom <- function(x) {
+  if (inherits(x, "bench_geom")) return(x)
+  switch(one_string(x, "geom"), bar = bench_geom_bar(), bubble = bench_geom_bubble(),
+         heatmap = bench_geom_heatmap(), text = bench_geom_text(), rank = bench_geom_rank(),
+         abort("Unknown geometry: ", x))
+}

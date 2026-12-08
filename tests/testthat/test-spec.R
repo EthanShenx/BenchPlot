@@ -1,0 +1,27 @@
+test_that("the declaration preserves raw data and applies one row order", {
+  d <- data.frame(id = c("A", "B", "C"), acc = c(7, 9, 9), sec = c(2, 4, NA))
+  p <- benchplot(d, "id", "acc", TRUE)
+  q <- p + bench_group("Eval", c("sec", "acc"), c("bar", "bubble"),
+                        direction = c(acc = "maximize", sec = "minimize"))
+  cells <- bench_data(q)
+  expect_identical(q$data, d)
+  expect_length(p$groups, 0)
+  expect_equal(cells$method, rep(c("B", "C", "A"), 2))
+  expect_equal(cells$metric, rep(c("sec", "acc"), each = 3))
+  expect_equal(cells$rank, c(2, NA, 1, 1, 1, 3))
+  expect_equal(cells$normalized, c(0, NA, 1, 1, 1, 0))
+  expect_equal(cells$column, rep(1:2, each = 3))
+})
+
+test_that("invalid declarations fail clearly", {
+  expect_error(benchplot(data.frame(id = c("A", "A")), "id"), "unique")
+  p <- benchplot(data.frame(id = "A", note = "ok", x = 1), "id")
+  expect_error(p + bench_group("Q", "absent"), "Unknown columns")
+  expect_error(p + bench_group("Q", "note"), "numeric")
+  expect_error(p + bench_annotation("id"), "Duplicate")
+  expect_error(bench_group("Q", "x", "points"), "Unknown geometry")
+  expect_error(p + "invalid", "component")
+  expect_error(bench_data(p), "at least one")
+  expect_error(p + bench_group("Q", "x") + bench_group("Q", "x"), "Duplicate")
+  expect_identical((p + bench_annotation("note"))$annotations, "note")
+})
