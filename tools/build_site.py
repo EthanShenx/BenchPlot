@@ -52,13 +52,17 @@ def convert_page(path, source, input_dir):
     return target
 
 
-def toctree(path, entries, caption=None):
+def toctree(path, entries, caption=None, after_title=False):
     text = "\n\n.. toctree::\n   :hidden:\n   :maxdepth: 1\n"
     if caption:
         text += f"   :caption: {caption}\n"
     text += "\n" + "".join(f"   {entry}\n" for entry in entries)
-    with path.open("a") as output:
-        output.write(text)
+    original = path.read_text()
+    if after_title:
+        title = re.search(r"(?m)^.+\n=+\n", original)
+        path.write_text(original[:title.end()] + text + original[title.end():])
+    else:
+        path.write_text(original + text)
 
 
 def build(input_dir, output_dir):
@@ -93,7 +97,7 @@ def build(input_dir, output_dir):
                     f"{p.stem} </{p.relative_to(source).with_suffix('').as_posix()}>"
                     for p in pages if p.parent == path.parent and p != path
                 )
-                toctree(path, entries, "Functions")
+                toctree(path, entries, "Functions", after_title=True)
             elif str(relative) == "articles/index.rst":
                 # Kept at its published URL, with the two articles linked above.
                 path.write_text(":orphan:\n\n" + path.read_text())
