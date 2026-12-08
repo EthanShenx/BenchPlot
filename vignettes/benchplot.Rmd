@@ -1,8 +1,8 @@
 ---
-title: "Comparing benchmark methods with BenchPlot"
+title: "Getting started with BenchPlot"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Comparing benchmark methods with BenchPlot}
+  %\VignetteIndexEntry{Getting started with BenchPlot}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -98,7 +98,7 @@ All runtime bars share the same baseline and retained intervals. The double slas
 
 `bench_save(p, "table.pdf")` sizes the page for the figure. Set `width` in inches for a target journal column. When you reduce width the entire figure shrinks, including text. Check the result at the final printed size. For editable SVG text install **svglite**. For raster output use `bench_save(p, "table.png", dpi = 600)`.
 
-The installed package includes two complete scripts. Run the classifier example as follows.
+The installed package includes four complete scripts. Run the classifier example as follows.
 
 ```{r gallery, eval=FALSE}
 source(system.file("examples", "classifiers.R", package = "BenchPlot"))

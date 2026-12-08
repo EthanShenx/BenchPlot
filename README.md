@@ -1,5 +1,7 @@
 # BenchPlot
 
+[Documentation](https://ethanshenx.github.io/BenchPlot/) · [Getting started](https://ethanshenx.github.io/BenchPlot/articles/benchplot.html) · [Plot gallery](https://ethanshenx.github.io/BenchPlot/articles/gallery.html)
+
 A grammar of benchmark visualization in R. Give BenchPlot one row per method and one column per metric, then combine bars, bubbles, heatmaps, ranks and text in a single figure. Each metric group can use its own scales, palette and definition of better performance.
 
 ![Seven classifiers compared across in-domain and shifted test sets, with summary bars and labelled score bubbles](man/figures/paired-tasks.png)

@@ -1,5 +1,23 @@
+url: https://ethanshenx.github.io/BenchPlot/
 template:
   bootstrap: 5
+navbar:
+  structure:
+    left: [intro, gallery, reference, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Getting started
+      href: articles/benchplot.html
+    gallery:
+      text: Plot gallery
+      href: articles/gallery.html
+articles:
+- title: Learn BenchPlot
+  navbar: ~
+  contents:
+  - benchplot
+  - articles/gallery
 reference:
 - title: Compose a table
   contents:

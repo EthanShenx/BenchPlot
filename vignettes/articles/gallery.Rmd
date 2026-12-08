@@ -1,0 +1,43 @@
+---
+title: "Plot gallery"
+output: rmarkdown::html_document
+---
+
+BenchPlot aligns methods, metrics and metadata in one table. These four examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
+
+## Two test distributions
+
+![Summary bars and labelled score bubbles across in-domain and shifted test distributions](../reference/figures/paired-tasks.png)
+
+Summary bars span the observed range of the mean scores. Circle area and adjacent values show each detail score on a fixed 0–1 scale. Each group uses its own RColorBrewer palette. [PDF](../reference/figures/paired-tasks.pdf) · [SVG](../reference/figures/paired-tasks.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/paired-tasks.R)
+
+## Accuracy and resource use
+
+![Classifiers ordered by weighted utility with accuracy bubbles and resource bars](../reference/figures/classifiers.png)
+
+The overall utility combines accuracy and fitting time using explicit weights. Circle colour shows within-metric rank. Longer resource bars indicate better efficiency, while the printed numbers retain their raw units. [PDF](../reference/figures/classifiers.pdf) · [SVG](../reference/figures/classifiers.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/classifiers.R)
+
+## Numerical optimization
+
+![Solvers compared using heatmap, bubble, rank and text cells](../reference/figures/solvers.png)
+
+Residual heatmap colours show rank, circle area shows success rate, and the convergence columns report iteration rank and elapsed seconds. Missing time appears as NA. [PDF](../reference/figures/solvers.pdf) · [SVG](../reference/figures/solvers.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/solvers.R)
+
+## Categories and broken bars
+
+![Coloured training labels, GPU signs and broken runtime bars with angled labels](../reference/figures/cell-controls.png)
+
+Green text identifies single-stage training. GPU availability uses plus/minus signs. The runtime column omits an empty interval from 20 to 925 seconds, marked by double slashes. Labels rotate by 32.5 degrees. [PDF](../reference/figures/cell-controls.pdf) · [SVG](../reference/figures/cell-controls.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R)
+
+## Reproduce a figure
+
+Run an example from the installed package, then export the resulting plot.
+
+```r
+library(BenchPlot)
+source(system.file("examples", "paired-tasks.R", package = "BenchPlot"))
+print(paired_tasks)
+bench_save(paired_tasks, "paired-tasks.svg")
+```
+
+To regenerate the entire gallery, run `Rscript --vanilla tools/gallery.R` from a repository checkout with BenchPlot installed. Start with the [tutorial](benchplot.html) to build your own comparison, or browse the [function reference](../reference/index.html).

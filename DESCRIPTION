@@ -7,7 +7,8 @@ Description: Compose aligned tables of benchmark results with independent
     visual encodings, grouped metrics, annotations and explicit scoring rules.
     Draw editable vector graphics using the native 'grid' graphics system.
 License: MIT + file LICENSE
-URL: https://github.com/EthanShenx/BenchPlot
+URL: https://ethanshenx.github.io/BenchPlot/,
+    https://github.com/EthanShenx/BenchPlot
 BugReports: https://github.com/EthanShenx/BenchPlot/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
