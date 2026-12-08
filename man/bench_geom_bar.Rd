@@ -9,7 +9,12 @@
 \alias{bench_geom_custom}
 \title{Select a built-in cell geometry or supply a grid drawing function}
 \usage{
-bench_geom_bar(labels = FALSE)
+bench_geom_bar(
+  labels = FALSE,
+  decimals = NULL,
+  label_position = c("outside", "inside"),
+  radius = 0
+)
 
 bench_geom_bubble(labels = TRUE, decimals = NULL)
 
@@ -25,6 +30,11 @@ bench_geom_custom(draw, channels = character())
 \item{labels}{Add an adjacent raw numeric label to a bar or bubble.}
 
 \item{decimals}{Optional fixed number of decimal places for raw value labels.}
+
+\item{label_position}{Position bar values outside or inside. If the bar is
+too short to contain its value, the value uses the outside position.}
+
+\item{radius}{Bar corner radius in mm, zero by default.}
 
 \item{colours}{Named character vector mapping original text values to R colours.
 Unmatched values and missing cells use the theme ink.}

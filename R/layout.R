@@ -87,15 +87,23 @@ build_layout <- function(plot) {
   em <- th$fontsize * 25.4 / 72
   row_h <- max(th$row_height, 1.25 * em)
   meta <- c(plot$method, plot$annotations)
+  icon_cache <- new.env(parent = emptyenv())
   metadata <- lapply(meta, function(k) {
-    text_cells(plot$data[[k]][plot$rows], plot$annotation_styles[[k]], th)
+    x <- plot$data[[k]][plot$rows]
+    column <- text_cells(x, plot$annotation_styles[[k]], th)
+    column$icons <- icon_cells(x, plot$annotation_styles[[k]]$icons, icon_cache)
+    column
   })
   meta_w <- vapply(seq_along(meta), function(j) {
     labels <- metadata[[j]]$label
     if (!isTRUE(plot$annotation_styles[[meta[j]]]$binary)) labels <- c(labels, th$na_label)
-    measure(labels) + 1.6
+    shown <- !vapply(metadata[[j]]$icons, is.null, logical(1))
+    if (any(shown)) labels <- c(metadata[[j]]$label[!shown], th$na_label)
+    max(measure(labels) + 1.6, if (any(shown)) row_h else 0)
   }, numeric(1))
   text_columns <- list()
+  icon_columns <- list()
+  outside_values <- logical()
   groups <- unname(plot$groups)
   spans <- header_spans(groups)
   group_widths <- lengths(lapply(groups, "[[", "metrics"))
@@ -127,13 +135,28 @@ build_layout <- function(plot) {
       if (geom$type == "text") {
         source <- plot$data[[g$metrics[j]]][plot$rows]
         text_columns[[k]] <- text_cells(source, geom$style, th, numeric_labels = TRUE)
+        if (is.numeric(source) && !is.null(geom$decimals)) {
+          text_columns[[k]]$label[!is.na(source)] <- cell_values(source[!is.na(source)], geom, th)
+        }
         value_w[k] <- measure(text_columns[[k]]$label)
       } else if (geom$labels || geom$type == "rank") {
         value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label))
       }
+      if (geom$type == "icon") {
+        icon_columns[[k]] <- icon_cells(plot$data[[g$metrics[j]]][plot$rows], geom$icons, icon_cache, TRUE)
+      }
+      outside_values[k] <- geom$labels
+      if (geom$type == "bar" && identical(geom$label_position, "inside") && geom$labels) {
+        values <- vals[[scales[[g$name]]$length$variable]]
+        longest <- vapply(values[!is.na(values)], function(value) {
+          parts <- bar_parts(scales[[g$name]]$length, value)
+          max(parts$left, parts$right %or% 0)
+        }, numeric(1))
+        outside_values[k] <- any(th$cell_width * longest < value_w[k] + 1.2)
+      }
       if (geom$labels) {
         mark_w <- if (geom$type == "bar") th$cell_width else row_h * 1.23
-        widths[k] <- max(widths[k], mark_w + value_w[k] + 1.6)
+        widths[k] <- max(widths[k], mark_w + if (outside_values[k]) value_w[k] + 1.6 else 0)
       }
       if (geom$type %in% c("text", "rank")) widths[k] <- max(widths[k], value_w[k] + 1.2)
     }
@@ -152,7 +175,9 @@ build_layout <- function(plot) {
   centres <- cumsum(widths) - widths / 2
   pad <- .8
   left <- pad + max(0, -(centres + axes$xmin))
-  guides <- guide_layout(guide_list(scales, cfg), table_w, cfg$ncol, th$fontsize, measure, row_h)
+  guides <- guide_layout(guide_list(scales, cfg),
+                         if (cfg$position == "right") Inf else table_w,
+                         if (cfg$position == "right") 1L else cfg$ncol, th$fontsize, measure, row_h)
   guide_w <- vapply(guides, function(row) {
     last <- row[[length(row)]]
     last$x + last$w
@@ -167,11 +192,29 @@ build_layout <- function(plot) {
   key_h <- max(row_h * .92, .94 * em)
   guide_h <- 2.3 * em + key_h + .8
   height <- if (length(guides)) guide_top + length(guides) * guide_h + pad else label_end + pad
+  guide_left <- left
+  width <- max(table_w, centres + axes$xmax, guide_w) + left + pad
+  if (length(guides) && cfg$position == "top") {
+    shift <- length(guides) * guide_h + .8
+    body_top <- body_top + shift
+    body_end <- body_end + shift
+    label_y <- label_y + shift
+    guide_top <- pad
+    height <- label_end + shift + pad
+  }
+  header_shift <- if (length(guides) && cfg$position == "top") shift else 0
+  if (length(guides) && cfg$position == "right") {
+    guide_left <- left + table_w + 2.5
+    guide_top <- body_top
+    width <- max(left + table_w, left + max(centres + axes$xmax), guide_left + guide_w) + pad
+    height <- max(label_end, guide_top + length(guides) * guide_h) + pad
+  }
   list(cells = cells, scales = scales, th = th, groups = groups, meta = meta,
-       metadata = metadata, text_columns = text_columns,
+       metadata = metadata, text_columns = text_columns, icon_columns = icon_columns,
+       outside_values = outside_values,
        labels = labels, widths = widths, value_w = value_w, left = left + c(0, cumsum(widths)),
        starts = starts + length(meta), ends = ends + length(meta),
-       spans = spans, depth = depth, hh = hh, row_h = row_h, guide_h = guide_h, key_h = key_h,
+       spans = spans, header_shift = header_shift, guide_left = guide_left, depth = depth, hh = hh, row_h = row_h, guide_h = guide_h, key_h = key_h,
        pad = pad, label_just = axes$just, label_offset = -axes$top, label_y = label_y, top = body_top, bottom = body_end, guide_top = guide_top,
-       guides = guides, table_w = table_w, w = max(table_w, centres + axes$xmax, guide_w) + left + pad, h = height)
+       guides = guides, table_w = table_w, w = width, h = height)
 }

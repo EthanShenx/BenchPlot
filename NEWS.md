@@ -1,3 +1,13 @@
+# BenchPlot 0.2.0
+
+* Keep the existing default appearance, with optional dark headers and explicit header and bar corner radii.
+* Specify per-metric decimal places and place bar values inside or outside. Short bars automatically use outside labels.
+* Replace metadata and metric glyphs with local PNG, JPEG or SVG icons. SVG icons are rasterized for embedding.
+* Place legends below, above or to the right of the table.
+* Configure missing markers, including empty cells, and their colour.
+* Reverse palettes, select Brewer swatch ranges and choose discrete or continuous mapping.
+* Include eight reproducible variation comparison sheets.
+
 # BenchPlot 0.1.2
 
 * Rotate bottom labels by any finite angle, including negative and fractional degrees. The layout measures each line and includes the space its rotation needs.

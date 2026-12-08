@@ -20,7 +20,10 @@ theme_bench(
   label_angle = 90,
   digits = 3L,
   na_label = "NA",
-  method_header = "Methods"
+  method_header = "Methods",
+  na_colour = NULL,
+  header_style = c("light", "dark"),
+  header_radius = NULL
 )
 }
 \arguments{
@@ -40,9 +43,17 @@ labels and rules.}
 
 \item{digits}{Significant digits for displayed raw values.}
 
-\item{na_label}{Missing-cell label.}
+\item{na_label}{Missing-cell label, for example "NA", "-", "x" or "".}
 
 \item{method_header}{Title spanning the identifier and metadata columns.}
+
+\item{na_colour}{Missing-cell colour. NULL uses ink.}
+
+\item{header_style}{"light" keeps pale headers. "dark" uses dark palette
+headers with white text.}
+
+\item{header_radius}{Header corner radius in mm. NULL keeps the current
+capsule shape when rounded_headers is TRUE; zero makes square corners.}
 }
 \value{
 A theme component. Adding another theme updates explicitly supplied fields.

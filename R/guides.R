@@ -22,7 +22,7 @@ draw_guides <- function(l, rect, label, circle, rule) {
     base <- top + em + l$key_h
     for (box in l$guides[[r]]) {
       s <- box$scale
-      left <- l$left[1] + box$x
+      left <- l$guide_left + box$x
       label(s$title, left + box$w / 2, top + em / 2)
       x <- left + box$inset
       w <- box$w - 2 * box$inset
@@ -31,10 +31,14 @@ draw_guides <- function(l, rect, label, circle, rule) {
       if (s$aesthetic == "fill") {
         colours <- if (diff(s$domain) == 0) mapped_colour(s, s$domain[1]) else s$palette
         h <- min(l$key_h, em * 1.04)
-        if (length(colours) > 1L && "LinearGradient" %in% grDevices::dev.capabilities()$patterns) {
+        if (length(colours) > 1L && (!s$explicit_mapping || s$mapping == "continuous") &&
+            "LinearGradient" %in% grDevices::dev.capabilities()$patterns) {
           ramp <- grid::linearGradient(colours, x1 = 0, x2 = 1, y1 = .5, y2 = .5)
           rect(x, base - h, w, h, ramp)
         } else {
+          if (s$mapping == "continuous" && length(colours) > 1L) {
+            colours <- grDevices::colorRampPalette(colours)(128)
+          }
           step <- w / length(colours)
           for (i in seq_along(colours)) rect(x + (i - 1) * step, base - h, step, h, colours[i])
         }

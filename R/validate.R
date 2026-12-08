@@ -70,3 +70,22 @@ fraction <- function(x, limits) {
   if (is.infinite(span)) return((x / 2 - limits[1] / 2) / (limits[2] / 2 - limits[1] / 2))
   (x - limits[1]) / span
 }
+
+nonnegative <- function(x, what) {
+  numbers(x, what)
+  if (length(x) != 1L || x < 0) abort(what, " must be one non-negative number.")
+  x
+}
+
+decimal_places <- function(x) {
+  if (!is.null(x) && (!is.numeric(x) || length(x) != 1L || is.na(x) || !x %in% 0:15)) {
+    abort("decimals must be an integer from 0 to 15.")
+  }
+  x
+}
+
+contrast_ink <- function(fill) {
+  rgb <- as.numeric(grDevices::col2rgb(fill)) / 255
+  linear <- ifelse(rgb <= .04045, rgb / 12.92, ((rgb + .055) / 1.055)^2.4)
+  if (sum(linear * c(.2126, .7152, .0722)) > .179) "black" else "white"
+}

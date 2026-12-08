@@ -4,7 +4,7 @@
 \alias{bench_annotation}
 \title{Add method metadata before the metric columns}
 \usage{
-bench_annotation(columns, colours = NULL, binary = FALSE)
+bench_annotation(columns, colours = NULL, binary = FALSE, icons = NULL)
 }
 \arguments{
 \item{columns}{Ordered names of atomic columns in the data frame.}
@@ -14,6 +14,9 @@ Unmatched values and missing cells use the theme ink.}
 
 \item{binary}{Display logical, yes/no, 1/0 or +/- values as plus and minus
 signs. Matching is case-insensitive for binary conversion. NA stays missing.}
+
+\item{icons}{In annotations, a named path vector replaces matching values
+with icons. TRUE treats all non-missing values as paths. NULL uses text.}
 }
 \value{
 An annotation component.

@@ -11,6 +11,7 @@ Compose a benchmark table from metric groups and aligned method annotations.
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://ethanshenx.github.io/BenchPlot/}
   \item \url{https://github.com/EthanShenx/BenchPlot}
   \item Report bugs at \url{https://github.com/EthanShenx/BenchPlot/issues}
 }

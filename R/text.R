@@ -25,5 +25,6 @@ text_cells <- function(x, style, theme, numeric_labels = FALSE) {
   matches <- match(key, names(style$colours))
   use <- !missing & !is.na(matches)
   ink[use] <- style$colours[matches[use]]
+  ink[missing] <- theme$na_colour %or% theme$ink
   list(label = labels, ink = ink, missing = missing)
 }

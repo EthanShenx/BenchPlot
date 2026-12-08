@@ -57,6 +57,8 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 #'   first. Adjacent groups with the same prefix share a header.
 #' @param labels Optional display names in metric order or named by metric.
 #' @param bounds Named list of fixed raw limits for normalization.
+#' @param decimals Optional decimal places, one value for the group or a named
+#'   numeric vector for selected metrics. Overrides geometry-specific decimals.
 #' @param ties Rank tie method passed to [bench_rank()].
 #' @return A component to add to a benchplot.
 #' @examples
@@ -65,7 +67,7 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
                         fill = "normalized", size = "normalized", length_by = "normalized",
                         direction = "maximize", parent = character(), labels = metrics,
-                        bounds = list(), ties = c("min", "average", "max"), header_fill = NULL) {
+                        bounds = list(), ties = c("min", "average", "max"), header_fill = NULL, decimals = NULL) {
   one_string(name, "name")
   strings(metrics, "metrics", unique = TRUE)
   if (length(parent)) strings(parent, "parent")
@@ -74,6 +76,17 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
   validate_bounds(bounds, metrics)
   if (inherits(geom, "bench_geom")) geom <- list(geom)
   geoms <- lapply(by_metric(geom, metrics, "geom"), as_geom)
+  if (!is.null(decimals)) {
+    if (!is.null(names(decimals))) {
+      strings(names(decimals), "decimals names", unique = TRUE)
+      if (!all(names(decimals) %in% metrics)) abort("Unknown metric in decimals.")
+      selected <- match(names(decimals), metrics)
+    } else {
+      decimals <- by_metric(decimals, metrics, "decimals")
+      selected <- seq_along(metrics)
+    }
+    for (i in seq_along(selected)) geoms[[selected[i]]]$decimals <- decimal_places(decimals[i])
+  }
   component("bench_group", name = name, metrics = metrics, geoms = geoms,
             palette = palette, header_fill = header_fill, fill = channel(fill), size = channel(size),
             length_by = channel(length_by), direction = directions(direction, metrics),
@@ -88,11 +101,12 @@ channel <- function(x) {
 #' Add method metadata before the metric columns
 #' @param columns Ordered names of atomic columns in the data frame.
 #' @inheritParams bench_geom_text
+#' @inheritParams bench_geom_icon
 #' @return An annotation component.
 #' @export
-bench_annotation <- function(columns, colours = NULL, binary = FALSE) {
+bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NULL) {
   component("bench_annotation", columns = strings(columns, "columns", unique = TRUE),
-            style = text_style(colours, binary))
+            style = text_style(colours, binary), icons = icon_spec(icons))
 }
 
 #' @export
@@ -105,7 +119,7 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE) {
       for (j in seq_along(e2$metrics)) {
         metric <- e2$metrics[j]
         x <- e1$data[[metric]]
-        categorical <- e2$geoms[[j]]$type == "text" && is.null(dim(x)) &&
+        categorical <- e2$geoms[[j]]$type %in% c("text", "icon") && is.null(dim(x)) &&
           (is.character(x) || is.factor(x) || is.logical(x))
         if (!categorical) numbers(x, metric, missing = TRUE)
         if (categorical && !is.null(e2$bounds[[metric]])) abort("Categorical text cannot have numeric bounds.")
@@ -118,7 +132,7 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE) {
       for (column in e2$columns) {
         x <- e1$data[[column]]
         if (!is.atomic(x) || !is.null(dim(x))) abort("Invalid metadata column: ", column)
-        e1$annotation_styles[[column]] <- e2$style
+        e1$annotation_styles[[column]] <- c(e2$style, list(icons = e2$icons))
       }
       e1$annotations <- c(e1$annotations, e2$columns)
     },

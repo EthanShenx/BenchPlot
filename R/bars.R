@@ -16,13 +16,13 @@ bar_parts <- function(scale, end) {
   list(left = left, gap = gap, right = width[2] * fraction(end, right_domain))
 }
 
-draw_bar <- function(scale, end, x, y, width, height, fill, ink, rect, rule) {
+draw_bar <- function(scale, end, x, y, width, height, fill, ink, rect, rule, radius = 0) {
   parts <- bar_parts(scale, end)
-  if (parts$left > 0) rect(x, y, width * parts$left, height, fill, ink)
+  if (parts$left > 0) rect(x, y, width * parts$left, height, fill, ink, radius = radius)
   if (is.null(parts$gap)) return(invisible(NULL))
   start <- x + width * parts$left
   gap <- width * parts$gap
-  if (parts$right > 0) rect(start + gap, y, width * parts$right, height, fill, ink)
+  if (parts$right > 0) rect(start + gap, y, width * parts$right, height, fill, ink, radius = radius)
   for (offset in c(.10, .54)) {
     rule(start + gap * offset, y + .8 * height,
          start + gap * (offset + .35), y + .2 * height)

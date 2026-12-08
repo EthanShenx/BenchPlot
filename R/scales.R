@@ -3,6 +3,11 @@
 #' @param group Target name of an existing group.
 #' @param palette Optional named palette or vector of colours in increasing
 #'   numeric order. Named sequential palettes run from dark at the low end to pale at the high end.
+#' @param reverse Reverse the displayed palette.
+#' @param palette_range Two increasing swatch indices from the named Brewer
+#'   palette in its original order. For example c(3, 8) excludes its extremes.
+#' @param mapping "discrete" samples the nearest palette swatch (the default).
+#'   "continuous" interpolates between swatches and uses the same ramp in its key.
 #' @param limits Optional two increasing limits, in the units of the channel.
 #'   Limits must cover observed values. Raw area and length start at zero.
 #' @param breaks Optional increasing guide values within the domain. Defaults
@@ -27,8 +32,18 @@
 #' bench_scale_size("Quality", limits = c(0, 1), breaks = c(0, .5, 1))
 #' @export
 bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL,
-                             title = NULL, show = TRUE) {
-  scale_spec(group, "fill", palette, limits, breaks, title, show)
+                             title = NULL, show = TRUE, reverse = FALSE,
+                             palette_range = NULL, mapping = c("discrete", "continuous")) {
+  if (!is.null(palette_range)) {
+    bounds_pair(palette_range, "palette_range")
+    if (any(palette_range < 1 | palette_range != floor(palette_range))) abort("palette_range needs swatch indices.")
+  }
+  scale <- scale_spec(group, "fill", palette, limits, breaks, title, show)
+  scale$reverse <- flag(reverse, "reverse")
+  scale$palette_range <- palette_range
+  scale$mapping <- match.arg(mapping)
+  scale$explicit_mapping <- !missing(mapping)
+  scale
 }
 
 #' @rdname bench_scale_fill
@@ -65,15 +80,22 @@ validate_colours <- function(x) {
   x
 }
 
-palette_for <- function(palette) {
+palette_for <- function(palette, reverse = FALSE, palette_range = NULL) {
   if (identical(palette, "Teals")) palette <- "BuGn"
   info <- RColorBrewer::brewer.pal.info
   if (length(palette) == 1L && palette %in% rownames(info)) {
     swatches <- RColorBrewer::brewer.pal(info[palette, "maxcolors"], palette)
-    return(rev(swatches))
+    if (!is.null(palette_range)) {
+      if (palette_range[2] > length(swatches)) abort("palette_range exceeds the Brewer palette.")
+      swatches <- swatches[seq.int(palette_range[1], palette_range[2])]
+    }
+    out <- rev(swatches)
+  } else {
+    if (!is.null(palette_range)) abort("palette_range requires a named Brewer palette.")
+    if (length(palette) < 2L) abort("Use an RColorBrewer name or at least two colours.")
+    out <- validate_colours(palette)
   }
-  if (length(palette) < 2L) abort("Use an RColorBrewer name or at least two colours.")
-  validate_colours(palette)
+  if (reverse) rev(out) else out
 }
 
 `%or%` <- function(x, fallback) if (is.null(x)) fallback else x
@@ -137,7 +159,7 @@ train_scales <- function(plot, cells) {
         if (is.null(cfg$breaks)) breaks <- domain
         if (any(inside(breaks))) abort("A guide break lies inside omit for ", g$name, ".")
       }
-      palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette)
+      palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette, cfg$reverse %or% FALSE, cfg$palette_range)
       heading <- switch(a, fill = paste(g$name, if (variable == "rank") "rank" else "palette"),
                         size = if (variable == "normalized") "Score" else paste("Size /", variable),
                         length = paste("Length /", variable))
@@ -145,7 +167,8 @@ train_scales <- function(plot, cells) {
       redundant_length <- a == "length" && isTRUE(specs$fill$show) &&
         identical(variable, specs$fill$variable) && identical(domain, specs$fill$domain)
       specs[[a]] <- list(variable = variable, domain = domain, breaks = breaks,
-                         aesthetic = a, palette = palette, omit = omit, automatic = is.null(cfg$breaks),
+                         aesthetic = a, palette = palette, mapping = cfg$mapping %or% "discrete",
+                         explicit_mapping = isTRUE(cfg$explicit_mapping), omit = omit, automatic = is.null(cfg$breaks),
                          title = cfg$title %or% heading,
                          show = cfg$show %or% (!redundant_length))
     }
@@ -164,5 +187,9 @@ mapped_fraction <- function(scale, value) {
 mapped_colour <- function(scale, value) {
   t <- mapped_fraction(scale, value)
   n <- length(scale$palette)
+  if (identical(scale$mapping, "continuous")) {
+    rgba <- grDevices::colorRamp(scale$palette, alpha = TRUE)(t)
+    return(grDevices::rgb(rgba[, 1], rgba[, 2], rgba[, 3], rgba[, 4], maxColorValue = 255))
+  }
   scale$palette[1L + round(t * (n - 1L))]
 }

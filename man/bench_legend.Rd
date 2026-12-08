@@ -4,7 +4,12 @@
 \alias{bench_legend}
 \title{Configure automatic guides}
 \usage{
-bench_legend(show = TRUE, ncol = 8L, merge = TRUE)
+bench_legend(
+  show = TRUE,
+  ncol = 8L,
+  merge = TRUE,
+  position = c("bottom", "right", "top")
+)
 }
 \arguments{
 \item{show}{Show the guide section.}
@@ -12,6 +17,8 @@ bench_legend(show = TRUE, ncol = 8L, merge = TRUE)
 \item{ncol}{Maximum number of guides on a line. Guides wrap automatically.}
 
 \item{merge}{Combine identical guides with equal titles, breaks and mappings.}
+
+\item{position}{Place guides at the bottom, right or top of the table.}
 }
 \value{
 A legend component. Individual guides can also be configured through

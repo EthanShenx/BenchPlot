@@ -48,6 +48,7 @@ draw_table <- function(plot, l, zoom) {
     args <- list(x = native(x + w / 2), y = native(y + h / 2),
                  width = mm(w), height = mm(h),
                  gp = grid::gpar(fill = fill, col = col, lwd = .38 * zoom))
+    radius <- min(radius, w / 2, h / 2)
     if (radius > 0) {
       args$r <- mm(radius)
       add(do.call(grid::roundrectGrob, args))
@@ -69,13 +70,23 @@ draw_table <- function(plot, l, zoom) {
                            gp = grid::gpar(fill = fill, col = th$ink, lwd = .40 * zoom)))
     }
   }
-  header <- function(first, last, level, title, fill) {
+  icon <- function(pixels, x, y, width) {
+    h <- dim(pixels)[1]
+    w <- dim(pixels)[2]
+    extent <- min(width - .4, l$row_h * .86)
+    add(grid::rasterGrob(pixels, native(x), native(y),
+                        width = mm(extent * min(1, w / h)),
+                        height = mm(extent * min(1, h / w)), interpolate = TRUE))
+  }
+  header <- function(first, last, level, title, fill, dark_fill = "#252525") {
     x <- l$left[first]
     w <- l$left[last + 1L] - x
-    y <- l$pad + level * l$hh
+    y <- l$pad + l$header_shift + level * l$hh
+    if (th$header_style == "dark") fill <- dark_fill
     rect(x + .08, y, w - .16, l$hh - .22, fill, th$line,
-         radius = if (th$rounded_headers) (l$hh - .22) / 2 else 0)
-    label(title, x + w / 2, y + (l$hh - .22) / 2)
+         radius = th$header_radius %or% if (th$rounded_headers) (l$hh - .22) / 2 else 0)
+    label(title, x + w / 2, y + (l$hh - .22) / 2,
+          col = if (th$header_style == "dark") "white" else th$ink)
   }
   rect(0, 0, l$w, l$h, th$background)
   for (s in l$spans) header(l$starts[s$first], l$ends[s$last], s$level - 1, s$label, th$stripe_fill)
@@ -84,7 +95,9 @@ draw_table <- function(plot, l, zoom) {
     g <- l$groups[[i]]
     pal <- l$scales[[g$name]]$fill$palette %or% palette_for(g$palette)
     fill <- g$header_fill %or% pal[max(1, ceiling(length(pal) * .75))]
-    header(l$starts[i], l$ends[i], l$depth, g$name, fill)
+    dark_fill <- pal[which.min(colSums(grDevices::col2rgb(pal)))]
+    if (contrast_ink(dark_fill) == "black") dark_fill <- "#252525"
+    header(l$starts[i], l$ends[i], l$depth, g$name, fill, dark_fill)
   }
   for (j in seq_along(l$labels)) {
     label(l$labels[j], l$left[j] + l$widths[j] / 2, l$label_y + l$label_offset[j],
@@ -95,6 +108,10 @@ draw_table <- function(plot, l, zoom) {
     if (th$stripe && r %% 2 == 1) rect(l$left[1], y, l$table_w, l$row_h, th$stripe_fill)
     for (j in seq_along(l$meta)) {
       column <- l$metadata[[j]]
+      if (!is.null(column$icons[[r]])) {
+        icon(column$icons[[r]], l$left[j] + l$widths[j] / 2, y + l$row_h / 2, l$widths[j])
+        next
+      }
       binary <- isTRUE(plot$annotation_styles[[l$meta[j]]]$binary)
       x <- l$left[j] + if (binary) l$widths[j] / 2 else .75
       label(column$label[r], x, y + l$row_h / 2,
@@ -121,11 +138,17 @@ draw_table <- function(plot, l, zoom) {
       }
       x0 <- l$left[k]
       w <- l$widths[k]
-      label_space <- if (geom$labels) l$value_w[k] + .8 else 0
+      label_space <- if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
       values <- if (geom$labels) cell_values(cells$raw, geom, th)
       for (r in seq_len(nrow(cells))) {
         y <- l$top + (r - .5) * l$row_h
         cx <- x0 + (w - label_space) / 2
+        if (geom$type == "icon") {
+          pixels <- l$icon_columns[[k]][[r]]
+          if (is.null(pixels)) label(th$na_label, x0 + w / 2, y, .85, col = th$na_colour %or% th$ink)
+          else icon(pixels, x0 + w / 2, y, w)
+          next
+        }
         if (geom$type == "text") {
           column <- l$text_columns[[k]]
           label(column$label[r], cx, y, size = if (column$missing[r]) .85 else 1,
@@ -133,14 +156,14 @@ draw_table <- function(plot, l, zoom) {
           next
         }
         if (is.na(cells$raw[r])) {
-          label(th$na_label, x0 + w / 2, y, .85)
+          label(th$na_label, x0 + w / 2, y, .85, col = th$na_colour %or% th$ink)
           next
         }
         switch(geom$type,
           bar = {
             track <- w - .24 - label_space
             draw_bar(scales$length, cells[[scales$length$variable]][r], x0 + .12, y - l$row_h * .46,
-                     track, l$row_h * .92, cells$fill[r], th$ink, rect, rule)
+                     track, l$row_h * .92, cells$fill[r], th$ink, rect, rule, geom$radius %or% 0)
           },
           bubble = circle(cx, y, cells$area[r], cells$fill[r]),
           heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
@@ -156,7 +179,21 @@ draw_table <- function(plot, l, zoom) {
                                  gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
             add(grid::grobTree(glyph, vp = vp))
           })
-        if (geom$labels) label(values[r], x0 + w - .4, y, just = "right")
+        if (geom$labels) {
+          inside <- FALSE
+          if (geom$type == "bar" && identical(geom$label_position, "inside")) {
+            parts <- bar_parts(scales$length, cells[[scales$length$variable]][r])
+            spans <- c(parts$left, parts$right %or% 0)
+            segment <- which.max(spans)
+            if (track * spans[segment] >= l$value_w[k] + 1.2) {
+              start <- if (segment == 1) 0 else parts$left + parts$gap
+              label(values[r], x0 + .12 + track * (start + spans[segment] / 2), y,
+                    col = contrast_ink(cells$fill[r]))
+              inside <- TRUE
+            }
+          }
+          if (!inside) label(values[r], x0 + w - .4, y, just = "right")
+        }
       }
     }
   }

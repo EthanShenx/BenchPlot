@@ -12,7 +12,10 @@ bench_scale_fill(
   limits = NULL,
   breaks = NULL,
   title = NULL,
-  show = TRUE
+  show = TRUE,
+  reverse = FALSE,
+  palette_range = NULL,
+  mapping = c("discrete", "continuous")
 )
 
 bench_scale_size(
@@ -49,6 +52,14 @@ to 0.2 steps on unit colour scales and endpoint labels on unit area keys.}
 \item{show}{Display this guide. A bar length sharing its visible fill
 domain and mapping uses the same key by default. Set show = TRUE in
 bench_scale_length() to display a separate length key.}
+
+\item{reverse}{Reverse the displayed palette.}
+
+\item{palette_range}{Two increasing swatch indices from the named Brewer
+palette in its original order. For example c(3, 8) excludes its extremes.}
+
+\item{mapping}{"discrete" samples the nearest palette swatch (the default).
+"continuous" interpolates between swatches and uses the same ramp in its key.}
 
 \item{omit}{Optional pair of limits for an open interval omitted from the
 bar length axis. Supply values in the units of length_by (set it to "raw"

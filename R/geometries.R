@@ -1,5 +1,8 @@
 #' Select a built-in cell geometry or supply a grid drawing function
 #'
+#' @param radius Bar corner radius in mm, zero by default.
+#' @param label_position Position bar values outside or inside. If the bar is
+#'   too short to contain its value, the value uses the outside position.
 #' @param labels Add an adjacent raw numeric label to a bar or bubble.
 #' @param colours Named character vector mapping original text values to R colours.
 #'   Unmatched values and missing cells use the theme ink.
@@ -17,14 +20,19 @@
 #' bench_geom_bar(labels = TRUE)
 #' bench_geom_custom(function(cell) grid::textGrob(format(cell$raw, digits = 2)))
 #' @export
-bench_geom_bar <- function(labels = FALSE) geom_spec("bar", c("fill", "length"), labels)
+bench_geom_bar <- function(labels = FALSE, decimals = NULL,
+                           label_position = c("outside", "inside"), radius = 0) {
+  geom <- geom_spec("bar", c("fill", "length"), labels)
+  geom$decimals <- decimal_places(decimals)
+  geom$label_position <- match.arg(label_position)
+  geom$radius <- nonnegative(radius, "radius")
+  geom
+}
 
 #' @rdname bench_geom_bar
 #' @export
 bench_geom_bubble <- function(labels = TRUE, decimals = NULL) {
-  if (!is.null(decimals) && (length(decimals) != 1L || !decimals %in% 0:15)) {
-    abort("decimals must be an integer from 0 to 15.")
-  }
+  decimal_places(decimals)
   geom <- geom_spec("bubble", c("fill", "size"), labels)
   geom$decimals <- decimals
   geom

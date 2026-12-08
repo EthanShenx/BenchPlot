@@ -17,7 +17,8 @@ bench_group(
   labels = metrics,
   bounds = list(),
   ties = c("min", "average", "max"),
-  header_fill = NULL
+  header_fill = NULL,
+  decimals = NULL
 )
 }
 \arguments{
@@ -47,6 +48,9 @@ first. Adjacent groups with the same prefix share a header.}
 \item{ties}{Rank tie method passed to [bench_rank()].}
 
 \item{header_fill}{Optional group header colour. Defaults to a pale palette swatch.}
+
+\item{decimals}{Optional decimal places, one value for the group or a named
+numeric vector for selected metrics. Overrides geometry-specific decimals.}
 }
 \value{
 A component to add to a benchplot.
