@@ -1,79 +1,67 @@
 # BenchPlot
 
-BenchPlot is an R package for comparing methods across multiple metrics in a single aligned table. Each metric group specifies its geometry, score direction and visual channels. The renderer uses native grid graphics for editable figures.
+A grammar of benchmark visualization in R. Give BenchPlot one row per method and one column per metric, then combine bars, bubbles, heatmaps, ranks and text in a single figure. Each metric group can use its own scales, palette and definition of better performance.
 
-![Two test distributions compared using outlined score bars, labelled bubbles and bottom legends](man/figures/paired-tasks.png)
+![Seven classifiers compared across in-domain and shifted test sets, with summary bars and labelled score bubbles](man/figures/paired-tasks.png)
 
-The default layout follows the supplied NicheTrans figure. One grey header spans the method metadata. Coloured group headers sit directly above alternating grey and white rows. Column names run vertically below the table. The footer reads from left to right in group order, followed by a shared circle-area key.
+In this synthetic benchmark, boosted trees retain high specificity under distribution shift (0.952 to 0.937), while sensitivity drops from 0.838 to 0.726. Circle area and the adjacent number show each score on a fixed 0–1 scale. The bars summarize performance relative to the observed range across methods. [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/paired-tasks.R) · [Editable SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/paired-tasks.svg)
 
-The paired-task example uses synthetic measurements under two test distributions. Bar length and fill show the observed-range normalized summary. Circle area and the adjacent three-decimal label show the individual score on a fixed 0–1 scale. Dark blue, red and orange mark the low ends of the three palettes. All coloured marks and header fills in the gallery use RColorBrewer swatches. Each palette strip shows the source ramp. [Figure script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/paired-tasks.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/paired-tasks.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/paired-tasks.svg)
+## Installation
 
-## Classification with resource metrics
-
-![Synthetic classification benchmark with utility bars, accuracy bubbles and resource columns](man/figures/classifiers.png)
-
-In this synthetic classifier example, numbers beside shapes are raw measurements. The overall bar is a weighted utility. Circle area shows the score on a fixed 0–1 scale and colour shows the within-metric rank. Resource bars grow with better efficiency. A missing recall measurement appears as `NA`. [Figure script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/classifiers.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/classifiers.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/classifiers.svg)
-
-## Install
+Install from GitHub with R 4.1 or later.
 
 ```r
-# From GitHub (R >= 4.1)
-install.packages("remotes")
-remotes::install_github("EthanShenx/BenchPlot", build_vignettes = TRUE)
+install.packages("remotes")  # once
+remotes::install_github("EthanShenx/BenchPlot")
 ```
 
-## Build a figure
+## Your first benchmark
 
 ```r
 library(BenchPlot)
 
-d <- data.frame(
-  Method = c("A", "B", "C"), Backend = c("CPU", "GPU", "CPU"),
-  AUROC = c(.84, .93, .89), F1 = c(.79, .88, .82), Time = c(3, 8, NA)
+results <- data.frame(
+  Method  = c("Centroid", "Linear SVM", "Boosted trees"),
+  AUROC   = c(0.71, 0.82, 0.95),
+  F1      = c(0.65, 0.78, 0.86),
+  Seconds = c(2, 14, 44)
 )
 
-p <- benchplot(d, "Method", order_by = "AUROC", decreasing = TRUE) +
-  bench_annotation("Backend") +
-  bench_group("Accuracy", c("AUROC", "F1"), bench_geom_bubble(TRUE),
-              size = "raw", fill = "rank") +
+p <- benchplot(results, method = "Method") +
+  bench_group("Accuracy", c("AUROC", "F1"), geom = "bubble",
+              size = "raw", fill = "rank", palette = "Blues") +
   bench_scale_size("Accuracy", limits = c(0, 1)) +
-  bench_group("Resources", "Time", bench_geom_bar(TRUE),
-              direction = "minimize", palette = "Teals")
-p
-bench_data(p)
-bench_save(p, "benchmark.svg")
+  bench_group("Runtime", "Seconds", geom = bench_geom_bar(labels = TRUE),
+              direction = "minimize", length_by = "raw", palette = "Oranges")
+
+print(p)
+bench_save(p, "benchmark.pdf")  # .svg and .png also supported
 ```
 
-## Angles, categorical text and broken bars
+Here, circle area shows the raw accuracy score, colour shows rank within each metric (1 is best), and bar length shows elapsed seconds. Use `bench_data(p)` to inspect raw values, direction-aware normalized scores and ranks side by side. Use `bench_aggregate()` to calculate a weighted composite explicitly.
 
-![Rotated labels, green one-stage entries, binary GPU marks and a broken runtime scale](man/figures/cell-controls.png)
+## Gallery
 
-The runtime bars share a break from 20 to 925 seconds. Every observed endpoint stays visible, with its raw time printed beside the bar. Validation dots show values and held-out dots use area alone. Green text identifies single-stage training, and the GPU column distinguishes yes, no and missing. [Runnable example](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/cell-controls.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/cell-controls.svg)
+The following examples also use synthetic data. Each script reproduces its figure.
 
-| Control | Example |
-| --- | --- |
-| Rotate bottom labels | `theme_bench(label_angle = 32.5)`. Negative angles lean the other way. |
-| Show yes/no as signs | `bench_annotation("GPU", binary = TRUE)`. Logical, yes/no and 1/0 values are accepted. |
-| Colour one category | `bench_annotation("Training", colours = c("One Stage" = "#238B45"))`. Other values use the theme ink. The same options work with `bench_geom_text()` in a metric group. |
-| Toggle raw values | `bench_geom_bubble(labels = FALSE)` hides dot values. `bench_geom_bar(labels = TRUE)` shows bar values. |
-| Omit an empty range | Use `length_by = "raw"` in the bar group, then add `bench_scale_length("Runtime", omit = c(20, 925))`. The interval is expressed in the units of the length channel. |
+### Accuracy versus resource use
 
-## Score semantics
+![Classifier utility, discrimination scores, fitting time and peak memory aligned by method](man/figures/classifiers.png)
 
-| Value | Definition |
-| --- | --- |
-| `raw` (alias `score`) | Original measurement in its own units. Optional cell labels show this value. |
-| `normalized` | Within-metric min–max transformation, reversed for minimize. Supply named `bounds` for a fixed reference across figures. An observed constant maps to 0.5. |
-| `rank` | Within-metric rank, best = 1. Competition ranking is the default. Ties can also use average or maximum rank. |
+Boosted trees lead on weighted utility, while nearest centroid fits in one second and uses the least memory. Longer resource bars indicate better efficiency, with raw seconds and megabytes printed alongside. [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/classifiers.R)
 
-Each group trains its own scales. Size and length default to normalized values. For absolute raw areas or lengths, choose `"raw"` and set common limits when comparing figures. `bench_aggregate()` creates explicit weighted utilities from normalized metrics. Its default propagates missing inputs. See the [worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) for the available-case option and a custom grid glyph.
+### Numerical optimization
 
-## Numerical optimization example
+![Six solvers compared by residual rank, success rate, iteration rank and elapsed time](man/figures/solvers.png)
 
-![Synthetic solver comparison with method metadata, heatmap, bubbles, ranks and exact runtimes](man/figures/solvers.png)
+Newton and trust region both succeed on 97% of runs. The residual heatmap and iteration ranks distinguish them, and the final column reports elapsed seconds. [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/solvers.R)
 
-Residual colour shows within-column rank, bubble area shows success rate, and the two convergence columns show iteration rank and raw runtime respectively. [Figure script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/solvers.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/solvers.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/solvers.svg)
+### Categories and broken bars
 
-## Reproduce
+![Green single-stage training labels, GPU availability signs and a broken runtime scale](man/figures/cell-controls.png)
 
-Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. All four examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](https://github.com/EthanShenx/BenchPlot/blob/main/design/architecture.md) record the visual analysis, software choices and roadmap.
+Green text identifies single-stage training. The GPU column distinguishes yes (+), no (−) and missing (NA). A double slash marks the shared runtime break between 20 and 925 seconds. [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R)
+
+## Reproduce and extend
+
+With BenchPlot installed, run `Rscript --vanilla tools/gallery.R` from the repository root to regenerate all four figures as PDF, SVG and PNG. The worked vignette covers metric bounds, missing values, nested groups and custom grid graphics. [Worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) · [MIT license](https://github.com/EthanShenx/BenchPlot/blob/main/LICENSE.md)
