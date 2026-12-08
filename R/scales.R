@@ -2,19 +2,22 @@
 #'
 #' @param group Target name of an existing group.
 #' @param palette Optional named palette or vector of colours in increasing
-#'   numeric order. Named palettes automatically reverse for rank.
+#'   numeric order. Named sequential palettes run from dark at the low end to pale at the high end.
 #' @param limits Optional two increasing limits, in the units of the channel.
 #'   Limits must cover observed values. Raw area and length start at zero.
-#' @param breaks Optional numeric vector of unique increasing guide values
-#'   within the domain. Defaults to endpoints and a middle value.
+#' @param breaks Optional increasing guide values within the domain. Defaults
+#'   to 0.2 steps on unit colour scales and endpoint labels on unit area keys.
 #' @param title Optional guide title.
-#' @param show Display this guide.
+#' @param show Display this guide. A bar length sharing its visible fill
+#'   domain and mapping uses the same key by default. Set show = TRUE in
+#'   bench_scale_length() to display a separate length key.
 #' @return A scale component. Defaults train normalized values on [0,1], rank on
 #'   [1, number of rows], and raw fill on the range over participating metrics
 #'   within the group. Raw lengths and areas use [0, observed maximum] and
-#'   require non-negative data. Use separate groups for incompatible raw units.
+#'   require non-negative data. Cells use the nearest palette anchor. Colour keys
+#'   show the source ramp on devices supporting gradients and its swatches otherwise. Use separate groups for incompatible raw units.
 #' @examples
-#' bench_scale_fill("Quality", palette = c("#f1f5fa", "#274c77"))
+#' bench_scale_fill("Quality", palette = "Blues")
 #' bench_scale_size("Quality", limits = c(0, 1), breaks = c(0, .5, 1))
 #' @export
 bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL,
@@ -46,27 +49,20 @@ scale_spec <- function(group, aesthetic, palette, limits, breaks, title, show) {
             limits = limits, breaks = breaks, title = title, show = flag(show, "show"))
 }
 
-palettes <- list(
-  Blues = c("#e4f0f6", "#80b4cd", "#235876"),
-  Purples = c("#f0e9f4", "#b5a1c8", "#63467d"),
-  Greens = c("#e6f1e7", "#9ac7a4", "#376848"),
-  Teals = c("#e1f0ec", "#84bcb0", "#25685f"),
-  Oranges = c("#fff1e3", "#efb885", "#9b5124"),
-  Greys = c("#eeeeef", "#abaeb3", "#4b505a")
-)
-
 colours <- function(x) {
   if (!is.character(x) || anyNA(x) || !length(x)) abort("Supply valid R colours.")
   tryCatch(grDevices::col2rgb(x), error = function(e) abort("Invalid colour: ", conditionMessage(e)))
   x
 }
 
-palette_for <- function(palette, variable) {
-  if (length(palette) == 1L && palette %in% names(palettes)) {
-    out <- palettes[[palette]]
-    return(if (variable == "rank") rev(out) else out)
+palette_for <- function(palette) {
+  if (identical(palette, "Teals")) palette <- "BuGn"
+  info <- RColorBrewer::brewer.pal.info
+  if (length(palette) == 1L && palette %in% rownames(info)) {
+    swatches <- RColorBrewer::brewer.pal(info[palette, "maxcolors"], palette)
+    return(rev(swatches))
   }
-  if (length(palette) < 2L) abort("Use a named BenchPlot palette or at least two colours.")
+  if (length(palette) < 2L) abort("Use an RColorBrewer name or at least two colours.")
   colours(palette)
 }
 
@@ -91,6 +87,7 @@ scale_domain <- function(values, variable, aesthetic, n, limits) {
 
 scale_breaks <- function(domain, variable) {
   if (anyNA(domain)) return(numeric())
+  if (identical(as.double(domain), c(0, 1)) && variable != "rank") return(seq(0, 1, by = .2))
   mid <- sum(domain / 2)
   if (variable == "rank") mid <- round(mid)
   unique(c(domain[1], mid, domain[2]))
@@ -108,16 +105,23 @@ train_scales <- function(plot, cells) {
       cfg <- plot$scales[[g$name]][[a]]
       domain <- scale_domain(values, variable, a, nrow(plot$data), cfg$limits)
       breaks <- cfg$breaks %or% scale_breaks(domain, variable)
+      if (a == "size" && is.null(cfg$breaks) && identical(as.double(domain), c(0, 1))) {
+        breaks <- c(0, .0625, .25, .5625, 1)
+      }
       if (length(breaks) && (anyNA(domain) || any(breaks < domain[1] | breaks > domain[2]))) {
         abort("Guide breaks outside scale limits for ", g$name, ".")
       }
-      palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette, variable)
-      heading <- switch(a, fill = g$name, size = "Circle area", length = "Bar length")
+      palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette)
+      heading <- switch(a, fill = paste(g$name, if (variable == "rank") "rank" else "palette"),
+                        size = if (variable == "normalized") "Score" else paste("Size /", variable),
+                        length = paste("Length /", variable))
       if (a != "fill" && variable == "raw") heading <- paste(g$name, heading, sep = " / ")
+      redundant_length <- a == "length" && isTRUE(specs$fill$show) &&
+        identical(variable, specs$fill$variable) && identical(domain, specs$fill$domain)
       specs[[a]] <- list(variable = variable, domain = domain, breaks = breaks,
-                         aesthetic = a, palette = palette,
-                         title = cfg$title %or% paste(heading, variable, sep = " / "),
-                         show = cfg$show %or% TRUE)
+                         aesthetic = a, palette = palette, automatic = is.null(cfg$breaks),
+                         title = cfg$title %or% heading,
+                         show = cfg$show %or% (!redundant_length))
     }
     scales[[g$name]] <- specs
   }
@@ -133,6 +137,6 @@ mapped_fraction <- function(scale, value) {
 
 mapped_colour <- function(scale, value) {
   t <- mapped_fraction(scale, value)
-  rgb <- grDevices::colorRamp(scale$palette, alpha = TRUE)(t)
-  grDevices::rgb(rgb[, 1], rgb[, 2], rgb[, 3], rgb[, 4], maxColorValue = 255)
+  n <- length(scale$palette)
+  scale$palette[1L + round(t * (n - 1L))]
 }

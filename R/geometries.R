@@ -1,6 +1,7 @@
 #' Select a built-in cell geometry or supply a grid drawing function
 #'
 #' @param labels Add an adjacent raw numeric label to a bar or bubble.
+#' @param decimals Optional fixed number of decimal places for raw value labels.
 #' @param draw Function taking one list per cell and returning a grid grob in
 #'   local [0, 1] viewport coordinates. The list contains the fields of
 #'   [bench_data()], fill (mapped colour), area and length (fractions) and theme.
@@ -16,7 +17,14 @@ bench_geom_bar <- function(labels = FALSE) geom_spec("bar", c("fill", "length"),
 
 #' @rdname bench_geom_bar
 #' @export
-bench_geom_bubble <- function(labels = FALSE) geom_spec("bubble", c("fill", "size"), labels)
+bench_geom_bubble <- function(labels = TRUE, decimals = NULL) {
+  if (!is.null(decimals) && (length(decimals) != 1L || !decimals %in% 0:15)) {
+    abort("decimals must be an integer from 0 to 15.")
+  }
+  geom <- geom_spec("bubble", c("fill", "size"), labels)
+  geom$decimals <- decimals
+  geom
+}
 
 #' @rdname bench_geom_bar
 #' @export

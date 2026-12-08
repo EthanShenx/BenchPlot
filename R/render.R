@@ -47,7 +47,7 @@ draw_table <- function(plot, l, zoom) {
   rect <- function(x, y, w, h, fill, col = NA, radius = 0) {
     args <- list(x = native(x + w / 2), y = native(y + h / 2),
                  width = mm(w), height = mm(h),
-                 gp = grid::gpar(fill = fill, col = col, lwd = .65 * zoom))
+                 gp = grid::gpar(fill = fill, col = col, lwd = .38 * zoom))
     if (radius > 0) {
       args$r <- mm(radius)
       add(do.call(grid::roundrectGrob, args))
@@ -59,45 +59,44 @@ draw_table <- function(plot, l, zoom) {
                        gp = grid::gpar(fontfamily = th$family, fontface = face,
                                       fontsize = th$fontsize * size * zoom, col = col)))
   }
-  rule <- function(x1, y1, x2, y2) {
+  rule <- function(x1, y1, x2, y2, lty = "solid") {
     add(grid::segmentsGrob(native(x1), native(y1), native(x2), native(y2),
-                           gp = grid::gpar(col = th$line, lwd = .7 * zoom)))
+                           gp = grid::gpar(col = th$line, lwd = .42 * zoom, lty = lty)))
   }
   circle <- function(x, y, area, fill) {
     if (area > 0) {
-      add(grid::circleGrob(native(x), native(y), mm(l$row_h * .32 * sqrt(area)),
-                           gp = grid::gpar(fill = fill, col = th$ink, lwd = .55 * zoom)))
+      add(grid::circleGrob(native(x), native(y), mm(l$row_h * .46 * sqrt(area)),
+                           gp = grid::gpar(fill = fill, col = th$ink, lwd = .40 * zoom)))
     }
   }
   header <- function(first, last, level, title, fill) {
     x <- l$left[first]
     w <- l$left[last + 1L] - x
     y <- l$pad + level * l$hh
-    rect(x + .35, y + .5, w - .7, l$hh - 1, fill, radius = if (th$rounded_headers) 2 else 0)
-    label(title, x + w / 2, y + l$hh / 2, .95, "bold")
+    rect(x + .08, y, w - .16, l$hh - .22, fill, th$line,
+         radius = if (th$rounded_headers) (l$hh - .22) / 2 else 0)
+    label(title, x + w / 2, y + (l$hh - .22) / 2)
   }
   rect(0, 0, l$w, l$h, th$background)
   for (s in l$spans) header(l$starts[s$first], l$ends[s$last], s$level - 1, s$label, th$stripe_fill)
+  header(1, length(l$meta), l$depth, th$method_header, th$stripe_fill)
   for (i in seq_along(l$groups)) {
     g <- l$groups[[i]]
-    pal <- l$scales[[g$name]]$fill$palette %or% palette_for(g$palette, "normalized")
-    mid <- grDevices::colorRampPalette(pal)(3)[2]
-    fill <- grDevices::colorRampPalette(c(th$background, mid))(5)[3]
+    pal <- l$scales[[g$name]]$fill$palette %or% palette_for(g$palette)
+    fill <- g$header_fill %or% pal[max(1, ceiling(length(pal) * .75))]
     header(l$starts[i], l$ends[i], l$depth, g$name, fill)
   }
-  cy <- l$top - l$label_h / 2
-  for (j in seq_along(l$meta)) label(l$meta[j], l$left[j] + 2, cy, .9, "bold", "left")
   for (j in seq_along(l$labels)) {
-    k <- length(l$meta) + j
-    label(l$labels[j], l$left[k] + l$widths[k] / 2, cy, .9, rot = th$label_angle)
+    label(l$labels[j], l$left[j] + l$widths[j] / 2, l$label_y,
+          just = if (th$label_angle == 0) "centre" else "right", rot = th$label_angle)
   }
   for (r in seq_along(plot$rows)) {
     y <- l$top + (r - 1) * l$row_h
-    if (th$stripe && r %% 2 == 1) rect(l$pad, y, l$table_w, l$row_h, th$stripe_fill)
+    if (th$stripe && r %% 2 == 1) rect(l$left[1], y, l$table_w, l$row_h, th$stripe_fill)
     for (j in seq_along(l$meta)) {
       value <- plot$data[[l$meta[j]]][plot$rows[r]]
       label(if (is.na(value)) th$na_label else as.character(value),
-            l$left[j] + 2, y + l$row_h / 2, just = "left")
+            l$left[j] + .75, y + l$row_h / 2, just = "left")
     }
   }
   for (i in seq_along(l$groups)) {
@@ -120,7 +119,8 @@ draw_table <- function(plot, l, zoom) {
       }
       x0 <- l$left[k]
       w <- l$widths[k]
-      label_space <- if (geom$labels) text_width(format_value(cells$raw, th$digits), th$fontsize) + 3 else 0
+      label_space <- if (geom$labels) l$value_w[k] + .8 else 0
+      values <- cell_values(cells$raw, geom, th)
       for (r in seq_len(nrow(cells))) {
         y <- l$top + (r - .5) * l$row_h
         cx <- x0 + (w - label_space) / 2
@@ -128,16 +128,17 @@ draw_table <- function(plot, l, zoom) {
           label(th$na_label, x0 + w / 2, y, .85)
           next
         }
-        value <- format_value(cells$raw[r], th$digits)
+        value <- values[r]
         switch(geom$type,
           bar = {
-            track <- w - 4 - label_space
-            rect(x0 + 2, y - l$row_h * .2, track, l$row_h * .4, th$background, th$line)
-            if (cells$length[r] > 0) rect(x0 + 2, y - l$row_h * .2, track * cells$length[r],
-                                          l$row_h * .4, cells$fill[r], th$ink)
+            track <- w - .24 - label_space
+            if (cells$length[r] > 0) rect(x0 + .12, y - l$row_h * .46,
+                                          track * cells$length[r], l$row_h * .92,
+                                          cells$fill[r], th$ink)
           },
           bubble = circle(cx, y, cells$area[r], cells$fill[r]),
-          heatmap = rect(x0 + 1, y - l$row_h * .38, w - 2, l$row_h * .76, cells$fill[r]),
+          heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
+                         cells$fill[r], th$ink),
           text = label(value, cx, y),
           rank = label(format_value(cells$rank[r], th$digits), cx, y),
           custom = {
@@ -150,14 +151,21 @@ draw_table <- function(plot, l, zoom) {
                                  gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
             add(grid::grobTree(glyph, vp = vp))
           })
-        if (geom$labels) label(value, x0 + w - 1.5, y, .92, just = "right")
+        if (geom$labels) label(value, x0 + w - .4, y, just = "right")
       }
     }
   }
-  if (th$separators) for (k in l$starts) rule(l$left[k], l$top, l$left[k], l$bottom)
-  rule(l$pad, l$top, l$pad + l$table_w, l$top)
-  rule(l$pad, l$bottom, l$pad + l$table_w, l$bottom)
-  if (th$border) rect(l$pad, l$top, l$table_w, l$bottom - l$top, NA, th$line)
+  if (th$separators) {
+    for (i in seq_along(l$groups)) {
+      k <- l$starts[i]
+      rule(l$left[k], l$top, l$left[k], l$bottom)
+      geoms <- l$groups[[i]]$geoms
+      if (length(geoms) > 1 && geoms[[1]]$type == "bar" && geoms[[2]]$type != "bar") {
+        rule(l$left[k + 1], l$top, l$left[k + 1], l$bottom, "dashed")
+      }
+    }
+  }
+  if (th$border) rect(l$left[1], l$top, l$table_w, l$bottom - l$top, NA, th$line)
   draw_guides(l, rect, label, circle, rule)
   shapes
 }

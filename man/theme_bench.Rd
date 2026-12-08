@@ -9,17 +9,18 @@ theme_bench(
   rounded_headers = TRUE,
   separators = TRUE,
   border = FALSE,
-  family = "sans",
+  family = "Helvetica",
   fontsize = 9,
-  row_height = 7.5,
-  cell_width = 15,
-  stripe_fill = "#f1f3f4",
+  row_height = 4.3,
+  cell_width = 11.6,
+  stripe_fill = "#D9D9D9",
   background = "white",
-  ink = "#202c32",
-  line = "#c7ced2",
-  label_angle = 0,
+  ink = "black",
+  line = "#737373",
+  label_angle = 90,
   digits = 3L,
-  na_label = "NA"
+  na_label = "NA",
+  method_header = "Methods"
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ labels and rules.}
 \item{digits}{Significant digits for displayed raw values.}
 
 \item{na_label}{Missing-cell label.}
+
+\item{method_header}{Title spanning the identifier and metadata columns.}
 }
 \value{
 A theme component. Adding another theme updates explicitly supplied fields.

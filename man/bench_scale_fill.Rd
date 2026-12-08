@@ -35,28 +35,31 @@ bench_scale_length(
 \item{group}{Target name of an existing group.}
 
 \item{palette}{Optional named palette or vector of colours in increasing
-numeric order. Named palettes automatically reverse for rank.}
+numeric order. Named sequential palettes run from dark at the low end to pale at the high end.}
 
 \item{limits}{Optional two increasing limits, in the units of the channel.
 Limits must cover observed values. Raw area and length start at zero.}
 
-\item{breaks}{Optional numeric vector of unique increasing guide values
-within the domain. Defaults to endpoints and a middle value.}
+\item{breaks}{Optional increasing guide values within the domain. Defaults
+to 0.2 steps on unit colour scales and endpoint labels on unit area keys.}
 
 \item{title}{Optional guide title.}
 
-\item{show}{Display this guide.}
+\item{show}{Display this guide. A bar length sharing its visible fill
+domain and mapping uses the same key by default. Set show = TRUE in
+bench_scale_length() to display a separate length key.}
 }
 \value{
 A scale component. Defaults train normalized values on [0,1], rank on
   [1, number of rows], and raw fill on the range over participating metrics
   within the group. Raw lengths and areas use [0, observed maximum] and
-  require non-negative data. Use separate groups for incompatible raw units.
+  require non-negative data. Cells use the nearest palette anchor. Colour keys
+  show the source ramp on devices supporting gradients and its swatches otherwise. Use separate groups for incompatible raw units.
 }
 \description{
 Configure an independent group scale
 }
 \examples{
-bench_scale_fill("Quality", palette = c("#f1f5fa", "#274c77"))
+bench_scale_fill("Quality", palette = "Blues")
 bench_scale_size("Quality", limits = c(0, 1), breaks = c(0, .5, 1))
 }

@@ -1,43 +1,58 @@
-draw_guides <- function(layout, rect, label, circle, rule) {
-  for (r in seq_along(layout$guides)) {
-    y <- layout$bottom + 3 + (r - 1) * layout$guide_h
-    for (box in layout$guides[[r]]) {
+guide_positions <- function(scale) {
+  if (scale$aesthetic == "fill") return(mapped_fraction(scale, scale$breaks))
+  n <- length(scale$breaks)
+  if (n == 1L) .5 else seq(0, 1, length.out = n)
+}
+
+guide_labels <- function(scale) {
+  ticks <- format_value(scale$breaks, 4)
+  if (scale$automatic && identical(as.double(scale$domain), c(0, 1))) {
+    if (scale$aesthetic == "size") {
+      ticks <- rep("", length(ticks))
+      ticks[c(1, length(ticks))] <- c("0", if (scale$variable == "normalized") "100%" else "1")
+    } else ticks <- ifelse(scale$breaks == 0, "0", sprintf("%.1f", scale$breaks))
+  }
+  ticks
+}
+
+draw_guides <- function(l, rect, label, circle, rule) {
+  em <- l$th$fontsize * 25.4 / 72
+  for (r in seq_along(l$guides)) {
+    top <- l$guide_top + (r - 1) * l$guide_h
+    base <- top + em + l$key_h
+    for (box in l$guides[[r]]) {
       s <- box$scale
-      left <- layout$pad + box$x
-      label(s$title, left, y + 2, .86, "bold", "left")
-      ticks <- format_value(s$breaks, 4)
-      inset <- max(3, text_width(ticks, layout$th$fontsize * .78) / 2 + .5)
-      w <- box$w - 2 * inset
-      x <- left + inset
-      key_y <- y + 4.5 + layout$row_h * .32
+      left <- l$left[1] + box$x
+      label(s$title, left + box$w / 2, top + em / 2)
+      x <- left + box$inset
+      w <- box$w - 2 * box$inset
+      xx <- x + guide_positions(s) * w
       frac <- mapped_fraction(s, s$breaks)
       if (s$aesthetic == "fill") {
-        if (diff(s$domain) == 0) {
-          rect(x, key_y - 1.1, w, 2.2, mapped_colour(s, s$domain[1]))
-        } else if ("LinearGradient" %in% grDevices::dev.capabilities()$patterns) {
-          gradient <- grid::linearGradient(s$palette, x1 = 0, x2 = 1, y1 = .5, y2 = .5)
-          rect(x, key_y - 1.1, w, 2.2, gradient)
+        colours <- if (diff(s$domain) == 0) mapped_colour(s, s$domain[1]) else s$palette
+        h <- min(l$key_h, em * 1.04)
+        if (length(colours) > 1L && "LinearGradient" %in% grDevices::dev.capabilities()$patterns) {
+          ramp <- grid::linearGradient(colours, x1 = 0, x2 = 1, y1 = .5, y2 = .5)
+          rect(x, base - h, w, h, ramp)
         } else {
-          n <- 48L
-          palette <- grDevices::colorRampPalette(s$palette, alpha = TRUE)(n)
-          for (i in seq_len(n)) {
-            overlap <- if (i < n) min(.2, w / n) else 0
-            rect(x + (i - 1) * w / n, key_y - 1.1, w / n + overlap, 2.2, palette[i])
-          }
+          step <- w / length(colours)
+          for (i in seq_along(colours)) rect(x + (i - 1) * step, base - h, step, h, colours[i])
         }
-        xx <- x + frac * w
-        for (tick in xx) rule(tick, key_y + 1.2, tick, key_y + 1.9)
-      } else {
-        xx <- if (length(frac) == 1) x + w / 2 else seq(x, x + w, length.out = length(frac))
+        rect(x, base - h, w, h, NA, l$th$ink)
+        for (tick in xx) rule(tick, base, tick, base + .6)
+      } else if (s$aesthetic == "size") {
         for (i in seq_along(frac)) {
-          if (s$aesthetic == "size") circle(xx[i], key_y, frac[i], layout$th$background)
-          else {
-            rect(xx[i] - 3, key_y - .85, 6, 1.7, layout$th$background, layout$th$line)
-            if (frac[i] > 0) rect(xx[i] - 3, key_y - .85, 6 * frac[i], 1.7, layout$th$ink)
-          }
+          radius <- l$row_h * .46 * sqrt(frac[i])
+          circle(xx[i], base - radius, frac[i], l$th$background)
+        }
+      } else {
+        for (i in seq_along(frac)) {
+          if (frac[i] > 0) rect(xx[i] - 1.8, base - em * .7, 3.6 * frac[i], em * .7,
+                               l$th$line, l$th$ink)
         }
       }
-      for (i in seq_along(xx)) label(ticks[i], xx[i], key_y + layout$row_h * .32 + 1.9, .78)
+      ticks <- guide_labels(s)
+      for (i in which(nzchar(ticks))) label(ticks[i], xx[i], base + em * .68, .85)
     }
   }
 }

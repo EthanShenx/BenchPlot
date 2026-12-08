@@ -46,8 +46,9 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 #' @param metrics Ordered numeric columns. Their order sets the displayed order.
 #' @param geom A geometry name or constructor, or a list with one per metric.
 #'   Supported names are bar, bubble, heatmap, text and rank.
-#' @param palette Named palette (Blues, Purples, Greens, Oranges, Greys, Teals)
+#' @param palette RColorBrewer palette name (Teals is an alias for BuGn)
 #'   or at least two R colours, from low to high numeric scale value.
+#' @param header_fill Optional group header colour. Defaults to a pale palette swatch.
 #' @param fill,size,length_by Visual channels mapped to "normalized", "rank" or
 #'   "raw". The alias "score" means raw. Size controls circle area and length_by
 #'   controls bar length. The default rank palette makes rank 1 the darkest.
@@ -64,16 +65,17 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
                         fill = "normalized", size = "normalized", length_by = "normalized",
                         direction = "maximize", parent = character(), labels = metrics,
-                        bounds = list(), ties = c("min", "average", "max")) {
+                        bounds = list(), ties = c("min", "average", "max"), header_fill = NULL) {
   one_string(name, "name")
   strings(metrics, "metrics", unique = TRUE)
   if (length(parent)) strings(parent, "parent")
   labels <- by_metric(strings(labels, "labels"), metrics, "labels")
+  if (!is.null(header_fill)) colours(one_string(header_fill, "header_fill"))
   validate_bounds(bounds, metrics)
   if (inherits(geom, "bench_geom")) geom <- list(geom)
   geoms <- lapply(by_metric(geom, metrics, "geom"), as_geom)
   component("bench_group", name = name, metrics = metrics, geoms = geoms,
-            palette = palette, fill = channel(fill), size = channel(size),
+            palette = palette, header_fill = header_fill, fill = channel(fill), size = channel(size),
             length_by = channel(length_by), direction = directions(direction, metrics),
             parent = parent, labels = labels, bounds = bounds, ties = match.arg(ties))
 }

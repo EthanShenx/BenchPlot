@@ -16,7 +16,8 @@ bench_group(
   parent = character(),
   labels = metrics,
   bounds = list(),
-  ties = c("min", "average", "max")
+  ties = c("min", "average", "max"),
+  header_fill = NULL
 )
 }
 \arguments{
@@ -27,7 +28,7 @@ bench_group(
 \item{geom}{A geometry name or constructor, or a list with one per metric.
 Supported names are bar, bubble, heatmap, text and rank.}
 
-\item{palette}{Named palette (Blues, Purples, Greens, Oranges, Greys, Teals)
+\item{palette}{RColorBrewer palette name (Teals is an alias for BuGn)
 or at least two R colours, from low to high numeric scale value.}
 
 \item{fill, size, length_by}{Visual channels mapped to "normalized", "rank" or
@@ -44,6 +45,8 @@ first. Adjacent groups with the same prefix share a header.}
 \item{bounds}{Named list of fixed raw limits for normalization.}
 
 \item{ties}{Rank tie method passed to [bench_rank()].}
+
+\item{header_fill}{Optional group header colour. Defaults to a pale palette swatch.}
 }
 \value{
 A component to add to a benchplot.

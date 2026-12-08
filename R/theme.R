@@ -9,18 +9,22 @@
 #' @param label_angle Metric label angle, 0, 45 or 90 degrees.
 #' @param digits Significant digits for displayed raw values.
 #' @param na_label Missing-cell label.
+#' @param method_header Title spanning the identifier and metadata columns.
 #' @return A theme component. Adding another theme updates explicitly supplied fields.
 #' @export
 theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE,
-                        border = FALSE, family = "sans", fontsize = 9,
-                        row_height = 7.5, cell_width = 15, stripe_fill = "#f1f3f4",
-                        background = "white", ink = "#202c32", line = "#c7ced2",
-                        label_angle = 0, digits = 3L, na_label = "NA") {
+                        border = FALSE, family = "Helvetica", fontsize = 9,
+                        row_height = 4.3, cell_width = 11.6, stripe_fill = "#D9D9D9",
+                        background = "white", ink = "black", line = "#737373",
+                        label_angle = 90, digits = 3L, na_label = "NA", method_header = "Methods") {
   args <- as.list(environment())
   for (k in c("stripe", "rounded_headers", "separators", "border")) flag(args[[k]], k)
   for (k in c("fontsize", "row_height", "cell_width")) positive(args[[k]], k)
   for (k in c("stripe_fill", "background", "ink", "line")) colours(one_string(args[[k]], k))
+  rgb <- grDevices::col2rgb(stripe_fill)
+  if (length(unique(as.integer(rgb))) != 1L) abort("stripe_fill must be neutral grey.")
   one_string(family, "family")
+  one_string(method_header, "method_header")
   one_string(na_label, "na_label")
   if (length(label_angle) != 1L || !label_angle %in% c(0, 45, 90)) abort("Use label_angle 0, 45 or 90.")
   if (length(digits) != 1L || !digits %in% 1:15) abort("digits must be an integer from 1 to 15.")
@@ -36,7 +40,7 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
 #' @return A legend component. Individual guides can also be configured through
 #'   [bench_scale_fill()], [bench_scale_size()] and [bench_scale_length()].
 #' @export
-bench_legend <- function(show = TRUE, ncol = 3L, merge = TRUE) {
+bench_legend <- function(show = TRUE, ncol = 8L, merge = TRUE) {
   positive(ncol, "ncol")
   if (ncol != floor(ncol)) abort("ncol must be an integer.")
   component("bench_legend", show = flag(show, "show"), ncol = ncol, merge = flag(merge, "merge"))
@@ -46,5 +50,6 @@ guide_list <- function(scales, cfg) {
   if (!cfg$show) return(list())
   out <- unname(do.call(c, unname(scales)))
   out <- Filter(function(x) x$show && length(x$breaks), out)
-  if (cfg$merge) unique(out) else out
+  if (cfg$merge) out <- unique(out)
+  out[order(match(vapply(out, "[[", character(1), "aesthetic"), c("fill", "size", "length")))]
 }

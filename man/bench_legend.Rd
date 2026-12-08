@@ -4,7 +4,7 @@
 \alias{bench_legend}
 \title{Configure automatic guides}
 \usage{
-bench_legend(show = TRUE, ncol = 3L, merge = TRUE)
+bench_legend(show = TRUE, ncol = 8L, merge = TRUE)
 }
 \arguments{
 \item{show}{Show the guide section.}
