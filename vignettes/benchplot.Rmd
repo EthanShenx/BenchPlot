@@ -35,7 +35,7 @@ A utility of 1 means that all positive-weight metrics achieved their best refere
 
 ## Assign channels independently
 
-```{r table}
+```{r table, fig.alt="Three indexed search methods ordered by weighted utility, with recall bubbles and resource bars."}
 p <- benchplot(d, "Method", order_by = "Utility", decreasing = TRUE) +
   bench_annotation("Index") +
   bench_group("Overall", "Utility", bench_geom_bar(TRUE), palette = "Purples",
@@ -60,7 +60,7 @@ subset(bench_data(p), metric == "Latency",
 
 A geometry list can combine marks under a single header. Supply a character path such as `parent = c("Evaluation", "Retrieval")` for deeper groups. Group and metric declaration order sets column order. Raw colour domains pool the metrics using that group's fill scale, so give quantities with different units separate raw scales.
 
-```{r custom}
+```{r custom, fig.alt="Three retrieval methods compared by proportional recall segments and numerical latency rank."}
 tick <- bench_geom_custom(function(cell) {
   grid::segmentsGrob(x0 = .1, x1 = .1 + .8 * cell$length, y0 = .5, y1 = .5,
                      gp = grid::gpar(col = cell$fill, lwd = 3))

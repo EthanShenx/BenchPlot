@@ -70,12 +70,15 @@ bench_aggregate <- function(data, metrics, weights = 1, direction = "maximize",
   })
   active <- weights > 0
   z <- do.call(cbind, values[active])
-  w <- weights[active] / max(weights)
-  numerator <- rowSums(sweep(z, 2, w, "*"), na.rm = missing == "available")
-  denominator <- as.vector((!is.na(z)) %*% w)
-  result <- numerator / denominator
-  result[denominator == 0] <- NA_real_
-  result
+  weights <- weights[active]
+  vapply(seq_len(nrow(z)), function(i) {
+    row <- z[i, ]
+    observed <- !is.na(row)
+    if (!any(observed) || (missing == "propagate" && !all(observed))) return(NA_real_)
+    w <- weights[observed]
+    w <- w / max(w)
+    sum(row[observed] * w) / sum(w)
+  }, numeric(1))
 }
 
 validate_bounds <- function(bounds, metrics) {

@@ -64,6 +64,7 @@ bounds_pair <- function(x, what) {
 }
 
 fraction <- function(x, limits) {
+  limits <- as.double(limits)
   if (limits[1] == limits[2]) return(ifelse(is.na(x), NA_real_, 0.5))
   span <- diff(limits)
   if (is.infinite(span)) return((x / 2 - limits[1] / 2) / (limits[2] / 2 - limits[1] / 2))
