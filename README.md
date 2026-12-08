@@ -2,6 +2,14 @@
 
 BenchPlot is an R package for comparing methods across multiple metrics in a single aligned table. Each metric group specifies its geometry, score direction and visual channels. The renderer uses native grid graphics for editable figures.
 
+![Two test distributions compared using outlined score bars, labelled bubbles and bottom legends](man/figures/paired-tasks.png)
+
+The default layout follows the supplied NicheTrans figure. One grey header spans the method metadata. Coloured group headers sit directly above alternating grey and white rows. Column names run vertically below the table. The footer reads from left to right in group order, followed by a shared circle-area key.
+
+The paired-task example uses synthetic measurements under two test distributions. Bar length and fill show the observed-range normalized summary. Circle area and the adjacent three-decimal label show the individual score on a fixed 0–1 scale. Dark blue, red and orange mark the low ends of the three palettes. All coloured marks and header fills in the gallery use RColorBrewer swatches. Each palette strip shows the source ramp. [Figure script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/paired-tasks.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/paired-tasks.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/paired-tasks.svg)
+
+## Classification with resource metrics
+
 ![Synthetic classification benchmark with utility bars, accuracy bubbles and resource columns](man/figures/classifiers.png)
 
 In this synthetic classifier example, numbers beside shapes are raw measurements. The overall bar is a weighted utility. Circle area shows the score on a fixed 0–1 scale and colour shows the within-metric rank. Resource bars grow with better efficiency. A missing recall measurement appears as `NA`. [Figure script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/classifiers.R) · [PDF](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/classifiers.pdf) · [SVG](https://github.com/EthanShenx/BenchPlot/blob/main/man/figures/classifiers.svg)
@@ -54,4 +62,4 @@ Residual colour shows within-column rank, bubble area shows success rate, and th
 
 ## Reproduce
 
-Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. Both examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](https://github.com/EthanShenx/BenchPlot/blob/main/design/architecture.md) record the visual analysis, software choices and roadmap.
+Install the package, then run `Rscript --vanilla tools/gallery.R` from the checkout. All three examples use fixed synthetic observations. For development, install the suggested packages and run `devtools::test()` and `devtools::check()`. Build the reference site with `pkgdown::build_site()`. The [design notes](https://github.com/EthanShenx/BenchPlot/blob/main/design/architecture.md) record the visual analysis, software choices and roadmap.

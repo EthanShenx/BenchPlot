@@ -23,3 +23,10 @@ A row identifies one evaluated method or configuration. A column identifies a me
 [Grid grobs and viewports](https://stat.ethz.ch/R-manual/R-devel/library/grid/html/grid.grob.html) support inspectable text and shapes and exact cell alignment. Reuse grid, base R ranking and grDevices colour interpolation and devices. Use svglite optionally for editable SVG text.
 [ggplot2 area scales](https://ggplot2.tidyverse.org/reference/scale_size.html) motivate proportional area with a true zero. The benchmark layout and per-group training can be expressed directly without building a faceted plot.
 [ComplexHeatmap annotations](https://jokergoo.github.io/ComplexHeatmap-reference/book/heatmap-annotations.html) motivate independent annotation columns and composable graphics. Clustering and a heatmap matrix are optional concepts for benchmarks, so ComplexHeatmap is not a runtime dependency.
+
+
+## Default figure proportions
+
+The NicheTrans reference is the primary visual target. Its seven-row body spans about 365 pixels, with a row pitch of roughly 52 pixels and a header about one row tall. The implementation uses a 4.3 mm row pitch, 9 pt regular Helvetica, a thin outline and a maximum bubble diameter of 92% of the pitch. Bar endpoints are unbacked, so a zero bar leaves the grey or white stripe visible. A dashed rule separates a leading summary bar from the remaining metrics in a group. Metadata and metric labels share the bottom baseline. Colour keys precede the area key, and guides wrap when the table is narrow.
+
+Default chromatic values come from RColorBrewer. Named sequential palettes use the dark end for low numeric values. Cells sample the nearest supplied swatch; the palette key presents the source ramp with these same stops. Size still represents area, and zero is an empty position in the key. The exact font file used in the source screenshot is unknown.

@@ -19,5 +19,5 @@ solvers <- benchplot(solvers_data, "Solver", order_by = "Residual") +
               geom = list(bench_geom_rank(), bench_geom_text()),
               direction = "minimize", palette = "Greys",
               labels = c("Iterations rank", "Time (s)")) +
-  bench_scale_size("Solution quality", limits = c(0, 1), title = "Circle area / success rate") +
+  bench_scale_size("Solution quality", limits = c(0, 1), title = "Success rate") +
   bench_legend(ncol = 2)

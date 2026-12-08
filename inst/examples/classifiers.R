@@ -20,13 +20,12 @@ results$Utility <- bench_aggregate(
 
 classifiers <- benchplot(results, "Method", order_by = "Utility", decreasing = TRUE) +
   bench_annotation("Family") +
-  bench_group("Overall", "Utility", bench_geom_bar(TRUE), palette = "Purples",
+  bench_group("Overall", "Utility", bench_geom_bar(TRUE), palette = "Blues",
               bounds = list(Utility = c(0, 1))) +
   bench_group("Discrimination", c("AUROC", "F1", "Recall"), bench_geom_bubble(TRUE),
-              fill = "rank", size = "raw", palette = "Blues", parent = "Held-out evaluation") +
+              fill = "rank", size = "raw", palette = "Reds") +
   bench_group("Resource use", c("Fit_s", "Peak_MB"), bench_geom_bar(TRUE),
-              direction = "minimize", palette = "Teals", parent = "Held-out evaluation",
+              direction = "minimize", palette = "YlOrBr",
               labels = c("Fit (s)", "Peak (MB)")) +
-  bench_scale_size("Discrimination", limits = c(0, 1), title = "Circle area / raw score") +
-  bench_scale_fill("Discrimination", title = "Discrimination / rank (1 = best)") +
-  bench_legend(ncol = 3)
+  bench_scale_size("Discrimination", limits = c(0, 1), title = "Score") +
+  bench_scale_fill("Discrimination", title = "Discrimination / rank (1 = best)")
