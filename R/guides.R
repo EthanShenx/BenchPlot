@@ -12,12 +12,19 @@ draw_guides <- function(layout, rect, label, circle, rule) {
       key_y <- y + 4.5 + layout$row_h * .32
       frac <- mapped_fraction(s, s$breaks)
       if (s$aesthetic == "fill") {
-        # Adjacent vector rectangles keep each swatch editable.
-        n <- if (diff(s$domain) == 0) 1L else 48L
-        palette <- grDevices::colorRampPalette(s$palette, alpha = TRUE)(if (n == 1) 3 else n)
-        if (n == 1) palette <- palette[2]
-        for (i in seq_len(n)) rect(x + (i - 1) * w / n, key_y - 1.1,
-                                   w / n + if (i < n) .02 else 0, 2.2, palette[i])
+        if (diff(s$domain) == 0) {
+          rect(x, key_y - 1.1, w, 2.2, mapped_colour(s, s$domain[1]))
+        } else if ("LinearGradient" %in% grDevices::dev.capabilities()$patterns) {
+          gradient <- grid::linearGradient(s$palette, x1 = 0, x2 = 1, y1 = .5, y2 = .5)
+          rect(x, key_y - 1.1, w, 2.2, gradient)
+        } else {
+          n <- 48L
+          palette <- grDevices::colorRampPalette(s$palette, alpha = TRUE)(n)
+          for (i in seq_len(n)) {
+            overlap <- if (i < n) min(.2, w / n) else 0
+            rect(x + (i - 1) * w / n, key_y - 1.1, w / n + overlap, 2.2, palette[i])
+          }
+        }
         xx <- x + frac * w
         for (tick in xx) rule(tick, key_y + 1.2, tick, key_y + 1.9)
       } else {
