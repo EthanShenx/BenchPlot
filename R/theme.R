@@ -1,0 +1,50 @@
+#' Style a benchmark table
+#' @param stripe,rounded_headers,separators,border Toggle alternating rows,
+#'   rounded group bands, group separators, and the outer body frame.
+#' @param family Font family supported by the output device.
+#' @param fontsize Body font size in points.
+#' @param row_height,cell_width Preferred row height and minimum metric width in mm.
+#' @param stripe_fill,background,ink,line Colours for alternate rows, paper,
+#'   labels and rules.
+#' @param label_angle Metric label angle, 0, 45 or 90 degrees.
+#' @param digits Significant digits for displayed raw values.
+#' @param na_label Missing-cell label.
+#' @return A theme component. Adding another theme updates explicitly supplied fields.
+#' @export
+theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE,
+                        border = FALSE, family = "sans", fontsize = 9,
+                        row_height = 7.5, cell_width = 15, stripe_fill = "#f1f3f4",
+                        background = "white", ink = "#202c32", line = "#c7ced2",
+                        label_angle = 0, digits = 3L, na_label = "NA") {
+  args <- as.list(environment())
+  for (k in c("stripe", "rounded_headers", "separators", "border")) flag(args[[k]], k)
+  for (k in c("fontsize", "row_height", "cell_width")) positive(args[[k]], k)
+  for (k in c("stripe_fill", "background", "ink", "line")) colours(one_string(args[[k]], k))
+  one_string(family, "family")
+  one_string(na_label, "na_label")
+  if (length(label_angle) != 1L || !label_angle %in% c(0, 45, 90)) abort("Use label_angle 0, 45 or 90.")
+  if (length(digits) != 1L || !digits %in% 1:15) abort("digits must be an integer from 1 to 15.")
+  supplied <- names(match.call())[-1L]
+  out <- if (!length(supplied)) args else args[supplied]
+  structure(out, class = c("bench_theme", "bench_component"))
+}
+
+#' Configure automatic guides
+#' @param show Show the guide section.
+#' @param ncol Maximum number of guides on a line. Guides wrap automatically.
+#' @param merge Combine identical guides with equal titles, breaks and mappings.
+#' @return A legend component. Individual guides can also be configured through
+#'   [bench_scale_fill()], [bench_scale_size()] and [bench_scale_length()].
+#' @export
+bench_legend <- function(show = TRUE, ncol = 3L, merge = TRUE) {
+  positive(ncol, "ncol")
+  if (ncol != floor(ncol)) abort("ncol must be an integer.")
+  component("bench_legend", show = flag(show, "show"), ncol = ncol, merge = flag(merge, "merge"))
+}
+
+guide_list <- function(scales, cfg) {
+  if (!cfg$show) return(list())
+  out <- unname(do.call(c, unname(scales)))
+  out <- Filter(function(x) x$show && length(x$breaks), out)
+  if (cfg$merge) unique(out) else out
+}

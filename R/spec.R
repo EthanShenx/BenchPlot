@@ -79,7 +79,7 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
 }
 
 channel <- function(x) {
-  match.arg(one_string(x, "channel"), c("normalized", "rank", "raw", "score")) -> value
+  value <- match.arg(one_string(x, "channel"), c("normalized", "rank", "raw", "score"))
   if (value == "score") "raw" else value
 }
 
