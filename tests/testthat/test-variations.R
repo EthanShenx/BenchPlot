@@ -93,3 +93,15 @@ test_that("icons replace cells, retain aspect ratio and preserve raw inputs", {
   unlink(path)
   expect_error(build_layout(p), "does not exist")
 })
+
+test_that("discrete guide bins match nearest-swatch boundaries", {
+  l <- build_layout(variation_plot() +
+    bench_scale_fill("Quality", palette_range = c(3, 7), mapping = "discrete"))
+  swatches <- l$scales$Quality$fill$palette
+  widths <- numeric()
+  capture <- function(x, y, w, h, fill, ...) {
+    if (!is.na(fill) && is.character(fill) && fill %in% swatches) widths <<- c(widths, w)
+  }
+  draw_guides(l, capture, function(...) NULL, function(...) NULL, function(...) NULL)
+  expect_equal(widths / sum(widths), c(.125, .25, .25, .25, .125))
+})

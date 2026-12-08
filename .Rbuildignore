@@ -12,3 +12,4 @@
 ^website$
 ^tools/build_site\.py$
 ^\.pkgdown$
+^tools/variations\.R$

@@ -15,8 +15,9 @@ Unmatched values and missing cells use the theme ink.}
 \item{binary}{Display logical, yes/no, 1/0 or +/- values as plus and minus
 signs. Matching is case-insensitive for binary conversion. NA stays missing.}
 
-\item{icons}{In annotations, a named path vector replaces matching values
-with icons. TRUE treats all non-missing values as paths. NULL uses text.}
+\item{icons}{Named vector of local PNG, JPEG or SVG paths replacing matching
+annotation values. TRUE treats all non-missing values as paths.
+NULL uses text. Unmatched named values keep their text.}
 }
 \value{
 An annotation component.

@@ -2,8 +2,6 @@
 #'
 #' @param paths Named vector mapping data values to local icon files. NULL uses
 #'   each cell's value as a path directly. Supports PNG, JPEG and SVG.
-#' @param icons In annotations, a named path vector replaces matching values
-#'   with icons. TRUE treats all non-missing values as paths. NULL uses text.
 #' @return A geometry for bench_group(). Each image is fitted within its cell
 #'   with its aspect ratio preserved. PNG/JPEG require the corresponding png
 #'   or jpeg package. SVG requires rsvg and png and is embedded as a raster

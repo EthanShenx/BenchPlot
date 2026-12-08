@@ -41,3 +41,5 @@ bench_save(paired_tasks, "paired-tasks.svg")
 ```
 
 To regenerate the entire gallery, run `Rscript --vanilla tools/gallery.R` from a repository checkout with BenchPlot installed. Start with the [tutorial](benchplot.html) to build your own comparison, or browse the [function reference](../reference/index.html).
+
+Explore the [eight style variations](variations.html) for dark headers, corner radii, number formatting, bar labels, icons, legend placement, missing markers and colour scales.

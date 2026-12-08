@@ -101,7 +101,9 @@ channel <- function(x) {
 #' Add method metadata before the metric columns
 #' @param columns Ordered names of atomic columns in the data frame.
 #' @inheritParams bench_geom_text
-#' @inheritParams bench_geom_icon
+#' @param icons Named vector of local PNG, JPEG or SVG paths replacing matching
+#'   annotation values. TRUE treats all non-missing values as paths.
+#'   NULL uses text. Unmatched named values keep their text.
 #' @return An annotation component.
 #' @export
 bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NULL) {

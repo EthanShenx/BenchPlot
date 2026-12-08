@@ -1,0 +1,110 @@
+---
+title: "Eight visualization variations"
+output: rmarkdown::html_document
+---
+
+Each comparison uses the same synthetic measurements. The current appearance remains the default. The complete [example script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/variations.R) defines every panel, and [tools/variations.R](https://github.com/EthanShenx/BenchPlot/blob/main/tools/variations.R) regenerates the PNG, SVG and PDF comparison sheets.
+
+## Dark headers
+
+The first panel uses the default pale headers. The second uses dark Brewer swatches and white header text. Method and parent headers use dark grey.
+
+```r
+theme_bench(header_style = "dark")
+```
+
+![Dark headers comparison](../reference/figures/variation-headers.png)
+
+[PDF](../reference/figures/variation-headers.pdf) · [SVG](../reference/figures/variation-headers.svg)
+
+## Corner radius
+
+Radii are measured in millimetres and limited by the shape dimensions. NULL keeps the default capsule header. Zero gives square corners.
+
+```r
+theme_bench(header_radius = 0.8)
+bench_geom_bar(radius = 0.6)
+```
+
+![Corner radius comparison](../reference/figures/variation-corners.png)
+
+[PDF](../reference/figures/variation-corners.pdf) · [SVG](../reference/figures/variation-corners.svg)
+
+## Per-metric decimals
+
+Named values apply to selected metrics, while other metrics retain their geometry or theme defaults. Bars and numeric text cells also support fixed decimal places.
+
+```r
+bench_group("Accuracy", c("Accuracy", "F1"),
+            decimals = c(Accuracy = 3, F1 = 1))
+```
+
+![Per-metric decimals comparison](../reference/figures/variation-decimals.png)
+
+[PDF](../reference/figures/variation-decimals.pdf) · [SVG](../reference/figures/variation-decimals.svg)
+
+## Bar value placement
+
+Inside values use black or white text for contrast. Values move outside when a bar is too short to hold them. Zero bars and broken bars follow the same rule. Outside placement remains the default when bar labels are enabled.
+
+```r
+bench_geom_bar(labels = TRUE, label_position = "inside")
+```
+
+![Bar value placement comparison](../reference/figures/variation-values.png)
+
+[PDF](../reference/figures/variation-values.pdf) · [SVG](../reference/figures/variation-values.svg)
+
+## Local icon paths
+
+Named mappings replace matched metadata values and metric glyphs. With bench_geom_icon(), NULL uses the data values as paths. In annotations, icons = TRUE uses paths directly. Icons preserve their aspect ratio. PNG, JPEG and SVG readers are optional dependencies. SVG files are rasterized at high resolution and embedded in the exported figure.
+
+```r
+bench_annotation("Device", icons = c(CPU = "cpu.png", GPU = "gpu.svg"))
+bench_group("Hardware", "Device", bench_geom_icon(c(CPU = "cpu.png", GPU = "gpu.svg")))
+```
+
+![Local icon paths comparison](../reference/figures/variation-icons.png)
+
+[PDF](../reference/figures/variation-icons.pdf) · [SVG](../reference/figures/variation-icons.svg)
+
+## Legend placement
+
+Bottom placement remains the default. Top placement moves the complete table below the legend block. Right placement stacks compact horizontal keys beside the body.
+
+```r
+bench_legend(position = "bottom")
+bench_legend(position = "top")
+bench_legend(position = "right")
+```
+
+![Legend placement comparison](../reference/figures/variation-legends.png)
+
+[PDF](../reference/figures/variation-legends.pdf) · [SVG](../reference/figures/variation-legends.svg)
+
+## Missing values
+
+The examples show NA, a red dash, a red cross and an empty cell. The same setting applies to numeric cells, metadata, text and missing icons. Zero measurements retain their existing encoding.
+
+```r
+theme_bench(na_label = "\u00d7", na_colour = "#CB181D")
+theme_bench(na_label = "")
+```
+
+![Missing values comparison](../reference/figures/variation-missing.png)
+
+[PDF](../reference/figures/variation-missing.pdf) · [SVG](../reference/figures/variation-missing.svg)
+
+## Colour scales
+
+The Brewer range uses inclusive swatch indices in the original named palette order. The existing dark-to-pale direction is applied after selection; reverse = TRUE flips it. Discrete mapping uses the nearest swatch. Continuous mapping interpolates between swatches. Explicit mapping choices also control the colour key. The unconfigured default retains the existing sampled marks and palette ramp.
+
+```r
+bench_scale_fill("Accuracy", reverse = TRUE)
+bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "discrete")
+bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "continuous")
+```
+
+![Colour scales comparison](../reference/figures/variation-colours.png)
+
+[PDF](../reference/figures/variation-colours.pdf) · [SVG](../reference/figures/variation-colours.svg)

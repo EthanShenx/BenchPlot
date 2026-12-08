@@ -9,9 +9,6 @@ bench_geom_icon(paths = NULL)
 \arguments{
 \item{paths}{Named vector mapping data values to local icon files. NULL uses
 each cell's value as a path directly. Supports PNG, JPEG and SVG.}
-
-\item{icons}{In annotations, a named path vector replaces matching values
-with icons. TRUE treats all non-missing values as paths. NULL uses text.}
 }
 \value{
 A geometry for bench_group(). Each image is fitted within its cell

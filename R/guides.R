@@ -39,8 +39,14 @@ draw_guides <- function(l, rect, label, circle, rule) {
           if (s$mapping == "continuous" && length(colours) > 1L) {
             colours <- grDevices::colorRampPalette(colours)(128)
           }
-          step <- w / length(colours)
-          for (i in seq_along(colours)) rect(x + (i - 1) * step, base - h, step, h, colours[i])
+          n <- length(colours)
+          edges <- seq(0, 1, length.out = n + 1L)
+          if (s$explicit_mapping && s$mapping == "discrete" && n > 1L) {
+            edges <- c(0, (seq_len(n - 1L) - .5) / (n - 1L), 1)
+          }
+          for (i in seq_along(colours)) {
+            rect(x + edges[i] * w, base - h, diff(edges)[i] * w, h, colours[i])
+          }
         }
         rect(x, base - h, w, h, NA, l$th$ink)
         for (tick in xx) rule(tick, base, tick, base + .6)
