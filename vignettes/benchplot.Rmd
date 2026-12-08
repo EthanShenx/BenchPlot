@@ -107,6 +107,90 @@ benchplot(d, "Method") +
 
 All runtime bars share the same baseline and retained intervals. The double slash marks the omitted 20–65 ms interval on crossing bars, and its limits appear with the column label. Choose an open interval containing no observed endpoints. To keep the full scale, omit the `omit` argument. The number printed beside a bar or circle always uses its raw value.
 
+## Adjust the appearance
+
+The defaults remain the starting point. These examples use the same measurements as above; each figure changes one aspect of their presentation.
+
+### Dark headers
+
+Use dark Brewer headers with white text. Method and parent headers become dark grey; the row backgrounds stay grey and white.
+
+```{r option-headers, fig.height=3.2, fig.alt="The original comparison with dark group headers and white header text."}
+p + theme_bench(header_style = "dark")
+```
+
+### Corner radius
+
+Header and bar radii are independent and measured in millimetres. Set either to `0` for square corners; `header_radius = NULL` keeps the default capsule headers.
+
+```{r option-corners, fig.height=2.7, fig.alt="Recall bubbles beside runtime bars with rounded corners and gently rounded headers."}
+benchplot(d, "Method") +
+  bench_group("Retrieval", "Recall", palette = "Blues") +
+  bench_group("Runtime", "Latency", bench_geom_bar(radius = 0.6),
+              direction = "minimize", palette = "Oranges") +
+  theme_bench(header_radius = 0.8)
+```
+
+### Per-metric decimal places
+
+Name the metrics whose precision should change. This affects printed values only; other metrics keep their defaults.
+
+```{r option-decimals, fig.height=2.7, fig.alt="Recall values printed to three decimal places and utility values to two decimal places."}
+benchplot(d, "Method") +
+  bench_group("Scores", c("Recall", "Utility"),
+              decimals = c(Recall = 3, Utility = 2), palette = "Blues")
+```
+
+### Values inside bars
+
+Bar values are hidden by default. Enable them with `labels = TRUE`, then choose `"inside"` or `"outside"`. Inside labels use contrasting text and move outside when the bar is too short.
+
+```{r option-values, fig.height=2.7, fig.alt="Raw latency values inside longer bars, with short-bar values placed outside for readability."}
+benchplot(d, "Method") +
+  bench_group("Runtime", "Latency",
+              bench_geom_bar(labels = TRUE, label_position = "inside"),
+              length_by = "raw", direction = "minimize", palette = "Oranges")
+```
+
+### Icons from local files
+
+Map annotation values to PNG, JPEG or SVG paths. Here the packaged CPU and GPU icons replace logical text; the missing value retains its marker. Use `bench_geom_icon(icons)` for icons inside a metric group. SVG icons are rasterized when embedded.
+
+```{r option-icons, fig.height=2.7, fig.alt="CPU and GPU icons replace the GPU annotation's false and true values, beside recall bubbles."}
+icons <- c(
+  "FALSE" = system.file("examples", "icons", "cpu.svg", package = "BenchPlot"),
+  "TRUE" = system.file("examples", "icons", "gpu.svg", package = "BenchPlot")
+)
+benchplot(d, "Method") +
+  bench_annotation("GPU", icons = icons) +
+  bench_group("Retrieval", "Recall", palette = "Blues")
+```
+
+### Legend placement
+
+Choose `"bottom"` (the default), `"top"` or `"right"`. This example moves the original comparison's legends beside the table.
+
+```{r option-legends, fig.height=3.2, fig.alt="The original comparison with its colour and size legends stacked on the right."}
+p + bench_legend(position = "right")
+```
+
+### Missing-value markers
+
+Choose `na_label = "NA"`, `"-"`, `"\u00d7"` or `""` for an empty cell, and set `na_colour`. The same setting applies to metrics and annotations.
+
+```{r option-missing, fig.height=3.2, fig.alt="A red cross identifies the missing memory measurement for Coarse index."}
+p + theme_bench(na_label = "\u00d7", na_colour = "#CB181D")
+```
+
+### Colour scale controls
+
+`palette_range` selects inclusive indices from the original Brewer palette; `reverse = TRUE` reverses the resulting colours. Choose `mapping = "continuous"` for interpolated colours or `"discrete"` for individual swatches. Here all three controls apply only to Retrieval.
+
+```{r option-colours, fig.height=3.2, fig.alt="Retrieval bubbles and their legend use reversed Brewer swatches three through seven with continuous mapping."}
+p + bench_scale_fill("Retrieval", reverse = TRUE,
+                      palette_range = c(3, 7), mapping = "continuous")
+```
+
 ## Save and reproduce
 
 `bench_save(p, "table.pdf")` sizes the page for the figure. Set `width` in inches for a target journal column. When you reduce width the entire figure shrinks, including text. Check the result at the final printed size. For editable SVG text install **svglite**. For raster output use `bench_save(p, "table.png", dpi = 600)`.
