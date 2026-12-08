@@ -4,10 +4,16 @@
 \alias{bench_annotation}
 \title{Add method metadata before the metric columns}
 \usage{
-bench_annotation(columns)
+bench_annotation(columns, colours = NULL, binary = FALSE)
 }
 \arguments{
 \item{columns}{Ordered names of atomic columns in the data frame.}
+
+\item{colours}{Named character vector mapping original text values to R colours.
+Unmatched values and missing cells use the theme ink.}
+
+\item{binary}{Display logical, yes/no, 1/0 or +/- values as plus and minus
+signs. Matching is case-insensitive for binary conversion. NA stays missing.}
 }
 \value{
 An annotation component.

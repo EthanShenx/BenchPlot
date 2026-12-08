@@ -87,16 +87,18 @@ draw_table <- function(plot, l, zoom) {
     header(l$starts[i], l$ends[i], l$depth, g$name, fill)
   }
   for (j in seq_along(l$labels)) {
-    label(l$labels[j], l$left[j] + l$widths[j] / 2, l$label_y,
-          just = if (th$label_angle == 0) "centre" else "right", rot = th$label_angle)
+    label(l$labels[j], l$left[j] + l$widths[j] / 2, l$label_y + l$label_offset[j],
+          just = c(l$label_just[j], .5), rot = th$label_angle %% 360)
   }
   for (r in seq_along(plot$rows)) {
     y <- l$top + (r - 1) * l$row_h
     if (th$stripe && r %% 2 == 1) rect(l$left[1], y, l$table_w, l$row_h, th$stripe_fill)
     for (j in seq_along(l$meta)) {
-      value <- plot$data[[l$meta[j]]][plot$rows[r]]
-      label(if (is.na(value)) th$na_label else as.character(value),
-            l$left[j] + .75, y + l$row_h / 2, just = "left")
+      column <- l$metadata[[j]]
+      binary <- isTRUE(plot$annotation_styles[[l$meta[j]]]$binary)
+      x <- l$left[j] + if (binary) l$widths[j] / 2 else .75
+      label(column$label[r], x, y + l$row_h / 2,
+            just = if (binary) "centre" else "left", col = column$ink[r])
     }
   }
   for (i in seq_along(l$groups)) {
@@ -120,26 +122,28 @@ draw_table <- function(plot, l, zoom) {
       x0 <- l$left[k]
       w <- l$widths[k]
       label_space <- if (geom$labels) l$value_w[k] + .8 else 0
-      values <- cell_values(cells$raw, geom, th)
+      values <- if (geom$labels) cell_values(cells$raw, geom, th)
       for (r in seq_len(nrow(cells))) {
         y <- l$top + (r - .5) * l$row_h
         cx <- x0 + (w - label_space) / 2
+        if (geom$type == "text") {
+          column <- l$text_columns[[k]]
+          label(column$label[r], cx, y, col = column$ink[r])
+          next
+        }
         if (is.na(cells$raw[r])) {
           label(th$na_label, x0 + w / 2, y, .85)
           next
         }
-        value <- values[r]
         switch(geom$type,
           bar = {
             track <- w - .24 - label_space
-            if (cells$length[r] > 0) rect(x0 + .12, y - l$row_h * .46,
-                                          track * cells$length[r], l$row_h * .92,
-                                          cells$fill[r], th$ink)
+            draw_bar(scales$length, cells[[scales$length$variable]][r], x0 + .12, y - l$row_h * .46,
+                     track, l$row_h * .92, cells$fill[r], th$ink, rect, rule)
           },
           bubble = circle(cx, y, cells$area[r], cells$fill[r]),
           heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
                          cells$fill[r], th$ink),
-          text = label(value, cx, y),
           rank = label(format_value(cells$rank[r], th$digits), cx, y),
           custom = {
             cell <- as.list(cells[r, , drop = FALSE])
@@ -151,7 +155,7 @@ draw_table <- function(plot, l, zoom) {
                                  gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
             add(grid::grobTree(glyph, vp = vp))
           })
-        if (geom$labels) label(value, x0 + w - .4, y, just = "right")
+        if (geom$labels) label(values[r], x0 + w - .4, y, just = "right")
       }
     }
   }

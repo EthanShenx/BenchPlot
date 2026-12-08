@@ -23,7 +23,7 @@ bench_group(
 \arguments{
 \item{name}{Unique displayed group name, also used to target scales.}
 
-\item{metrics}{Ordered numeric columns. Their order sets the displayed order.}
+\item{metrics}{Ordered columns. Text geometry also accepts character, factor and logical columns.}
 
 \item{geom}{A geometry name or constructor, or a list with one per metric.
 Supported names are bar, bubble, heatmap, text and rank.}

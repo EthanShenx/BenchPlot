@@ -34,7 +34,7 @@ benchplot <- function(data, method, order_by = NULL, decreasing = FALSE) {
     rows <- order(key, decreasing = decreasing, na.last = TRUE, method = "radix")
   }
   structure(list(data = data, method = method, rows = rows, groups = list(),
-                 annotations = character(), scales = list(), theme = list(),
+                 annotations = character(), annotation_styles = list(), scales = list(), theme = list(),
                  legend = list()), class = "benchplot")
 }
 
@@ -43,7 +43,7 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 #' Declare a group of metric columns
 #'
 #' @param name Unique displayed group name, also used to target scales.
-#' @param metrics Ordered numeric columns. Their order sets the displayed order.
+#' @param metrics Ordered columns. Text geometry also accepts character, factor and logical columns.
 #' @param geom A geometry name or constructor, or a list with one per metric.
 #'   Supported names are bar, bubble, heatmap, text and rank.
 #' @param palette RColorBrewer palette name (Teals is an alias for BuGn)
@@ -70,7 +70,7 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
   strings(metrics, "metrics", unique = TRUE)
   if (length(parent)) strings(parent, "parent")
   labels <- by_metric(strings(labels, "labels"), metrics, "labels")
-  if (!is.null(header_fill)) colours(one_string(header_fill, "header_fill"))
+  if (!is.null(header_fill)) validate_colours(one_string(header_fill, "header_fill"))
   validate_bounds(bounds, metrics)
   if (inherits(geom, "bench_geom")) geom <- list(geom)
   geoms <- lapply(by_metric(geom, metrics, "geom"), as_geom)
@@ -87,10 +87,12 @@ channel <- function(x) {
 
 #' Add method metadata before the metric columns
 #' @param columns Ordered names of atomic columns in the data frame.
+#' @inheritParams bench_geom_text
 #' @return An annotation component.
 #' @export
-bench_annotation <- function(columns) {
-  component("bench_annotation", columns = strings(columns, "columns", unique = TRUE))
+bench_annotation <- function(columns, colours = NULL, binary = FALSE) {
+  component("bench_annotation", columns = strings(columns, "columns", unique = TRUE),
+            style = text_style(colours, binary))
 }
 
 #' @export
@@ -100,7 +102,14 @@ bench_annotation <- function(columns) {
     bench_group = {
       if (e2$name %in% names(e1$groups)) abort("Duplicate group name: ", e2$name)
       columns_exist(e1$data, e2$metrics)
-      for (metric in e2$metrics) numbers(e1$data[[metric]], metric, missing = TRUE)
+      for (j in seq_along(e2$metrics)) {
+        metric <- e2$metrics[j]
+        x <- e1$data[[metric]]
+        categorical <- e2$geoms[[j]]$type == "text" && is.null(dim(x)) &&
+          (is.character(x) || is.factor(x) || is.logical(x))
+        if (!categorical) numbers(x, metric, missing = TRUE)
+        if (categorical && !is.null(e2$bounds[[metric]])) abort("Categorical text cannot have numeric bounds.")
+      }
       e1$groups[[e2$name]] <- e2
     },
     bench_annotation = {
@@ -109,6 +118,7 @@ bench_annotation <- function(columns) {
       for (column in e2$columns) {
         x <- e1$data[[column]]
         if (!is.atomic(x) || !is.null(dim(x))) abort("Invalid metadata column: ", column)
+        e1$annotation_styles[[column]] <- e2$style
       }
       e1$annotations <- c(e1$annotations, e2$columns)
     },
@@ -127,7 +137,9 @@ bench_annotation <- function(columns) {
 #' @param plot A composed benchplot with at least one group.
 #' @return A data frame with one row per method, metric and group, including
 #'   display row and column, method ID, group, metric, direction, raw,
-#'   normalized and rank. The original input is accessible as plot$data.
+#'   normalized and rank. When categorical metrics are present, raw_text holds
+#'   their original labels and their numeric fields and direction are NA.
+#'   The original input is accessible as plot$data.
 #' @export
 bench_data <- function(plot) {
   if (!inherits(plot, "benchplot") || !length(plot$groups)) abort("Add at least one metric group.")
@@ -136,14 +148,19 @@ bench_data <- function(plot) {
     for (j in seq_along(g$metrics)) {
       metric <- g$metrics[j]
       x <- plot$data[[metric]][plot$rows]
+      categorical <- !is.numeric(x)
+      raw <- if (categorical) rep(NA_real_, length(x)) else x
       cells[[length(cells) + 1L]] <- data.frame(
         row = seq_along(x), column = length(cells) + 1L,
         method = as.character(plot$data[[plot$method]][plot$rows]),
-        group = g$name, metric = metric, direction = g$direction[j],
-        raw = x, normalized = bench_normalize(x, g$direction[j], g$bounds[[metric]]),
-        rank = bench_rank(x, g$direction[j], g$ties), stringsAsFactors = FALSE
+        group = g$name, metric = metric, direction = if (categorical) NA_character_ else g$direction[j],
+        raw = raw, raw_text = if (categorical) as.character(x) else NA_character_,
+        normalized = bench_normalize(raw, g$direction[j], g$bounds[[metric]]),
+        rank = bench_rank(raw, g$direction[j], g$ties), stringsAsFactors = FALSE
       )
     }
   }
-  do.call(rbind, unname(cells))
+  out <- do.call(rbind, unname(cells))
+  if (!anyNA(out$direction)) out$raw_text <- NULL
+  out
 }

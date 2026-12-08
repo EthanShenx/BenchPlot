@@ -12,7 +12,9 @@ bench_data(plot)
 \value{
 A data frame with one row per method, metric and group, including
   display row and column, method ID, group, metric, direction, raw,
-  normalized and rank. The original input is accessible as plot$data.
+  normalized and rank. When categorical metrics are present, raw_text holds
+  their original labels and their numeric fields and direction are NA.
+  The original input is accessible as plot$data.
 }
 \description{
 Inspect the measurements used by a benchmark figure

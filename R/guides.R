@@ -47,8 +47,8 @@ draw_guides <- function(l, rect, label, circle, rule) {
         }
       } else {
         for (i in seq_along(frac)) {
-          if (frac[i] > 0) rect(xx[i] - 1.8, base - em * .7, 3.6 * frac[i], em * .7,
-                               l$th$line, l$th$ink)
+          draw_bar(s, s$breaks[i], xx[i] - 1.8, base - em * .7, 3.6, em * .7,
+                   l$th$line, l$th$ink, rect, rule)
         }
       }
       ticks <- guide_labels(s)

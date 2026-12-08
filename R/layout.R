@@ -87,25 +87,34 @@ build_layout <- function(plot) {
   em <- th$fontsize * 25.4 / 72
   row_h <- max(th$row_height, 1.25 * em)
   meta <- c(plot$method, plot$annotations)
-  meta_w <- vapply(meta, function(k) measure(c(as.character(plot$data[[k]]), th$na_label)) + 1.6,
-                   numeric(1))
+  metadata <- lapply(meta, function(k) {
+    text_cells(plot$data[[k]][plot$rows], plot$annotation_styles[[k]], th)
+  })
+  meta_w <- vapply(seq_along(meta), function(j) {
+    labels <- metadata[[j]]$label
+    if (!isTRUE(plot$annotation_styles[[meta[j]]]$binary)) labels <- c(labels, th$na_label)
+    measure(labels) + 1.6
+  }, numeric(1))
+  text_columns <- list()
   groups <- unname(plot$groups)
   spans <- header_spans(groups)
   group_widths <- lengths(lapply(groups, "[[", "metrics"))
   ends <- cumsum(group_widths)
   starts <- ends - group_widths + 1L
   metric_labels <- unlist(lapply(groups, function(g) {
-    ifelse(g$direction == "minimize", paste0(g$labels, " (min)"), g$labels)
+    numeric_metric <- vapply(plot$data[g$metrics], is.numeric, logical(1))
+    labels <- ifelse(numeric_metric & g$direction == "minimize", paste0(g$labels, " (min)"), g$labels)
+    omit <- scales[[g$name]]$length$omit
+    if (!is.null(omit)) {
+      bars <- vapply(g$geoms, function(geom) geom$type == "bar", logical(1))
+      labels[bars] <- paste0(labels[bars], "\n// ", paste(format(omit, trim = TRUE), collapse = "-"))
+    }
+    labels
   }), use.names = FALSE)
   labels <- c(meta, metric_labels)
-  theta <- th$label_angle * pi / 180
-  lw <- vapply(labels, measure, numeric(1))
-  lh <- lengths(strsplit(labels, "\n", fixed = TRUE)) * em * 1.15
+  axes <- label_axes(labels, th$label_angle, em, measure)
   widths <- c(meta_w, rep(max(th$cell_width, row_h), length(metric_labels)))
-  # At an angle the labels run in parallel; their projecting ends can share
-  # the same horizontal space. Only the outermost ends need a page margin.
-  label_slot <- if (theta == 0) lw else pmin(lw * cos(theta) + lh * sin(theta), lh / sin(theta))
-  widths <- pmax(widths, label_slot + .7)
+  widths <- pmax(widths, axes$slot + .7)
   value_w <- numeric(length(widths))
   for (i in seq_along(groups)) {
     g <- groups[[i]]
@@ -115,7 +124,13 @@ build_layout <- function(plot) {
       geom <- g$geoms[[j]]
       vals <- cells[cells$column == k - length(meta), ]
       txt <- if (geom$type == "rank") vals$rank else vals$raw
-      value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label))
+      if (geom$type == "text") {
+        source <- plot$data[[g$metrics[j]]][plot$rows]
+        text_columns[[k]] <- text_cells(source, geom$style, th, numeric_labels = TRUE)
+        value_w[k] <- measure(text_columns[[k]]$label)
+      } else if (geom$labels || geom$type == "rank") {
+        value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label))
+      }
       if (geom$labels) {
         mark_w <- if (geom$type == "bar") th$cell_width else row_h * 1.23
         widths[k] <- max(widths[k], mark_w + value_w[k] + 1.6)
@@ -132,12 +147,11 @@ build_layout <- function(plot) {
     needed <- measure(span$label) + 2
     widths[idx] <- widths[idx] + max(0, needed - sum(widths[idx])) / length(idx)
   }
+  widths <- space_rotated_labels(widths, axes)
   table_w <- sum(widths)
   centres <- cumsum(widths) - widths / 2
-  # Rotated labels are anchored at their right edge just under each column.
-  overhang <- if (theta == 0) 0 else max(0, lw * cos(theta) + lh * sin(theta) / 2 - centres)
   pad <- .8
-  left <- pad + overhang
+  left <- pad + max(0, -(centres + axes$xmin))
   guides <- guide_layout(guide_list(scales, cfg), table_w, cfg$ncol, th$fontsize, measure, row_h)
   guide_w <- vapply(guides, function(row) {
     last <- row[[length(row)]]
@@ -147,17 +161,17 @@ build_layout <- function(plot) {
   depth <- max(lengths(lapply(groups, "[[", "parent")))
   body_top <- pad + (depth + 1) * hh + .45
   body_end <- body_top + nrow(plot$data) * row_h
-  anchor <- if (theta == 0) max(lh) / 2 else max(lh) * cos(theta) / 2
-  label_y <- body_end + .8 + anchor
-  label_end <- label_y + max(if (theta == 0) lh / 2 else lw * sin(theta) + lh * cos(theta) / 2)
+  label_y <- body_end + .8
+  label_end <- label_y + max(axes$bottom - axes$top)
   guide_top <- label_end + .45
   key_h <- max(row_h * .92, .94 * em)
   guide_h <- 2.3 * em + key_h + .8
   height <- if (length(guides)) guide_top + length(guides) * guide_h + pad else label_end + pad
   list(cells = cells, scales = scales, th = th, groups = groups, meta = meta,
+       metadata = metadata, text_columns = text_columns,
        labels = labels, widths = widths, value_w = value_w, left = left + c(0, cumsum(widths)),
        starts = starts + length(meta), ends = ends + length(meta),
        spans = spans, depth = depth, hh = hh, row_h = row_h, guide_h = guide_h, key_h = key_h,
-       pad = pad, label_y = label_y, top = body_top, bottom = body_end, guide_top = guide_top,
-       guides = guides, table_w = table_w, w = max(table_w, guide_w) + left + pad, h = height)
+       pad = pad, label_just = axes$just, label_offset = -axes$top, label_y = label_y, top = body_top, bottom = body_end, guide_top = guide_top,
+       guides = guides, table_w = table_w, w = max(table_w, centres + axes$xmax, guide_w) + left + pad, h = height)
 }

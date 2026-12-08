@@ -7,6 +7,12 @@
 #'   Limits must cover observed values. Raw area and length start at zero.
 #' @param breaks Optional increasing guide values within the domain. Defaults
 #'   to 0.2 steps on unit colour scales and endpoint labels on unit area keys.
+#' @param omit Optional pair of limits for an open interval omitted from the
+#'   bar length axis. Supply values in the units of length_by (set it to "raw"
+#'   for measured units). The interval must lie inside the length domain and
+#'   contain no observed bar endpoints. Applies to all bars in the group.
+#'   Crossing bars carry a double slash and each affected column names the
+#'   omitted interval. Fill, printed values and scores keep their original scales.
 #' @param title Optional guide title.
 #' @param show Display this guide. A bar length sharing its visible fill
 #'   domain and mapping uses the same key by default. Set show = TRUE in
@@ -33,8 +39,12 @@ bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, 
 
 #' @rdname bench_scale_fill
 #' @export
-bench_scale_length <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE) {
-  scale_spec(group, "length", NULL, limits, breaks, title, show)
+bench_scale_length <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE,
+                               omit = NULL) {
+  if (!is.null(omit)) bounds_pair(omit, "omit")
+  scale <- scale_spec(group, "length", NULL, limits, breaks, title, show)
+  scale$omit <- omit
+  scale
 }
 
 scale_spec <- function(group, aesthetic, palette, limits, breaks, title, show) {
@@ -49,7 +59,7 @@ scale_spec <- function(group, aesthetic, palette, limits, breaks, title, show) {
             limits = limits, breaks = breaks, title = title, show = flag(show, "show"))
 }
 
-colours <- function(x) {
+validate_colours <- function(x) {
   if (!is.character(x) || anyNA(x) || !length(x)) abort("Supply valid R colours.")
   tryCatch(grDevices::col2rgb(x), error = function(e) abort("Invalid colour: ", conditionMessage(e)))
   x
@@ -63,7 +73,7 @@ palette_for <- function(palette) {
     return(rev(swatches))
   }
   if (length(palette) < 2L) abort("Use an RColorBrewer name or at least two colours.")
-  colours(palette)
+  validate_colours(palette)
 }
 
 `%or%` <- function(x, fallback) if (is.null(x)) fallback else x
@@ -99,7 +109,10 @@ train_scales <- function(plot, cells) {
     specs <- list()
     for (a in c("fill", "size", "length")) {
       uses <- vapply(g$geoms, function(geom) a %in% geom$channels, logical(1))
-      if (!any(uses)) next
+      if (!any(uses)) {
+        if (!is.null(plot$scales[[g$name]][[a]]$omit)) abort("Add a bar before specifying omit for ", g$name, ".")
+        next
+      }
       variable <- switch(a, fill = g$fill, size = g$size, length = g$length_by)
       values <- cells[[variable]][cells$group == g$name & cells$metric %in% g$metrics[uses]]
       cfg <- plot$scales[[g$name]][[a]]
@@ -111,6 +124,19 @@ train_scales <- function(plot, cells) {
       if (length(breaks) && (anyNA(domain) || any(breaks < domain[1] | breaks > domain[2]))) {
         abort("Guide breaks outside scale limits for ", g$name, ".")
       }
+      omit <- cfg$omit
+      if (!is.null(omit)) {
+        if (any(vapply(g$geoms[uses], function(x) x$type != "bar", logical(1)))) {
+          abort("Broken length scales require bar geometry in ", g$name, ".")
+        }
+        if (anyNA(domain) || omit[1] <= domain[1] || omit[2] >= domain[2]) {
+          abort("omit must lie strictly inside the bar length domain for ", g$name, ".")
+        }
+        inside <- function(x) x > omit[1] & x < omit[2]
+        if (any(inside(values), na.rm = TRUE)) abort("A bar endpoint lies inside omit for ", g$name, ".")
+        if (is.null(cfg$breaks)) breaks <- domain
+        if (any(inside(breaks))) abort("A guide break lies inside omit for ", g$name, ".")
+      }
       palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette)
       heading <- switch(a, fill = paste(g$name, if (variable == "rank") "rank" else "palette"),
                         size = if (variable == "normalized") "Score" else paste("Size /", variable),
@@ -119,7 +145,7 @@ train_scales <- function(plot, cells) {
       redundant_length <- a == "length" && isTRUE(specs$fill$show) &&
         identical(variable, specs$fill$variable) && identical(domain, specs$fill$domain)
       specs[[a]] <- list(variable = variable, domain = domain, breaks = breaks,
-                         aesthetic = a, palette = palette, automatic = is.null(cfg$breaks),
+                         aesthetic = a, palette = palette, omit = omit, automatic = is.null(cfg$breaks),
                          title = cfg$title %or% heading,
                          show = cfg$show %or% (!redundant_length))
     }

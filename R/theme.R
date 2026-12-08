@@ -6,7 +6,7 @@
 #' @param row_height,cell_width Preferred row height and minimum metric width in mm.
 #' @param stripe_fill,background,ink,line Colours for alternate rows, paper,
 #'   labels and rules.
-#' @param label_angle Metric label angle, 0, 45 or 90 degrees.
+#' @param label_angle Column label rotation in degrees, counterclockwise. Negative and fractional angles are supported.
 #' @param digits Significant digits for displayed raw values.
 #' @param na_label Missing-cell label.
 #' @param method_header Title spanning the identifier and metadata columns.
@@ -20,13 +20,14 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
   args <- as.list(environment())
   for (k in c("stripe", "rounded_headers", "separators", "border")) flag(args[[k]], k)
   for (k in c("fontsize", "row_height", "cell_width")) positive(args[[k]], k)
-  for (k in c("stripe_fill", "background", "ink", "line")) colours(one_string(args[[k]], k))
+  for (k in c("stripe_fill", "background", "ink", "line")) validate_colours(one_string(args[[k]], k))
   rgb <- grDevices::col2rgb(stripe_fill)
   if (length(unique(as.integer(rgb))) != 1L) abort("stripe_fill must be neutral grey.")
   one_string(family, "family")
   one_string(method_header, "method_header")
   one_string(na_label, "na_label")
-  if (length(label_angle) != 1L || !label_angle %in% c(0, 45, 90)) abort("Use label_angle 0, 45 or 90.")
+  numbers(label_angle, "label_angle")
+  if (length(label_angle) != 1L) abort("label_angle must be one finite number.")
   if (length(digits) != 1L || !digits %in% 1:15) abort("digits must be an integer from 1 to 15.")
   supplied <- names(match.call())[-1L]
   out <- if (!length(supplied)) args else args[supplied]

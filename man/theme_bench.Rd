@@ -36,7 +36,7 @@ rounded group bands, group separators, and the outer body frame.}
 \item{stripe_fill, background, ink, line}{Colours for alternate rows, paper,
 labels and rules.}
 
-\item{label_angle}{Metric label angle, 0, 45 or 90 degrees.}
+\item{label_angle}{Column label rotation in degrees, counterclockwise. Negative and fractional angles are supported.}
 
 \item{digits}{Significant digits for displayed raw values.}
 

@@ -28,7 +28,8 @@ bench_scale_length(
   limits = NULL,
   breaks = NULL,
   title = NULL,
-  show = TRUE
+  show = TRUE,
+  omit = NULL
 )
 }
 \arguments{
@@ -48,6 +49,13 @@ to 0.2 steps on unit colour scales and endpoint labels on unit area keys.}
 \item{show}{Display this guide. A bar length sharing its visible fill
 domain and mapping uses the same key by default. Set show = TRUE in
 bench_scale_length() to display a separate length key.}
+
+\item{omit}{Optional pair of limits for an open interval omitted from the
+bar length axis. Supply values in the units of length_by (set it to "raw"
+for measured units). The interval must lie inside the length domain and
+contain no observed bar endpoints. Applies to all bars in the group.
+Crossing bars carry a double slash and each affected column names the
+omitted interval. Fill, printed values and scores keep their original scales.}
 }
 \value{
 A scale component. Defaults train normalized values on [0,1], rank on

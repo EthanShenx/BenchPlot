@@ -1,3 +1,10 @@
+# BenchPlot 0.1.2
+
+* Rotate bottom labels by any finite angle, including negative and fractional degrees. The layout measures each line and includes the space its rotation needs.
+* Break a bar length scale with `bench_scale_length(omit = c(low, high))`. Double slashes mark bars crossing the omitted interval.
+* Map original category values to text colours and display binary columns as plus/minus signs in annotations or grouped text cells.
+* Keep numeric and categorical inputs inspectable together through `bench_data()`.
+
 # BenchPlot 0.1.1
 
 * Adopt the NicheTrans reference layout with grey rows, compact outlined marks, vertical column labels and left-aligned bottom legends.

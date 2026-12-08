@@ -15,7 +15,7 @@ bench_geom_bubble(labels = TRUE, decimals = NULL)
 
 bench_geom_heatmap()
 
-bench_geom_text()
+bench_geom_text(colours = NULL, binary = FALSE)
 
 bench_geom_rank()
 
@@ -25,6 +25,12 @@ bench_geom_custom(draw, channels = character())
 \item{labels}{Add an adjacent raw numeric label to a bar or bubble.}
 
 \item{decimals}{Optional fixed number of decimal places for raw value labels.}
+
+\item{colours}{Named character vector mapping original text values to R colours.
+Unmatched values and missing cells use the theme ink.}
+
+\item{binary}{Display logical, yes/no, 1/0 or +/- values as plus and minus
+signs. Matching is case-insensitive for binary conversion. NA stays missing.}
 
 \item{draw}{Function taking one list per cell and returning a grid grob in
 local [0, 1] viewport coordinates. The list contains the fields of
