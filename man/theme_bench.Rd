@@ -36,8 +36,12 @@ rounded group bands, group separators, and the outer body frame.}
 
 \item{row_height, cell_width}{Preferred row height and minimum metric width in mm.}
 
-\item{stripe_fill, background, ink, line}{Colours for alternate rows, paper,
-labels and rules.}
+\item{stripe_fill}{Alternate-row background: a neutral grey or one of the
+blue-grey shades "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D".
+Use grDevices::grey(level) to adjust neutral grey from 0 (black) to 1
+(white). The default stays "#D9D9D9". Also colours method and parent headers.}
+
+\item{background, ink, line}{Colours for paper, labels and rules.}
 
 \item{label_angle}{Column label rotation in degrees, counterclockwise. Negative and fractional angles are supported.}
 
@@ -60,4 +64,8 @@ A theme component. Adding another theme updates explicitly supplied fields.
 }
 \description{
 Style a benchmark table
+}
+\examples{
+theme_bench(stripe_fill = grDevices::grey(0.8))
+theme_bench(stripe_fill = "#C5CAD7")
 }

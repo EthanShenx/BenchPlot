@@ -1,3 +1,7 @@
+# BenchPlot 0.2.1
+
+* Choose neutral or blue-grey row backgrounds through `stripe_fill`. Neutral intensity remains adjustable with `grey()`; blue-grey supports #E5E5E9, #C5CAD7, #96A0B3 and #6E788D. The default stays #D9D9D9.
+
 # BenchPlot 0.2.0
 
 * Keep the existing default appearance, with optional dark headers and explicit header and bar corner radii.

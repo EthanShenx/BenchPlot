@@ -1,9 +1,23 @@
 ---
-title: "Eight visualization variations"
+title: "Visualization variations"
 output: rmarkdown::html_document
 ---
 
 Each comparison uses the same synthetic measurements. The current appearance remains the default. The complete [example script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/variations.R) defines every panel, and [tools/variations.R](https://github.com/EthanShenx/BenchPlot/blob/main/tools/variations.R) regenerates the PNG, SVG and PDF comparison sheets.
+
+## Row background greys
+
+Choose neutral grey at any intensity, or one of four blue-grey shades. The default remains #D9D9D9. The selected shade also colours method and parent headers; alternating white rows remain unchanged.
+
+```r
+theme_bench(stripe_fill = grey(0.8))  # neutral, 80% white
+theme_bench(stripe_fill = "#C5CAD7") # blue-grey
+# Other blue-grey shades: #E5E5E9, #96A0B3, #6E788D
+```
+
+![Default grey, adjusted neutral grey and all four blue-grey shades](../reference/figures/variation-backgrounds.png)
+
+[PDF](../reference/figures/variation-backgrounds.pdf) · [SVG](../reference/figures/variation-backgrounds.svg)
 
 ## Dark headers
 

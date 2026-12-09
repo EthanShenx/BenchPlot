@@ -4,6 +4,28 @@ variation_plot <- function(geom = "bubble") {
     bench_group("Quality", c("x", "y"), geom, bounds = list(x = c(0, 1), y = c(0, 1)))
 }
 
+test_that("neutral intensity and the four blue-grey backgrounds render without changing data", {
+  p <- variation_plot()
+  original <- build_layout(p)
+  expect_identical(original$th$stripe_fill, "#D9D9D9")
+  shades <- c(grey(0.65), grey(0.9), "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D")
+  for (shade in shades) {
+    q <- p + theme_bench(stripe_fill = shade)
+    l <- build_layout(q)
+    expect_identical(l$th$stripe_fill, shade)
+    expect_equal(l$cells, original$cells)
+    backgrounds <- Filter(function(x) inherits(x, "rect") &&
+      identical(x$gp$fill, shade) &&
+      isTRUE(all.equal(as.numeric(x$width), l$table_w)), draw_table(q, l, 1))
+    expect_length(backgrounds, 2L)
+  }
+  expect_s3_class(theme_bench(stripe_fill = "#c5cad7"), "bench_theme")
+  expect_error(theme_bench(stripe_fill = "red"), "neutral grey or one of")
+  expect_error(theme_bench(stripe_fill = "#C5CAD8"), "neutral grey or one of")
+  q <- p + theme_bench(stripe_fill = "#C5CAD7") + theme_bench(fontsize = 8)
+  expect_identical(build_layout(q)$th$stripe_fill, "#C5CAD7")
+})
+
 test_that("headers and missing cells have independent style controls", {
   p <- variation_plot() + theme_bench(header_style = "dark", header_radius = .8,
                                      na_label = "", na_colour = "#CB181D")

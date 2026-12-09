@@ -26,6 +26,13 @@ icon_paths <- c(
 )
 base <- make_variation()
 variations <- list(
+  backgrounds = list(
+    "Default neutral grey: #D9D9D9" = base,
+    "Neutral grey at 80% white: grey(0.8)" = base + theme_bench(stripe_fill = grey(0.8)),
+    "Blue-grey: #E5E5E9" = base + theme_bench(stripe_fill = "#E5E5E9"),
+    "Blue-grey: #C5CAD7" = base + theme_bench(stripe_fill = "#C5CAD7"),
+    "Blue-grey: #96A0B3" = base + theme_bench(stripe_fill = "#96A0B3"),
+    "Blue-grey: #6E788D" = base + theme_bench(stripe_fill = "#6E788D")),
   headers = list(
     "Default light headers" = base,
     "Dark headers with white text" = base + theme_bench(header_style = "dark")),

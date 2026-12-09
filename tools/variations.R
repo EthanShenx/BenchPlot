@@ -4,7 +4,10 @@ source(system.file("examples", "variations.R", package = "BenchPlot", mustWork =
 dir.create("man/figures", showWarnings = FALSE, recursive = TRUE)
 
 # Draw each comparison with its own intrinsic dimensions, preserving font sizes.
-for (name in names(variations)) {
+selected <- commandArgs(trailingOnly = TRUE)
+if (!length(selected)) selected <- names(variations)
+stopifnot(all(selected %in% names(variations)))
+for (name in selected) {
   panels <- lapply(variations[[name]], bench_grob)
   widths <- vapply(panels, function(g) g$layout_spec$w, numeric(1))
   heights <- vapply(panels, function(g) g$layout_spec$h, numeric(1))
