@@ -1,6 +1,7 @@
 """Focused checks for the new documentation structure and migration behavior."""
 
 import tempfile
+import struct
 import unittest
 from pathlib import Path
 
@@ -67,6 +68,21 @@ class DocumentationTests(unittest.TestCase):
                 result = convert_page(path, source, root / "input").read_text()
                 self.assertIn(title, result)
                 self.assertNotIn("Old title", result)
+
+    def test_lazy_images_reserve_space_without_changing_display_width(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            # Only the PNG signature and IHDR dimensions are read by the finisher.
+            (root / "plot.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 8 + struct.pack(">II", 800, 600))
+            path = root / "index.html"
+            path.write_text('<html><body><article><img src="plot.png" style="width: 400px;"></article></body></html>')
+            finish_pages(root)
+            first = path.read_text()
+            finish_pages(root)
+            self.assertEqual(path.read_text(), first)
+            img = BeautifulSoup(first, "html.parser").find("img")
+            self.assertEqual((img["width"], img["height"]), ("800", "600"))
+            self.assertEqual(img["style"], "width: 400px; height: auto;")
 
     def test_legacy_routes_and_lazy_images(self):
         with tempfile.TemporaryDirectory() as temporary:

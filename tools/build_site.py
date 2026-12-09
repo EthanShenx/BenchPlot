@@ -10,6 +10,7 @@ import json
 import re
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import tempfile
 import sys
@@ -204,6 +205,18 @@ def finish_pages(root):
             continue
         soup = BeautifulSoup(path.read_text(), "html.parser")
         for i, img in enumerate(soup.select("article img")):
+            # Reserve the intrinsic ratio before lazy images arrive. Without
+            # this, loading earlier plots moves an already-followed TOC anchor.
+            source = urlsplit(img.get("src", ""))
+            asset = (path.parent / unquote(source.path)).resolve()
+            if not source.scheme and not source.netloc and asset.is_file() and root.resolve() in asset.parents:
+                with asset.open("rb") as image_file:
+                    header = image_file.read(24)
+                if header[:8] == b"\x89PNG\r\n\x1a\n" and len(header) == 24:
+                    width, height = struct.unpack(">II", header[16:24])
+                    img["width"], img["height"] = str(width), str(height)
+                    style = re.sub(r"(?:^|;)\s*height\s*:[^;]*", "", img.get("style", "")).strip("; ")
+                    img["style"] = (style + "; " if style else "") + "height: auto;"
             img["decoding"] = "async"
             if i:
                 img["loading"] = "lazy"
