@@ -21,7 +21,8 @@ bench_icon() returns a named character vector of installed file paths,
   ready for [bench_annotation()] or [bench_geom_icon()]. bench_icons() returns
   the catalogue with canonical names, labels, aliases, source URLs, licences,
   attribution, SVG source hashes and PNG/SVG paths. No network requests are
-  made. PNG needs the optional png package to render; SVG also needs rsvg.
+  made. The png reader is installed with BenchPlot; SVG also needs the optional
+  rsvg package.
 }
 \description{
 Find bundled programming-language logos

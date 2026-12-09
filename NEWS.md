@@ -3,6 +3,7 @@
 * Bundle fourteen programming-language logos as transparent 1024-pixel PNGs and SVG sources, with offline access through `bench_icon()` and `bench_icons()`.
 * Preserve brand colours and package source, attribution and licence notices for every logo. Use built-ins in metadata columns or icon geometries through the existing API.
 * Read PNG icons as native rasters to reduce memory use, and render SVG icons at 1024 pixels before embedding.
+* Install the lightweight png reader with BenchPlot so bundled logos work without a separate reader installation. SVG reading retains its optional rsvg dependency.
 
 # BenchPlot 0.2.2
 

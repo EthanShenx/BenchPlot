@@ -84,7 +84,7 @@ bench_geom_bar(labels = TRUE, label_position = "inside")
 
 ## Local icon paths
 
-Named mappings replace matched metadata values and metric glyphs. With bench_geom_icon(), NULL uses the data values as paths. In annotations, icons = TRUE uses paths directly. Icons preserve their aspect ratio. PNG, JPEG and SVG readers are optional dependencies. SVG files are rasterized at high resolution and embedded in the exported figure.
+Named mappings replace matched metadata values and metric glyphs. With bench_geom_icon(), NULL uses the data values as paths. In annotations, icons = TRUE uses paths directly. Icons preserve their aspect ratio. The PNG reader is installed with BenchPlot; JPEG and SVG readers are optional dependencies. SVG files are rasterized at high resolution and embedded in the exported figure.
 
 ```r
 bench_annotation("Device", icons = c(CPU = "cpu.png", GPU = "gpu.svg"))

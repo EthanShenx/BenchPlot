@@ -3,8 +3,8 @@
 #' @param paths Named vector mapping data values to local icon files. NULL uses
 #'   each cell's value as a path directly. Supports PNG, JPEG and SVG.
 #' @return A geometry for bench_group(). Each image is fitted within its cell
-#'   with its aspect ratio preserved. PNG/JPEG require the corresponding png
-#'   or jpeg package. SVG requires rsvg and png and is embedded as a raster
+#'   with its aspect ratio preserved. PNG uses the bundled dependency png;
+#'   JPEG needs the optional jpeg package. SVG requires rsvg and is embedded as a raster
 #'   image at export. Icons are loaded when building the figure.
 #' @examples
 #' # bench_group("Output", "Output", bench_geom_icon(c(Matrix = "matrix.png")))

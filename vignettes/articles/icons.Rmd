@@ -31,7 +31,7 @@ languages
 
 The complete [example script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/languages.R) uses synthetic measurements to illustrate the annotations, without comparing language performance.
 
-PNG rendering needs the optional **png** package; SVG also needs **rsvg**. The plotting engine embeds raster icons in PDF, SVG and PNG output. Surrounding text and shapes retain vector output in PDF/SVG. No change to the default plot appearance is made.
+The **png** reader is installed automatically with BenchPlot; SVG rendering additionally needs the optional **rsvg** package. The plotting engine embeds raster icons in PDF, SVG and PNG output. Surrounding text and shapes retain vector output in PDF/SVG. No change to the default plot appearance is made.
 
 ## Sources and credits
 

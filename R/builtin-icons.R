@@ -8,7 +8,8 @@
 #'   ready for [bench_annotation()] or [bench_geom_icon()]. bench_icons() returns
 #'   the catalogue with canonical names, labels, aliases, source URLs, licences,
 #'   attribution, SVG source hashes and PNG/SVG paths. No network requests are
-#'   made. PNG needs the optional png package to render; SVG also needs rsvg.
+#'   made. The png reader is installed with BenchPlot; SVG also needs the optional
+#'   rsvg package.
 #' @details Logos retain their brand colours. PNGs have transparent padding and
 #'   preserve the original aspect ratio. SVG sources are bundled unchanged;
 #'   the rendering engine embeds icons as raster images in all output formats.

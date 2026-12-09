@@ -12,8 +12,8 @@ URL: https://ethanshenx.github.io/BenchPlot/,
 BugReports: https://github.com/EthanShenx/BenchPlot/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: graphics, grid, grDevices, RColorBrewer, tools, utils
-Suggests: jpeg, knitr, pkgdown, png, ragg, rmarkdown, rsvg, roxygen2, svglite, testthat (>= 3.2.0), vdiffr
+Imports: graphics, grid, grDevices, png, RColorBrewer, tools, utils
+Suggests: jpeg, knitr, pkgdown, ragg, rmarkdown, rsvg, roxygen2, svglite, testthat (>= 3.2.0), vdiffr
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 RoxygenNote: 7.3.2
