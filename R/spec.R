@@ -48,7 +48,9 @@ component <- function(type, ...) structure(list(...), class = c(type, "bench_com
 #'   Supported names are bar, bubble, heatmap, text and rank.
 #' @param palette RColorBrewer palette name (Teals is an alias for BuGn)
 #'   or at least two R colours, from low to high numeric scale value.
-#' @param header_fill Optional group header colour. Defaults to a pale palette swatch.
+#' @param header_fill Optional group header colour. Overrides the theme's
+#'   group_header_fill and header_style, with contrasting text. Defaults to a
+#'   palette swatch chosen by header_style.
 #' @param fill,size,length_by Visual channels mapped to "normalized", "rank" or
 #'   "raw". The alias "score" means raw. Size controls circle area and length_by
 #'   controls bar length. The default rank palette makes rank 1 the darkest.

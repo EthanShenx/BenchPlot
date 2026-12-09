@@ -121,7 +121,7 @@ p + theme_bench(header_style = "dark")
 
 ### Row background greys
 
-Keep the default neutral grey (`"#D9D9D9"`), or adjust its intensity with `grey()` (0 = black, 1 = white). For blue-grey, choose `"#E5E5E9"`, `"#C5CAD7"`, `"#96A0B3"` or `"#6E788D"`, from light to dark. White rows continue to alternate with the selected shade; method and parent headers use the same shade.
+Keep the default neutral grey (`"#D9D9D9"`), or adjust its intensity with `grey()` (0 = black, 1 = white). For blue-grey, choose `"#E5E5E9"`, `"#C5CAD7"`, `"#96A0B3"` or `"#6E788D"`, from light to dark. White rows alternate with the selected shade. Header backgrounds stay unchanged.
 
 ```{r background-colours, eval=FALSE}
 p + theme_bench(stripe_fill = grey(0.8))  # neutral: 80% white
@@ -155,6 +155,19 @@ for (i in seq_along(background_shades)) {
   grid::popViewport(2)
 }
 grid::popViewport()
+```
+
+### Independent header colours
+
+Set method, metric group and parent header backgrounds separately from row stripes. `NULL` retains each header's default. An individual `bench_group(header_fill = ...)` overrides `group_header_fill`; explicit backgrounds override the light/dark style and use contrasting text.
+
+```{r option-header-colours, fig.height=3.2, fig.alt="Blue-grey row stripes with a dark method header, pale green metric group headers and a pale purple parent header, all controlled independently."}
+p + theme_bench(
+  stripe_fill = "#C5CAD7",
+  method_header_fill = RColorBrewer::brewer.pal(9, "Greys")[8],
+  group_header_fill = RColorBrewer::brewer.pal(9, "Greens")[3],
+  parent_header_fill = RColorBrewer::brewer.pal(9, "Purples")[3]
+)
 ```
 
 ### Corner radius

@@ -7,7 +7,7 @@
 #' @param stripe_fill Alternate-row background: a neutral grey or one of the
 #'   blue-grey shades "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D".
 #'   Use grDevices::grey(level) to adjust neutral grey from 0 (black) to 1
-#'   (white). The default stays "#D9D9D9". Also colours method and parent headers.
+#'   (white). The default stays "#D9D9D9". Does not colour headers.
 #' @param background,ink,line Colours for paper, labels and rules.
 #' @param label_angle Column label rotation in degrees, counterclockwise. Negative and fractional angles are supported.
 #' @param digits Significant digits for displayed raw values.
@@ -18,17 +18,27 @@
 #' @param header_radius Header corner radius in mm. NULL keeps the current
 #'   capsule shape when rounded_headers is TRUE; zero makes square corners.
 #' @param method_header Title spanning the identifier and metadata columns.
+#' @param method_header_fill,parent_header_fill Optional colours for the method
+#'   header and enclosing parent headers, independently of row stripes. NULL
+#'   keeps the default neutral grey in light style or dark grey in dark style.
+#' @param group_header_fill Optional colour for all metric group headers. NULL
+#'   keeps their palette-derived backgrounds. A group's explicit header_fill
+#'   overrides this setting. Explicit header fills override header_style and
+#'   use contrasting black or white text.
 #' @return A theme component. Adding another theme updates explicitly supplied fields.
 #' @examples
 #' theme_bench(stripe_fill = grDevices::grey(0.8))
 #' theme_bench(stripe_fill = "#C5CAD7")
+#' theme_bench(stripe_fill = "#C5CAD7", method_header_fill = "#252525",
+#'             group_header_fill = "#C6DBEF")
 #' @export
 theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE,
                         border = FALSE, family = "Helvetica", fontsize = 9,
                         row_height = 4.3, cell_width = 11.6, stripe_fill = "#D9D9D9",
                         background = "white", ink = "black", line = "#737373",
                         label_angle = 90, digits = 3L, na_label = "NA", method_header = "Methods",
-                        na_colour = NULL, header_style = c("light", "dark"), header_radius = NULL) {
+                        na_colour = NULL, header_style = c("light", "dark"), header_radius = NULL,
+                        method_header_fill = NULL, group_header_fill = NULL, parent_header_fill = NULL) {
   args <- as.list(environment())
   for (k in c("stripe", "rounded_headers", "separators", "border")) flag(args[[k]], k)
   for (k in c("fontsize", "row_height", "cell_width")) positive(args[[k]], k)
@@ -43,6 +53,9 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
   one_string(method_header, "method_header")
   if (!is.character(na_label) || length(na_label) != 1L || is.na(na_label)) abort("na_label must be one string.")
   if (!is.null(na_colour)) validate_colours(one_string(na_colour, "na_colour"))
+  for (k in c("method_header_fill", "group_header_fill", "parent_header_fill")) {
+    if (!is.null(args[[k]])) validate_colours(one_string(args[[k]], k))
+  }
   header_style <- match.arg(header_style)
   if (!is.null(header_radius)) nonnegative(header_radius, "header_radius")
   numbers(label_angle, "label_angle")

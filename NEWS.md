@@ -1,3 +1,8 @@
+# BenchPlot 0.2.2
+
+* Control method, metric group and parent header backgrounds independently with `method_header_fill`, `group_header_fill` and `parent_header_fill`. Explicit colours use contrasting text, and per-group `header_fill` takes precedence.
+* Row `stripe_fill` now affects rows only. Default header colours and the default figure remain unchanged.
+
 # BenchPlot 0.2.1
 
 * Choose neutral or blue-grey row backgrounds through `stripe_fill`. Neutral intensity remains adjustable with `grey()`; blue-grey supports #E5E5E9, #C5CAD7, #96A0B3 and #6E788D. The default stays #D9D9D9.

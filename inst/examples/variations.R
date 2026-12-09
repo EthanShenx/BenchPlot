@@ -33,6 +33,13 @@ variations <- list(
     "Blue-grey: #C5CAD7" = base + theme_bench(stripe_fill = "#C5CAD7"),
     "Blue-grey: #96A0B3" = base + theme_bench(stripe_fill = "#96A0B3"),
     "Blue-grey: #6E788D" = base + theme_bench(stripe_fill = "#6E788D")),
+  header_colours = list(
+    "Default row stripes and headers" = base,
+    "Blue-grey row stripes; default headers stay unchanged" =
+      base + theme_bench(stripe_fill = "#C5CAD7"),
+    "Row stripes, method and metric group headers set independently" =
+      base + theme_bench(stripe_fill = "#C5CAD7", method_header_fill = "#252525",
+                         group_header_fill = "#C7E9C0")),
   headers = list(
     "Default light headers" = base,
     "Dark headers with white text" = base + theme_bench(header_style = "dark")),

@@ -23,7 +23,10 @@ theme_bench(
   method_header = "Methods",
   na_colour = NULL,
   header_style = c("light", "dark"),
-  header_radius = NULL
+  header_radius = NULL,
+  method_header_fill = NULL,
+  group_header_fill = NULL,
+  parent_header_fill = NULL
 )
 }
 \arguments{
@@ -39,7 +42,7 @@ rounded group bands, group separators, and the outer body frame.}
 \item{stripe_fill}{Alternate-row background: a neutral grey or one of the
 blue-grey shades "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D".
 Use grDevices::grey(level) to adjust neutral grey from 0 (black) to 1
-(white). The default stays "#D9D9D9". Also colours method and parent headers.}
+(white). The default stays "#D9D9D9". Does not colour headers.}
 
 \item{background, ink, line}{Colours for paper, labels and rules.}
 
@@ -58,6 +61,15 @@ headers with white text.}
 
 \item{header_radius}{Header corner radius in mm. NULL keeps the current
 capsule shape when rounded_headers is TRUE; zero makes square corners.}
+
+\item{method_header_fill, parent_header_fill}{Optional colours for the method
+header and enclosing parent headers, independently of row stripes. NULL
+keeps the default neutral grey in light style or dark grey in dark style.}
+
+\item{group_header_fill}{Optional colour for all metric group headers. NULL
+keeps their palette-derived backgrounds. A group's explicit header_fill
+overrides this setting. Explicit header fills override header_style and
+use contrasting black or white text.}
 }
 \value{
 A theme component. Adding another theme updates explicitly supplied fields.
@@ -68,4 +80,6 @@ Style a benchmark table
 \examples{
 theme_bench(stripe_fill = grDevices::grey(0.8))
 theme_bench(stripe_fill = "#C5CAD7")
+theme_bench(stripe_fill = "#C5CAD7", method_header_fill = "#252525",
+            group_header_fill = "#C6DBEF")
 }

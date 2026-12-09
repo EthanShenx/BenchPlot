@@ -78,26 +78,36 @@ draw_table <- function(plot, l, zoom) {
                         width = mm(extent * min(1, w / h)),
                         height = mm(extent * min(1, h / w)), interpolate = TRUE))
   }
-  header <- function(first, last, level, title, fill, dark_fill = "#252525") {
+  header <- function(first, last, level, title, fill = "#D9D9D9",
+                     dark_fill = "#252525", override = NULL) {
     x <- l$left[first]
     w <- l$left[last + 1L] - x
     y <- l$pad + l$header_shift + level * l$hh
-    if (th$header_style == "dark") fill <- dark_fill
+    text_colour <- th$ink
+    if (!is.null(override)) {
+      fill <- override
+      text_colour <- contrast_ink(fill)
+    } else if (th$header_style == "dark") {
+      fill <- dark_fill
+      text_colour <- "white"
+    }
     rect(x + .08, y, w - .16, l$hh - .22, fill, th$line,
          radius = th$header_radius %or% if (th$rounded_headers) (l$hh - .22) / 2 else 0)
     label(title, x + w / 2, y + (l$hh - .22) / 2,
-          col = if (th$header_style == "dark") "white" else th$ink)
+          col = text_colour)
   }
   rect(0, 0, l$w, l$h, th$background)
-  for (s in l$spans) header(l$starts[s$first], l$ends[s$last], s$level - 1, s$label, th$stripe_fill)
-  header(1, length(l$meta), l$depth, th$method_header, th$stripe_fill)
+  for (s in l$spans) header(l$starts[s$first], l$ends[s$last], s$level - 1, s$label,
+                            override = th$parent_header_fill)
+  header(1, length(l$meta), l$depth, th$method_header, override = th$method_header_fill)
   for (i in seq_along(l$groups)) {
     g <- l$groups[[i]]
     pal <- l$scales[[g$name]]$fill$palette %or% palette_for(g$palette)
-    fill <- g$header_fill %or% pal[max(1, ceiling(length(pal) * .75))]
+    fill <- pal[max(1, ceiling(length(pal) * .75))]
     dark_fill <- pal[which.min(colSums(grDevices::col2rgb(pal)))]
     if (contrast_ink(dark_fill) == "black") dark_fill <- "#252525"
-    header(l$starts[i], l$ends[i], l$depth, g$name, fill, dark_fill)
+    header(l$starts[i], l$ends[i], l$depth, g$name, fill, dark_fill,
+           override = g$header_fill %or% th$group_header_fill)
   }
   for (j in seq_along(l$labels)) {
     label(l$labels[j], l$left[j] + l$widths[j] / 2, l$label_y + l$label_offset[j],
