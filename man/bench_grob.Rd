@@ -2,7 +2,7 @@
 % Please edit documentation in R/render.R
 \name{bench_grob}
 \alias{bench_grob}
-\title{Build an editable grid table}
+\title{Build an editable grid plot}
 \usage{
 bench_grob(plot)
 }
@@ -11,11 +11,11 @@ bench_grob(plot)
 }
 \value{
 A grid grob. Draw it with grid::grid.draw(), use print(plot) for a
-  new page, or use [bench_save()] for a file. The table fits the viewport
+  new page, or use [bench_save()] for a file. The plot fits the viewport
   proportionally. Use bench_save's automatic dimensions for nominal font sizes.
 }
 \description{
-Build an editable grid table
+Build an editable grid plot
 }
 \examples{
 p <- benchplot(data.frame(id = 1:3, accuracy = c(.8, .9, .7)), "id") +

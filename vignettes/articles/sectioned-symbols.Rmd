@@ -1,0 +1,136 @@
+---
+title: "Sectioned symbol plot"
+output: rmarkdown::html_document
+---
+
+```{r symbols-setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "white"))
+```
+
+## Choose this option
+
+The **sectioned symbol plot** is one of BenchPlot's three independent plotting options. Choose it to compare methods across datasets in stacked sections. Methods occupy rows within each dataset; metrics occupy columns with shared top labels. Symbols become progressively squarer as performance improves, and each metric group can have its own palette.
+
+This guide is self-contained. Follow [Installation](installation.html) if needed, then run the code below. All measurements are synthetic.
+
+## Data format
+
+Use a wide data frame with a dataset column. The pair `(Dataset, Method)` must be unique; a method can appear in several datasets. Dataset order follows first appearance. `order_by` sorts methods within each dataset. A single dataset is valid too: give the dataset column one constant label.
+
+```{r symbols-data}
+library(BenchPlot)
+d <- data.frame(
+  Dataset = rep(c("Simulation datasets", "Experimental datasets"), each = 6),
+  Method = rep(c("Aster", "Birch", "Cedar", "Dune", "Elm", "Fir"), 2)
+)
+quality <- c("AUROC", "F1", "Precision", "Recall")
+agreement <- c("ARI", "Overlap")
+for (j in seq_along(c(quality, agreement))) {
+  d[[c(quality, agreement)[j]]] <- ((seq_len(nrow(d)) * 3 + j * 5) %% 13) / 12
+}
+d$Recall[9] <- NA
+d$Time <- ((seq_len(nrow(d)) * 5) %% 13) * 8
+d$Memory <- ((seq_len(nrow(d)) * 3) %% 13) * 30
+score_bounds <- stats::setNames(rep(list(c(0, 1)), 6), c(quality, agreement))
+resource_bounds <- list(Time = c(0, 100), Memory = c(0, 400))
+d$Quality_score <- rowMeans(d[quality])
+d$Agreement_score <- rowMeans(d[agreement])
+d$Efficiency <- bench_aggregate(d, c("Time", "Memory"),
+  direction = "minimize", bounds = resource_bounds)
+d$Overall <- bench_aggregate(d, c(quality, agreement, "Efficiency"),
+  bounds = c(score_bounds, list(Efficiency = c(0, 1))))
+```
+
+The summary columns are explicit calculations. Overall utility uses the individual quality/agreement metrics and efficiency, avoiding counting the displayed group summaries twice. Missing required inputs propagate into the affected summaries.
+
+## Create the plot
+
+Declare the dataset with `section = "Dataset"`, select `bench_layout("sectioned")` and use `bench_geom_symbol()` for the metric groups.
+
+```{r symbols-plot, fig.width=6.4, fig.height=6.2, fig.alt="Sectioned symbol plot with two dataset bands, repeated method labels, grey-white rows, shared angled top metric labels, progressively squarer blue, green, yellow and orange symbols and bottom legends."}
+p <- benchplot(d, "Method", section = "Dataset") +
+  bench_layout("sectioned", section_fill = RColorBrewer::brewer.pal(9, "Greens")[2]) +
+  bench_group("Quality", c(quality, "Quality_score"), bench_geom_symbol(), palette = "Blues",
+    bounds = c(score_bounds[quality], list(Quality_score = c(0, 1))),
+    labels = c(quality, "Overall")) +
+  bench_group("Agreement", c(agreement, "Agreement_score"), "symbol", palette = "Greens",
+    bounds = c(score_bounds[agreement], list(Agreement_score = c(0, 1))),
+    labels = c(agreement, "Overall")) +
+  bench_group("Scalability", c("Time", "Memory", "Efficiency"), "symbol", palette = "YlOrBr",
+    direction = c("minimize", "minimize", "maximize"),
+    bounds = c(resource_bounds, list(Efficiency = c(0, 1)))) +
+  bench_scale_fill("Scalability", palette_range = c(1, 6)) +
+  bench_group("Overall", "Overall", "symbol", palette = "OrRd",
+    bounds = list(Overall = c(0, 1))) +
+  theme_bench(label_angle = 40, cell_width = 5, row_height = 4.8)
+p
+```
+
+## Read the plot
+
+* Each band names a dataset. Method labels may repeat across sections; alternating grey/white rows restart in each dataset.
+* With default normalized size, better performance produces larger, progressively squarer symbols **throughout** the score range. Intermediate scores already have intermediate corner roundness.
+* Lower-is-better time and memory are converted to normalized efficiency, so lower resource use also produces larger, squarer symbols.
+* Group colour follows the normalized score independently of shape/size. Raw measurements remain available through `bench_data(p)`.
+* Zero has a small visible round mark; NA uses the missing marker. Symbol area follows `0.025 + 0.975 * mapped size`, with compensation for changing corner roundness.
+
+Normalization and ranks are computed within each dataset. The fixed bounds in this example make normalized utilities comparable across datasets. Without fixed bounds, each dataset's observed range defines its own normalization. Inspect the values before interpreting cross-dataset differences:
+
+```{r symbols-audit}
+head(subset(bench_data(p), metric == "Time",
+  select = c(section, method, raw, normalized, rank)), 6)
+```
+
+## Display options
+
+This option uses dataset title bands rather than method/metric-group header bands. A single set of top metric labels and guides serves all datasets.
+
+| Control | Effect in a sectioned symbol plot |
+|---|---|
+| `benchplot(section = ...)` | Defines dataset identity and the partition used for scoring. |
+| `bench_layout("sectioned", section_fill = ...)` | Colours dataset title bands, with automatic contrasting text. |
+| `theme_bench(header_radius = ...)` | Rounds dataset-band corners. |
+| `theme_bench(label_angle = ...)` | Rotates the **top metric labels**. |
+| `row_height`, `cell_width` | Set preferred method-row height and metric-column width. |
+| `stripe_fill`, `na_label`, `na_colour` | Set method-row greys and missing markers; stripes restart per dataset. |
+| `bench_geom_symbol(threshold = ...)` | Sets where corners finish straightening; default 1 uses a continuous progression across the full scale. |
+| Symbol `labels`, `decimals` | Optionally print raw measurements; labels are hidden by default. |
+
+```{r symbols-display, fig.width=7.1, fig.height=5.6, fig.alt="Sectioned symbol plot with dark blue dataset bands and white text, blue-grey row stripes, missing dashes, steeper top labels and stacked right-side symbol legends."}
+q <- p + bench_layout("sectioned", section_fill = RColorBrewer::brewer.pal(9, "Blues")[8]) +
+  theme_bench(label_angle = 55, header_radius = .7,
+    stripe_fill = "#E5E5E9", na_label = "-", na_colour = "grey50") +
+  bench_legend(position = "right")
+q
+```
+
+To reach square corners earlier, use `bench_geom_symbol(threshold = .7)` when declaring a group. Roundness still decreases continuously before that point. Shape follows the mapped **size** channel: keep `size = "normalized"` when squareness should indicate better performance. Mapping size to rank makes larger rank numbers larger and squarer.
+
+`bench_annotation()` adds metadata columns beside method names, including text, binary signs or icons. `method_header_fill`, `group_header_fill` and `parent_header_fill` do not create the classic table headers in this option; use `section_fill` for the dataset bands. Group `parent` paths and `separators` do not add header bands or body rules here. Other cell geometries can be composed in selected groups using the same sectioned arrangement.
+
+## Legends
+
+Each group above maps fill and size to matching normalized domains and breaks, so it receives one combined **Worse → Better** symbol guide. Legend glyphs use the same progressive roundness as cells. The first figure places guides at the bottom; the second stacks them on the right.
+
+```r
+p + bench_legend(position = "top", ncol = 2)
+p + bench_legend(show = FALSE)
+p + bench_scale_size("Quality", breaks = c(0, .5, 1), title = "Quality area")
+```
+
+Changing to independent channels, different domains/breaks or explicit guide titles produces separate guides. For example, colouring by rank while sizing by normalized score requires separate rank-colour and score-size keys. [Adaptive symbol geometry](customization.html#adaptive-symbol-geometry) illustrates progression controls; [Legends](customization.html#legends) covers placement and visibility.
+
+## Export
+
+```{r symbols-export, eval=FALSE}
+bench_save(p, "sectioned-symbols.pdf")
+bench_save(p, "sectioned-symbols.svg")
+bench_save(p, "sectioned-symbols.png", dpi = 600)
+```
+
+Automatic dimensions include every dataset section, top labels and legends. Text and symbols remain vector primitives in PDF/SVG. Changing export width scales the complete plot; tune row height, column width and font size first when fitting many methods into a publication panel.
+
+## Next steps
+
+The [full sectioned gallery example](gallery.html#stacked-datasets-and-adaptive-symbols) includes PDF/SVG files and its R script. [Customization options](customization.html) is the shared control catalogue. The other independent plotting guides are [Benchmark table](benchmark-table.html) and [Criterion matrix](criterion-matrix.html).

@@ -3,7 +3,7 @@ title: "Plot gallery"
 output: rmarkdown::html_document
 ---
 
-BenchPlot aligns methods, metrics and metadata in one table. These six examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
+BenchPlot has three independent plotting options: [Benchmark table](benchmark-table.html), [Criterion matrix](criterion-matrix.html) and [Sectioned symbol plot](sectioned-symbols.html). Each linked guide covers usage and display separately. These six gallery examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
 
 ## Two test distributions
 
@@ -31,11 +31,15 @@ Green text identifies single-stage training. GPU availability uses plus/minus si
 
 ## Criterion-by-method matrix
 
+Plotting option: **Criterion matrix**. Follow its [complete guide](criterion-matrix.html) for data, composition, display, legends and export.
+
 ![Criterion rows and vertical method labels, area-scaled grey squares, coloured category strips, an overall heatmap row and independent bottom colour keys](../reference/figures/usability-matrix.png)
 
 `bench_layout("matrix")` transposes the comparison. Each criterion group keeps its own geometry and scales; the final summary row uses a separate raw-score heatmap. Colour strips use Brewer Set2. [PDF](../reference/figures/usability-matrix.pdf) · [SVG](../reference/figures/usability-matrix.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
 
 ## Stacked datasets and adaptive symbols
+
+Plotting option: **Sectioned symbol plot**. Follow its [complete guide](sectioned-symbols.html) for data, scoring, display, legends and export.
 
 ![Two dataset sections with repeated method labels, shared angled metric labels and four compact bottom keys for blue, green, yellow and orange adaptive symbols](../reference/figures/sectioned-symbols.png)
 

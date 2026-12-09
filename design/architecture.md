@@ -1,6 +1,6 @@
 # Design and implementation plan
 
-A row identifies one evaluated method or configuration. A column identifies a measured quantity or a row attribute. The four supplied figures use the same alignment for different purposes.
+An input row identifies one evaluated method or configuration. Input columns hold measurements and metadata. BenchPlot exposes three independent plotting options: benchmark table, criterion matrix and sectioned symbol plot. They share a grammar and data model while giving display rows, columns, headers and legends different roles. The four original references informed the benchmark table option.
 
 | Reference | Reading task | Design decision |
 | --- | --- | --- |
@@ -32,7 +32,20 @@ The NicheTrans reference is the primary visual target. Its seven-row body spans 
 Default chromatic values come from RColorBrewer. Named sequential palettes use the dark end for low numeric values. Cells sample the nearest supplied swatch; the palette key presents the source ramp with these same stops. Size still represents area, and zero is an empty position in the key. The exact font file used in the source screenshot is unknown.
 
 
-## Optional matrix and dataset arrangements (0.4.0)
+## Three independent plotting options (0.4.0)
+
+Each option has a standalone guide, linked directly from Guides and the plot
+chooser in Quickstart. Each guide owns its input example, plot composition,
+interpretation, display-control table, customized figure, legend behavior and
+export instructions:
+
+* `vignettes/articles/benchmark-table.Rmd`: method rows and grouped metric columns.
+* `vignettes/articles/criterion-matrix.Rmd`: criterion rows and method columns.
+* `vignettes/articles/sectioned-symbols.Rmd`: dataset sections and progressive symbols.
+
+The shared customization catalogue supplements these guides rather than acting
+as their prerequisite. The site build checks that every guide includes all
+required usage/display sections and two evaluated plot figures.
 
 The default table stays in `build_table_layout()` / `draw_table()`, preserving its
 vector snapshot. `bench_layout()` selects alternate arrangements implemented in

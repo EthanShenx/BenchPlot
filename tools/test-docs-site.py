@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from build_site import SITE_NAV, LEGACY_ANCHORS, convert_page, finish_pages
+from build_site import SITE_NAV, PLOT_GUIDES, LEGACY_ANCHORS, convert_page, finish_pages
 
 
 class DocumentationTests(unittest.TestCase):
@@ -15,11 +15,26 @@ class DocumentationTests(unittest.TestCase):
             [(title, [label for label, _ in entries]) for title, entries in SITE_NAV],
             [
                 ("Getting started", ["Installation", "Quickstart"]),
-                ("Guides", ["Workflow", "Customization options"]),
+                ("Guides", ["Workflow", "Benchmark table", "Criterion matrix", "Sectioned symbol plot", "Customization options"]),
                 ("Reference", ["API"]),
                 ("Project", ["Release notes", "Contributing", "Citation", "GitHub"]),
             ],
         )
+
+    def test_three_plotting_options_have_independent_sources(self):
+        repository = Path(__file__).resolve().parent.parent
+        self.assertEqual([title for title, _ in PLOT_GUIDES],
+                         ["Benchmark table", "Criterion matrix", "Sectioned symbol plot"])
+        for title, route in PLOT_GUIDES:
+            article = repository / "vignettes/articles" / (Path(route).name + ".Rmd")
+            text = article.read_text()
+            self.assertIn(f'title: "{title}"', text)
+            for heading in ("Choose this option", "Data format", "Create the plot", "Read the plot",
+                            "Display options", "Legends", "Export"):
+                self.assertIn(f"## {heading}", text)
+            self.assertIn("library(BenchPlot)", text)
+            self.assertIn("benchplot(d,", text)
+            self.assertIn("bench_save(p,", text)
 
     def test_conversion_preserves_code_languages(self):
         with tempfile.TemporaryDirectory() as temporary:

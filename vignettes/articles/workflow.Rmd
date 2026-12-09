@@ -11,6 +11,18 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5.4, fig.heig
 
 Use this workflow to separate measured results, scoring choices and visual encodings. [Quickstart](benchplot.html) gives the shortest complete example; [Customization options](customization.html) illustrates every public control.
 
+## Choose a plotting option
+
+Choose the plot's reading task first. The three independent options have separate, self-contained guides:
+
+| Option | Display | Usage and display guide |
+|---|---|---|
+| Benchmark table | Method rows, grouped metric columns, mixed marks and metadata. | [Benchmark table](benchmark-table.html) |
+| Criterion matrix | Criterion rows, method columns, coloured category strips and summary rows. | [Criterion matrix](criterion-matrix.html) |
+| Sectioned symbol plot | Dataset bands, repeated method rows, shared top metric labels and progressive symbols. | [Sectioned symbol plot](sectioned-symbols.html) |
+
+The scoring and reproducibility steps below apply to all three. Its worked example uses the benchmark table; the matrix and sectioned guides each build their own data and figure.
+
 ## 1. Identify the experimental unit
 
 Use one row per evaluated configuration and a unique identifier. For configurations of the same method, create a configuration ID and retain the method family as metadata. For datasets with the same participating methods, use `benchplot(data, "Method", section = "Dataset")`: IDs are unique within each dataset, and normalization and ranking are calculated separately for each dataset. BenchPlot accepts a wide data frame; numeric metrics and categorical annotations remain in their original columns.
@@ -67,12 +79,6 @@ p
 ```
 
 The printed recall is raw; its area and colour are separate mappings. Longer resource bars indicate better efficiency. Missing memory has its own marker and is not assigned a fabricated value.
-
-### Choose an arrangement
-
-Keep the default table for mixed bars, labelled circles and metadata. Use `p + bench_layout("matrix")` for criterion rows and method columns with top labels and category strips. For stacked datasets, declare `section = "Dataset"` in `benchplot()`; this selects the sectioned layout with shared top labels and dataset bands. `bench_geom_square()` and `bench_geom_symbol()` provide the area marks for these arrangements.
-
-See [layout arrangements](customization.html#layout-arrangements), [dataset sections](customization.html#dataset-sections) and the [two complete gallery examples](gallery.html#criterion-by-method-matrix) for executable code and figures. The default table remains unchanged.
 
 ## 5. Audit the values used for drawing
 

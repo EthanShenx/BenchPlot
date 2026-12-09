@@ -1,0 +1,113 @@
+---
+title: "Benchmark table"
+output: rmarkdown::html_document
+---
+
+```{r table-setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "white"))
+```
+
+## Choose this option
+
+The **benchmark table** is one of BenchPlot's three independent plotting options. Choose it to align method metadata, summary bars and detailed measurements in a compact figure. Methods occupy rows; metrics occupy columns under grouped headers. This is the default option when no dataset section is declared.
+
+This guide is self-contained. Install the package using [Installation](installation.html), then run the code below. All measurements are synthetic.
+
+## Data format
+
+Use a wide data frame with one row per method or evaluated configuration. Method identifiers must be unique. Keep categorical metadata and numeric measurements in separate columns; use NA for missing results. Give repeated configurations distinct identifiers.
+
+```{r table-data}
+library(BenchPlot)
+d <- data.frame(
+  Method = c("Aster", "Birch", "Cedar", "Dune", "Elm", "Fir"),
+  Language = c("Python", "R", "Python", "Bash", "R", "Python"),
+  AUROC = c(.88, .91, .85, .82, .94, .89),
+  F1 = c(.81, .86, .79, .75, .9, .84),
+  Time = c(18, 35, 12, 65, 28, 50),
+  Memory = c(180, 240, 120, NA, 320, 200)
+)
+quality_bounds <- list(AUROC = c(0, 1), F1 = c(0, 1))
+resource_bounds <- list(Time = c(0, 80), Memory = c(0, 400))
+d$Overall <- bench_aggregate(d, c("AUROC", "F1", "Time"),
+  weights = c(2, 2, 1), direction = c("maximize", "maximize", "minimize"),
+  bounds = c(quality_bounds, resource_bounds["Time"]))
+```
+
+`Overall` is an explicitly created utility column. Raw AUROC, F1, time and memory remain unchanged. Fixed bounds make the scoring rule reproducible when methods are added or removed.
+
+## Create the plot
+
+Select `bench_layout("table")` explicitly, then compose the columns in their display order. One `bench_group()` can also mix geometries by supplying a list.
+
+```{r table-plot, fig.width=7.2, fig.height=3.5, fig.alt="Benchmark table with method rows, language metadata, overall utility bars, accuracy bubbles coloured by rank, resource bars, capsule headers and bottom legends."}
+p <- benchplot(d, "Method", order_by = "Overall", decreasing = TRUE) +
+  bench_layout("table") +
+  bench_annotation("Language") +
+  bench_group("Overall", "Overall", "bar", palette = "Purples",
+    bounds = list(Overall = c(0, 1))) +
+  bench_group("Accuracy", c("AUROC", "F1"), "bubble",
+    fill = "rank", size = "normalized", bounds = quality_bounds, palette = "Blues") +
+  bench_group("Resources", c("Time", "Memory"), "bar", direction = "minimize",
+    bounds = resource_bounds, labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
+p
+```
+
+## Read the plot
+
+* Methods are sorted by decreasing weighted overall utility.
+* Accuracy circle area represents normalized quality; blue fill represents within-metric rank, with rank 1 darkest. Adjacent numbers are raw measurements.
+* Overall bar length represents the calculated utility. Resource bars grow with efficiency, so a lower measured time or memory produces a longer bar.
+* Grey/white stripes align metadata and measurements. NA marks missing memory without assigning it a zero score.
+
+Bubbles display raw values by default; bars hide them by default. Use `bench_geom_bubble(labels = FALSE)` or `bench_geom_bar(labels = TRUE)` in the corresponding group to change this.
+
+## Display options
+
+This option has method, metric-group and optional parent headers. Their backgrounds are controlled independently from the row stripes. Metadata are columns before the metrics; column labels appear at the bottom.
+
+| Control | Effect in a benchmark table |
+|---|---|
+| `bench_group(parent = ...)` | Adds enclosing header levels over adjacent metric groups. |
+| `theme_bench(label_angle = ...)` | Rotates bottom metadata and metric labels. |
+| `row_height`, `cell_width` | Set preferred method-row height and metric-column width. |
+| `header_style`, `header_radius` | Set header contrast and corner radius. |
+| `method_header_fill`, `group_header_fill`, `parent_header_fill` | Colour the three header roles independently. |
+| `stripe_fill`, `na_label`, `na_colour` | Set grey method-row stripes and the missing marker. |
+| Geometry `decimals` and `labels` | Control printed raw values; group `decimals` can override individual metrics. |
+
+```{r table-display, fig.width=7.4, fig.height=3.6, fig.alt="Benchmark table with dark headers, blue-grey method rows, angled bottom labels and legends on the right."}
+q <- p + theme_bench(header_style = "dark", header_radius = .6,
+  label_angle = 40, stripe_fill = "#C5CAD7", na_label = "-") +
+  bench_legend(position = "right")
+q
+```
+
+Use `bench_annotation("Language", icons = bench_icon(c("Python", "R", "Bash")))` in place of the plain Language annotation to show built-in logos. Other annotation columns can use coloured text or plus/minus signs. [Metadata and icons](customization.html#metadata-and-icons) has executable examples. Bar-specific options include [inside/outside values](customization.html#bar-value-placement) and [broken length scales](customization.html#broken-bar-length-scale).
+
+## Legends
+
+Each group trains its own fill scale. In this example the Accuracy rank key is separate from its normalized area key, and the other groups have their own palettes. Bottom placement is the default; the second figure places keys on the right. Top placement is also available.
+
+```r
+p + bench_legend(position = "top", ncol = 3)
+p + bench_scale_size("Accuracy", title = "Normalized quality", breaks = c(0, .5, 1))
+p + bench_scale_fill("Resources", show = FALSE)
+```
+
+Identical guides can merge; different domains, titles or mappings remain separate. Reversal, Brewer swatch selection, continuous/discrete fill mapping and guide limits are illustrated in [Visual channels and scales](customization.html#visual-channels-and-scales).
+
+## Export
+
+```{r table-export, eval=FALSE}
+bench_save(p, "benchmark-table.pdf")
+bench_save(p, "benchmark-table.svg")
+bench_save(p, "benchmark-table.png", dpi = 600)
+```
+
+Automatic dimensions preserve the plot's nominal font size and compact spacing. Set `width` or `height` in inches when a journal requires a particular page size; the whole figure scales proportionally. PDF/SVG keep text and geometric marks as vectors; icons are embedded rasters.
+
+## Next steps
+
+Use [Workflow](workflow.html) for scoring and reproducibility, or [Customization options](customization.html) for the complete illustrated control catalogue. The other independent plotting guides are [Criterion matrix](criterion-matrix.html) and [Sectioned symbol plot](sectioned-symbols.html).

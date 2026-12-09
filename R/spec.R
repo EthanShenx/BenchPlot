@@ -1,4 +1,4 @@
-#' Start a benchmark table
+#' Start a benchmark plot
 #'
 #' @param data Wide data frame, one record per evaluated configuration.
 #' @param method Name of the non-missing identifier column, unique within each section.
@@ -9,6 +9,10 @@
 #'   and missing values sort last. For best-first ordering set decreasing to
 #'   TRUE for a higher-is-better raw score.
 #' @param decreasing Logical sort direction.
+#' @details BenchPlot provides three independent plotting options: a benchmark
+#'   table, a criterion matrix and a sectioned symbol plot. Select an option with
+#'   [bench_layout()]. All accept wide measurements and share the scoring,
+#'   geometry, scale and export components.
 #' @return A benchplot specification. Add groups, scales, annotations, guides
 #'   and a theme with the plus operator.
 #' @examples
@@ -56,7 +60,7 @@ benchplot <- function(data, method, order_by = NULL, decreasing = FALSE, section
 
 component <- function(class_name, ...) structure(list(...), class = c(class_name, "bench_component"))
 
-#' Declare a group of metric columns
+#' Declare a group of benchmark metrics
 #'
 #' @param name Unique displayed group name, also used to target scales.
 #' @param metrics Ordered columns. Text geometry also accepts character, factor and logical columns.
@@ -116,7 +120,7 @@ channel <- function(x) {
   if (value == "score") "raw" else value
 }
 
-#' Add method metadata before the metric columns
+#' Add method metadata to a benchmark plot
 #' @param columns Ordered names of atomic columns in the data frame.
 #' @inheritParams bench_geom_text
 #' @param icons Named vector of local PNG, JPEG or SVG paths replacing matching

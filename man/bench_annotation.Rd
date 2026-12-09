@@ -2,7 +2,7 @@
 % Please edit documentation in R/spec.R
 \name{bench_annotation}
 \alias{bench_annotation}
-\title{Add method metadata before the metric columns}
+\title{Add method metadata to a benchmark plot}
 \usage{
 bench_annotation(columns, colours = NULL, binary = FALSE, icons = NULL)
 }
@@ -23,5 +23,5 @@ NULL uses text. Unmatched named values keep their text.}
 An annotation component.
 }
 \description{
-Add method metadata before the metric columns
+Add method metadata to a benchmark plot
 }

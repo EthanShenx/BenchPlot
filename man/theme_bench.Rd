@@ -2,7 +2,7 @@
 % Please edit documentation in R/theme.R
 \name{theme_bench}
 \alias{theme_bench}
-\title{Style a benchmark table}
+\title{Style a benchmark plot}
 \usage{
 theme_bench(
   stripe = TRUE,
@@ -75,7 +75,7 @@ use contrasting black or white text.}
 A theme component. Adding another theme updates explicitly supplied fields.
 }
 \description{
-Style a benchmark table
+Style a benchmark plot
 }
 \examples{
 theme_bench(stripe_fill = grDevices::grey(0.8))

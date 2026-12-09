@@ -8,7 +8,8 @@ fence <- strrep(intToUtf8(96), 3)
 fixture <- readLines("tools/docs-fixture.R")
 helpers <- readLines("tools/docs-panels.R")
 out <- c("---", 'title: "Customization options"', "output: rmarkdown::html_document", "---", "",
-  "Every public control has an executable example and a resulting figure below. Defaults remain the starting point. Comparison panels preserve the same text size and use intrinsic layouts.",
+  "This is the shared control catalogue for BenchPlot's three independent plotting options. For complete usage and display instructions, choose [Benchmark table](benchmark-table.html), [Criterion matrix](criterion-matrix.html), or [Sectioned symbol plot](sectioned-symbols.html). Each guide explains its own data format, composition, encodings, display controls, legends and export.",
+  "", "Every public control has an executable example and a resulting figure below. Defaults remain the starting point. Comparison panels preserve the same text size and use intrinsic layouts. Header roles and label positions differ between options; consult the display table in the corresponding guide.",
   "", "Jump to [data and scoring](#data-and-scoring), [groups and geometries](#groups-and-geometries), [theme and layout](#theme-and-layout), [visual channels and scales](#visual-channels-and-scales), [metadata and icons](#metadata-and-icons), [legends](#legends), or [export](#export).",
   "", "Select a figure to open it at full resolution.", "", "## Shared example", "",
   "Run this setup once. Each recipe starts independently from these objects. Synthetic measurements include a tied AUROC and missing results so ranking and missing-value choices are visible.",

@@ -13,7 +13,15 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5.1, fig.heig
 library(BenchPlot)
 ```
 
-Build one aligned table from a wide data frame. Rows are methods; columns are metrics. If BenchPlot is not installed, follow [Installation](https://ethanshenx.github.io/BenchPlot/articles/installation.html).
+BenchPlot offers **three independent plotting options**. Each has a self-contained guide with data preparation, a complete figure, display controls, legends and export.
+
+| Plotting option | Arrangement | Complete guide |
+|---|---|---|
+| Benchmark table | Method rows and grouped metric columns; mixed bars, bubbles and metadata. | [Benchmark table](https://ethanshenx.github.io/BenchPlot/articles/benchmark-table.html) |
+| Criterion matrix | Criterion rows and method columns; square scores and category strips. | [Criterion matrix](https://ethanshenx.github.io/BenchPlot/articles/criterion-matrix.html) |
+| Sectioned symbol plot | Methods repeated within datasets; shared top metric labels and progressively squarer symbols. | [Sectioned symbol plot](https://ethanshenx.github.io/BenchPlot/articles/sectioned-symbols.html) |
+
+If BenchPlot is not installed, follow [Installation](https://ethanshenx.github.io/BenchPlot/articles/installation.html). The short example below starts with the benchmark table, which remains the default plotting option.
 
 ## Prepare a small benchmark
 
@@ -29,12 +37,13 @@ d <- data.frame(
 )
 ```
 
-## Compose and draw
+## Create a benchmark table
 
 Declare metric groups in their display order. Circle area represents normalized quality; bar length represents efficiency, so longer resource bars mean better performance. Numbers beside circles remain raw measurements.
 
 ```{r quickstart-plot, fig.alt="Four synthetic methods with four accuracy bubbles and two lower-is-better resource bars, grey row stripes and bottom legends."}
 p <- benchplot(d, method = "Method") +
+  bench_layout("table") +
   bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
     bounds = list(AUROC = c(0, 1), F1 = c(0, 1),
                   Precision = c(0, 1), Recall = c(0, 1)), palette = "Blues") +

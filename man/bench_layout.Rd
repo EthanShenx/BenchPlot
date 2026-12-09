@@ -2,7 +2,7 @@
 % Please edit documentation in R/styles.R
 \name{bench_layout}
 \alias{bench_layout}
-\title{Choose the arrangement of a benchmark comparison}
+\title{Choose a benchmark plotting option}
 \usage{
 bench_layout(
   type = c("table", "matrix", "sectioned"),
@@ -27,12 +27,12 @@ Unspecified groups use their header_fill or a Brewer palette swatch.}
 }
 \value{
 A layout component. Existing geometry, scale, theme and export
-  components work with all three arrangements. Matrix layouts require
+  components work with all three plotting options. Matrix layouts require
   unsectioned data. Parent groups become additional strip tracks in a matrix;
   sectioned layouts use dataset bands instead of metric group headers.
 }
 \description{
-Choose the arrangement of a benchmark comparison
+Choose a benchmark plotting option
 }
 \examples{
 d <- data.frame(Method = c("A", "B"), Quality = c(.4, .9))

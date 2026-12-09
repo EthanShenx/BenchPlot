@@ -19,6 +19,12 @@ from urllib.parse import urlsplit, unquote
 from bs4 import BeautifulSoup
 
 
+PLOT_GUIDES = [
+    ("Benchmark table", "/articles/benchmark-table"),
+    ("Criterion matrix", "/articles/criterion-matrix"),
+    ("Sectioned symbol plot", "/articles/sectioned-symbols"),
+]
+
 SITE_NAV = [
     ("Getting started", [
         ("Installation", "/articles/installation"),
@@ -26,6 +32,7 @@ SITE_NAV = [
     ]),
     ("Guides", [
         ("Workflow", "/articles/workflow"),
+        *PLOT_GUIDES,
         ("Customization options", "/articles/customization"),
     ]),
     ("Reference", [("API", "/reference/index")]),
@@ -281,6 +288,16 @@ def validate_site(root):
                   for li in group.find_all("li", recursive=False)]
         if labels != [label for label, _ in entries]:
             raise ValueError(f"Unexpected entries in {caption}: {labels}")
+    for title, route in PLOT_GUIDES:
+        guide = pages[(root / (route.lstrip("/") + ".html")).resolve()]
+        if guide.find("h1").get_text(" ", strip=True).rstrip(" #") != title:
+            raise ValueError(f"Unexpected plotting guide title: {route}")
+        for section in ("choose-this-option", "data-format", "create-the-plot", "read-the-plot",
+                        "display-options", "legends", "export"):
+            if guide.find(id=section) is None:
+                raise ValueError(f"Missing {section} in plotting guide: {route}")
+        if len(guide.select("article img")) != 2:
+            raise ValueError(f"Plotting guide requires a main plot and display example: {route}")
     customization = pages[(root / "articles/customization.html").resolve()]
     with Path("tools/docs-coverage.csv").open() as file:
         recipes = {row["section"] for row in csv.DictReader(file)}

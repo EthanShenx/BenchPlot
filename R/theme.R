@@ -1,4 +1,4 @@
-#' Style a benchmark table
+#' Style a benchmark plot
 #' @param stripe,rounded_headers,separators,border Toggle alternating rows,
 #'   rounded group bands, group separators, and the outer body frame.
 #' @param family Font family supported by the output device.

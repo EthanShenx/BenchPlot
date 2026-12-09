@@ -2,7 +2,7 @@
 % Please edit documentation in R/spec.R
 \name{benchplot}
 \alias{benchplot}
-\title{Start a benchmark table}
+\title{Start a benchmark plot}
 \usage{
 benchplot(data, method, order_by = NULL, decreasing = FALSE, section = NULL)
 }
@@ -26,7 +26,13 @@ A benchplot specification. Add groups, scales, annotations, guides
   and a theme with the plus operator.
 }
 \description{
-Start a benchmark table
+Start a benchmark plot
+}
+\details{
+BenchPlot provides three independent plotting options: a benchmark
+  table, a criterion matrix and a sectioned symbol plot. Select an option with
+  [bench_layout()]. All accept wide measurements and share the scoring,
+  geometry, scale and export components.
 }
 \examples{
 d <- data.frame(Method = c("A", "B"), Accuracy = c(.85, .9))

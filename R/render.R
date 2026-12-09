@@ -1,7 +1,7 @@
-#' Build an editable grid table
+#' Build an editable grid plot
 #' @param plot A composed benchmark specification.
 #' @return A grid grob. Draw it with grid::grid.draw(), use print(plot) for a
-#'   new page, or use [bench_save()] for a file. The table fits the viewport
+#'   new page, or use [bench_save()] for a file. The plot fits the viewport
 #'   proportionally. Use bench_save's automatic dimensions for nominal font sizes.
 #' @examples
 #' p <- benchplot(data.frame(id = 1:3, accuracy = c(.8, .9, .7)), "id") +

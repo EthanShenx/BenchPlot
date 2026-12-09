@@ -1,0 +1,130 @@
+---
+title: "Criterion matrix"
+output: rmarkdown::html_document
+---
+
+```{r matrix-setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "white"))
+```
+
+## Choose this option
+
+The **criterion matrix** is one of BenchPlot's three independent plotting options. Choose it for many evaluation criteria and a smaller set of methods. Criteria occupy rows; methods occupy columns. Coloured strips identify criterion groups, and independent summary rows can use a different geometry and scale.
+
+This guide is self-contained. Follow [Installation](installation.html) if needed, then run the code below. All scores are synthetic.
+
+## Data format
+
+Supply a wide data frame with one row per unique method and one numeric column per criterion. The display places those methods in columns; the input format stays wide. Dataset sections are not supported in this plotting option.
+
+```{r matrix-data}
+library(BenchPlot)
+d <- data.frame(
+  Method = c("Aster", "Birch", "Cedar", "Dune", "Elm", "Fir"),
+  Language = c("Python", "R", "Python", "Bash", "R", "Python"),
+  Open_source = c(1, 1, 1, .5, 1, .8),
+  Version_control = c(1, .8, .6, 1, .4, 1),
+  Packaging = c(.8, 1, .6, .4, 1, .8),
+  Tutorial = c(.6, .8, 1, .4, .8, .2),
+  Documentation = c(.8, 1, .6, .5, 1, .8),
+  Support = c(.4, .8, .6, NA, 1, .8),
+  Evaluation = c(.8, .6, 1, .4, .8, .6),
+  Reproducibility = c(1, .8, .6, .4, .8, 1)
+)
+criteria <- list(
+  Availability = c("Open_source", "Version_control", "Packaging"),
+  Documentation = c("Tutorial", "Documentation", "Support"),
+  Reproducibility = c("Evaluation", "Reproducibility")
+)
+metrics <- unlist(criteria, use.names = FALSE)
+d$Overall <- rowSums(d[metrics])
+```
+
+Every criterion is a defined score in `[0, 1]`. The summary is an explicit raw sum in `[0, 8]`. `rowSums()` propagates a missing criterion into the summary here; choose and report another aggregation policy explicitly if appropriate.
+
+## Create the plot
+
+Use `bench_layout("matrix")`. Declare criterion groups in their row order. The groups below share a grey score key, while the final summary row has its own purple raw-score key.
+
+```{r matrix-plot, fig.width=4.8, fig.height=5.2, fig.alt="Criterion matrix with vertical method names at the top, area-scaled grey squares, coloured row-group strips, a purple overall-score heatmap row and separate bottom legends."}
+strips <- stats::setNames(RColorBrewer::brewer.pal(3, "Set2"), names(criteria))
+p <- benchplot(d, "Method") +
+  bench_layout("matrix", title = "Usability", strip_colours = strips)
+for (name in names(criteria)) {
+  cols <- criteria[[name]]
+  p <- p + bench_group(name, cols, "square", fill = "raw", size = "raw",
+    palette = "Greys", labels = gsub("_", " ", cols),
+    bounds = stats::setNames(rep(list(c(0, 1)), length(cols)), cols)) +
+    bench_scale_fill(name, limits = c(0, 1), title = "Score", reverse = TRUE,
+      palette_range = c(3, 7), mapping = "continuous") +
+    bench_scale_size(name, limits = c(0, 1), show = FALSE)
+}
+p <- p + bench_group("Overall score", "Overall", "heatmap", fill = "raw", palette = "Purples") +
+  bench_scale_fill("Overall score", limits = c(0, 8), title = "Overall score",
+    reverse = TRUE, mapping = "continuous") +
+  theme_bench(stripe = FALSE, separators = FALSE, cell_width = 5,
+    method_header_fill = RColorBrewer::brewer.pal(9, "Oranges")[2])
+p
+```
+
+## Read the plot
+
+* Method labels appear at the top; criterion names appear on the left.
+* Square **area** is proportional to the raw criterion score. Zero draws no square, while a missing value draws NA.
+* Darker grey means a higher raw score in this explicitly reversed palette. Strip colours identify criterion categories and do not encode score.
+* The overall row uses full heatmap cells and a separate raw domain. A missing overall score remains NA.
+
+Matrix placement does not change the input values, normalization or ranking. `bench_data(p)` still identifies every cell by method, metric and group.
+
+## Display options
+
+This option uses row-group strips in place of metric-group header bands. `parent` adds outer strip tracks. The corner title uses the method-header colour and corner radius.
+
+| Control | Effect in a criterion matrix |
+|---|---|
+| `bench_layout("matrix", title = ...)` | Names the corner above the criterion labels. |
+| `bench_layout("matrix", strip_colours = ...)` | Maps criterion-group names to strip colours. |
+| `bench_group(header_fill = ...)` | Supplies a strip colour when there is no explicit strip override. |
+| `bench_group(parent = ...)` | Adds enclosing strip tracks beside the criterion rows. |
+| `theme_bench(label_angle = ...)` | Rotates the **top method labels**. |
+| `row_height`, `cell_width` | Set preferred criterion-row height and method-column width. |
+| `stripe`, `separators`, `border` | Control criterion-row stripes, horizontal group rules and the matrix frame. The matrix frame is shown by default. |
+| `bench_annotation()` | Adds metadata **rows** above the criteria, including text or icons. |
+
+```{r matrix-display, fig.width=6.2, fig.height=4.9, fig.alt="Criterion matrix with a dark corner title, angled top method labels, a language-logo metadata row, missing dashes and legends on the right."}
+q <- p + bench_annotation("Language", icons = bench_icon(c("Python", "R", "Bash"))) +
+  bench_layout("matrix", title = "Software quality", strip_colours = strips) +
+  theme_bench(label_angle = 45, method_header_fill = RColorBrewer::brewer.pal(9, "Blues")[8],
+    header_radius = .6, na_label = "-", na_colour = "grey50") +
+  bench_legend(position = "right")
+q
+```
+
+`group_header_fill` does not create header bands in this option; use `strip_colours` for row groups. `parent_header_fill` colours outer parent strips. Numeric labels, mixed geometries and per-metric decimals remain available through each group's geometry specification. Use grey `stripe_fill` if enabling criterion-row shading.
+
+## Legends
+
+The criterion groups above share identical fill domains, palettes and the title "Score", so their keys merge. Their size keys are deliberately hidden because area and fill represent the same raw score. The overall heatmap keeps its own raw-score legend. The second figure places these keys on the right.
+
+```r
+p + bench_legend(position = "top", ncol = 2)
+p + bench_scale_size("Availability", limits = c(0, 1), title = "Criterion area", show = TRUE)
+p + bench_legend(merge = FALSE)
+```
+
+When criteria use different units or scoring rules, declare separate groups and keep their scales and legend titles distinct. [Visual channels and scales](customization.html#visual-channels-and-scales) covers fixed limits, palette reversal, Brewer ranges and discrete/continuous mapping.
+
+## Export
+
+```{r matrix-export, eval=FALSE}
+bench_save(p, "criterion-matrix.pdf")
+bench_save(p, "criterion-matrix.svg")
+bench_save(p, "criterion-matrix.png", dpi = 600)
+```
+
+Automatic export dimensions include the top labels, criterion names, strips and legends. Use `row_height`, `cell_width` and font size to set density before resizing the complete figure with `bench_save(width = ...)`. PDF/SVG preserve the squares, strips and text as vector graphics; logos are embedded rasters.
+
+## Next steps
+
+The [full matrix gallery example](gallery.html#criterion-by-method-matrix) includes downloadable PDF/SVG files and its R script. [Customization options](customization.html) is the shared control catalogue. The other independent plotting guides are [Benchmark table](benchmark-table.html) and [Sectioned symbol plot](sectioned-symbols.html).

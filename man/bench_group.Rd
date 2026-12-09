@@ -2,7 +2,7 @@
 % Please edit documentation in R/spec.R
 \name{bench_group}
 \alias{bench_group}
-\title{Declare a group of metric columns}
+\title{Declare a group of benchmark metrics}
 \usage{
 bench_group(
   name,
@@ -58,7 +58,7 @@ numeric vector for selected metrics. Overrides geometry-specific decimals.}
 A component to add to a benchplot.
 }
 \description{
-Declare a group of metric columns
+Declare a group of benchmark metrics
 }
 \examples{
 bench_group("Resources", c("Time", "Memory"), geom = "bar", direction = "minimize")

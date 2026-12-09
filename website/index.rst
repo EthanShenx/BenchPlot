@@ -1,10 +1,24 @@
 BenchPlot
 =========
 
-A grammar of benchmark visualization in R. Compose compact, aligned comparisons with explicit scores, independent encodings and publication-ready output.
+A grammar of benchmark visualization in R. Choose one of three independent plotting options, each with its own complete usage and display guide. They share explicit scores, independent visual encodings and publication-ready export.
 
-.. image:: /reference/figures/paired-tasks.png
-   :alt: A compact benchmark table with grouped metrics, grey row stripes, outlined bars and score bubbles.
+.. list-table:: Choose a plotting option
+   :header-rows: 1
+   :widths: 25 35 40
+
+   * - Option
+     - Arrangement
+     - Use it for
+   * - :doc:`Benchmark table </articles/benchmark-table>`
+     - Methods in rows; grouped metrics in columns
+     - Mixed bars, labelled bubbles and metadata
+   * - :doc:`Criterion matrix </articles/criterion-matrix>`
+     - Criteria in rows; methods in columns
+     - Dense criterion scores, category strips and summary rows
+   * - :doc:`Sectioned symbol plot </articles/sectioned-symbols>`
+     - Methods in dataset sections; shared metric columns
+     - Repeated datasets and progressively squarer score symbols
 
 Getting started
 ---------------
@@ -16,6 +30,9 @@ Guides
 ------
 
 * :doc:`Workflow </articles/workflow>` — prepare data, define scores, audit mappings and export results.
+* :doc:`Benchmark table </articles/benchmark-table>` — data, composition, display, legends and export for the table option.
+* :doc:`Criterion matrix </articles/criterion-matrix>` — data, composition, display, legends and export for the matrix option.
+* :doc:`Sectioned symbol plot </articles/sectioned-symbols>` — data, scoring, progressive symbols, display, legends and export for the sectioned option.
 * :doc:`Customization options </articles/customization>` — every public control with code and a resulting plot.
 
 Reference

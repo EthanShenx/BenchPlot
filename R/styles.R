@@ -1,4 +1,4 @@
-#' Choose the arrangement of a benchmark comparison
+#' Choose a benchmark plotting option
 #'
 #' @param type "table" retains the default grouped table. "matrix" puts metrics
 #'   in rows and methods in columns, with top labels and row-group colour strips.
@@ -10,7 +10,7 @@
 #'   Unspecified groups use their header_fill or a Brewer palette swatch.
 #' @param section_fill Dataset band colour, independent of row stripe_fill.
 #' @return A layout component. Existing geometry, scale, theme and export
-#'   components work with all three arrangements. Matrix layouts require
+#'   components work with all three plotting options. Matrix layouts require
 #'   unsectioned data. Parent groups become additional strip tracks in a matrix;
 #'   sectioned layouts use dataset bands instead of metric group headers.
 #' @examples

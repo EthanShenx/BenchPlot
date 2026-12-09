@@ -1,5 +1,7 @@
 # BenchPlot 0.4.1
 
+* Document the benchmark table, criterion matrix and sectioned symbol plot as three independent plotting options, each with its own standalone usage, display, legend and export guide.
+
 * Correct adaptive symbols to become progressively squarer as mapped size improves, including intermediate values. The default normalized size follows metric direction. Corner roundness changes continuously; threshold now sets where square corners are fully reached, with default 1.
 * Compensate symbol side lengths for corner area, preserving the size encoding through the shape progression. Cells and legend glyphs use the same progression.
 * Update the tutorial, gallery exports and visual regression snapshot to illustrate the corrected encoding.

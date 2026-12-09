@@ -18,6 +18,12 @@ navbar:
       menu:
       - text: Workflow
         href: articles/workflow.html
+      - text: Benchmark table
+        href: articles/benchmark-table.html
+      - text: Criterion matrix
+        href: articles/criterion-matrix.html
+      - text: Sectioned symbol plot
+        href: articles/sectioned-symbols.html
       - text: Customization options
         href: articles/customization.html
     reference:
@@ -46,6 +52,9 @@ articles:
   navbar: ~
   contents:
   - articles/workflow
+  - articles/benchmark-table
+  - articles/criterion-matrix
+  - articles/sectioned-symbols
   - articles/customization
 - title: Project
   navbar: ~
@@ -59,7 +68,7 @@ articles:
   - articles/variations
   - articles/icons
 reference:
-- title: Compose a table
+- title: Compose a plot
   contents:
   - benchplot
   - bench_group
