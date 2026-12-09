@@ -64,6 +64,7 @@ reference:
   - benchplot
   - bench_group
   - bench_annotation
+  - bench_layout
   - bench_geom_bar
   - bench_geom_icon
   - bench_icon

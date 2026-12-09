@@ -180,10 +180,59 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds) + resources)--",
   c("bench_geom_custom@draw", "bench_geom_custom@channels"))
 
+recipe("Groups and geometries", "Square area geometry",
+  "Square area is proportional to size. Zero draws no square; NA retains its missing marker. labels adds raw numbers and decimals fixes their precision. The size guide uses squares too.",
+  r"--(r <- benchplot(d, "Method") +
+  bench_group("Accuracy", "AUROC", bench_geom_square(), bounds = quality_bounds["AUROC"])
+q <- benchplot(d, "Method") +
+  bench_group("Accuracy", "AUROC", bench_geom_square(labels = TRUE, decimals = 2),
+    bounds = quality_bounds["AUROC"]))--",
+  c("bench_geom_square@labels", "bench_geom_square@decimals"),
+  panels = 'list("Area-scaled squares" = r, "With raw values" = q)')
+recipe("Groups and geometries", "Adaptive symbol geometry",
+  "Symbols grow from a visible dot at zero through circles to rounded squares. threshold sets the area fraction of the shape transition; labels and decimals control adjacent raw values. When all symbols in a group map colour and area to the same normalized scale, a combined Worse-to-Better key replaces the two separate guides. Independent channels keep separate keys.",
+  r"--(z <- data.frame(Method = LETTERS[1:6], Score = seq(0, 1, length.out = 6))
+r <- benchplot(z, "Method") + bench_group("Score", "Score", bench_geom_symbol(),
+  bounds = list(Score = c(0, 1)))
+q <- benchplot(z, "Method") + bench_group("Score", "Score",
+  bench_geom_symbol(labels = TRUE, decimals = 1, threshold = .6),
+  bounds = list(Score = c(0, 1))))--",
+  c("bench_geom_symbol@labels", "bench_geom_symbol@decimals", "bench_geom_symbol@threshold"),
+  panels = 'list("Default transition at 0.85" = r, "Transition at 0.6, with raw values" = q)')
+recipe("Groups and geometries", "Layout arrangements",
+  "The table remains the default. matrix transposes the display to metric rows and method columns, moves labels to the top and replaces group headers with colour strips. The measured data and scale mappings are identical in both arrangements. sectioned is illustrated below.",
+  r"--(r <- matrix_base + theme_bench(cell_width = 5)
+q <- matrix_base + bench_layout(type = "matrix") +
+  theme_bench(stripe = FALSE, cell_width = 5, separators = FALSE))--",
+  "bench_layout@type", panels = 'list("Default table" = r, "Criterion-by-method matrix" = q)')
+recipe("Groups and geometries", "Matrix corner title",
+  "title labels the corner above the criterion names. NULL uses theme_bench(method_header) in a matrix and leaves the corner empty in a sectioned layout. method_header_fill and header_style set its appearance.",
+  'q <- matrix_plot + bench_layout("matrix", title = "Assessment")',
+  "bench_layout@title", panels = 'list("Default corner title" = matrix_plot, "Custom title" = q)')
+recipe("Groups and geometries", "Matrix row-group strips",
+  "strip_colours maps declared group names to row strip colours. Other strips use the group header_fill or a palette swatch. Parent groups add outer strip tracks. Standard palette and scale settings continue to control the cells.",
+  r"--(q <- matrix_plot + bench_layout("matrix", strip_colours =
+  c(Accuracy = RColorBrewer::brewer.pal(8, "Set2")[1],
+    Resources = RColorBrewer::brewer.pal(8, "Set2")[2])))--",
+  "bench_layout@strip_colours", panels = 'list("Palette-derived strips" = matrix_plot, "Independent Brewer strip colours" = q)')
+recipe("Groups and geometries", "Dataset sections",
+  "section identifies datasets and selects the sectioned layout. Method IDs must be unique within a dataset and may repeat between datasets. Dataset order follows first appearance; order_by sorts within each dataset. Normalization and ranks are calculated separately for each section; fixed bounds keep utility scales comparable. Row striping restarts at each band, and top labels and legends are shared.",
+  r"--(q <- benchplot(section_data, "Method", section = "Dataset") +
+  bench_group("Accuracy", c("AUROC", "F1", "Precision"), "symbol", palette = "Blues",
+    bounds = quality_bounds[c("AUROC", "F1", "Precision")]) +
+  bench_layout("sectioned") + theme_bench(label_angle = 40, cell_width = 5)
+subset(bench_data(q), metric == "F1", select = c(section, method, raw, normalized, rank)))--",
+  "benchplot@section", panels = 'list("Repeated methods, dataset-specific scores" = q)')
+recipe("Groups and geometries", "Dataset band background",
+  "section_fill changes dataset title bands independently of the grey row background. Band text automatically uses contrasting black or white. header_radius controls band corners. Metric palettes and the original table defaults stay unchanged.",
+  r"--(q <- section_plot + bench_layout("sectioned",
+  section_fill = RColorBrewer::brewer.pal(9, "Blues")[8]))--",
+  "bench_layout@section_fill", panels = 'list("Default pale dataset bands" = section_plot, "Dark dataset bands with white text" = q)')
+
 # Each public theme field receives its own illustrated recipe.
 theme_recipe <- function(title, description, code, parameter,
                           panels = 'list("Default" = p, "Customized" = q)', columns = 1L) {
-  recipe("Theme and layout", title, description, code, paste0("theme_bench@", parameter),
+recipe("Theme and layout", title, description, code, paste0("theme_bench@", parameter),
           panels = panels, columns = columns)
 }
 theme_recipe("Alternating row stripes", "stripe = FALSE removes alternate-row shading without changing headers or encodings.",

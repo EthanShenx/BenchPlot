@@ -18,3 +18,18 @@ resources <- bench_group("Resources", c("Time", "Memory"), "bar",
                          direction = "minimize", bounds = resource_bounds,
                          labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
 p <- benchplot(d, "Method") + accuracy + resources
+
+# Compact fixtures for optional arrangements; the standard p remains unchanged.
+matrix_base <- benchplot(d, "Method") +
+  bench_group("Accuracy", c("AUROC", "F1", "Precision"), "square", palette = "Blues",
+    bounds = quality_bounds[c("AUROC", "F1", "Precision")]) +
+  bench_group("Resources", "Time", "bar", direction = "minimize",
+    bounds = resource_bounds["Time"], palette = "Oranges")
+matrix_plot <- matrix_base + bench_layout("matrix") +
+  theme_bench(stripe = FALSE, cell_width = 5, separators = FALSE)
+section_data <- rbind(transform(d, Dataset = "Simulation"), transform(d, Dataset = "Experiment"))
+section_data$F1[5:8] <- c(.8, .72, .83, .85)
+section_plot <- benchplot(section_data, "Method", section = "Dataset") +
+  bench_group("Accuracy", c("AUROC", "F1", "Precision"), "symbol", palette = "Blues",
+    bounds = quality_bounds[c("AUROC", "F1", "Precision")]) +
+  theme_bench(label_angle = 40, cell_width = 5)

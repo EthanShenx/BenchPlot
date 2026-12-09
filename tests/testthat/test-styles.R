@@ -105,6 +105,7 @@ test_that("alternate layouts render and export every existing geometry", {
     bench_geom_square(TRUE), bench_geom_symbol(TRUE), bench_geom_heatmap(), bench_geom_text(),
     bench_geom_rank(), bench_geom_custom(function(cell) grid::rectGrob()))
   for (i in seq_along(geoms)) p <- p + bench_group(paste0("Q", i), "x", geoms[[i]])
+  p <- p + bench_group("Icons", "note", bench_geom_icon(bench_icon(c(one = "Python", two = "R"))))
   for (type in c("matrix", "sectioned")) {
     q <- p
     if (type == "sectioned") {

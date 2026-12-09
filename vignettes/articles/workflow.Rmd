@@ -13,7 +13,7 @@ Use this workflow to separate measured results, scoring choices and visual encod
 
 ## 1. Identify the experimental unit
 
-Use one row per evaluated configuration and a unique identifier. For repeated method names, create a configuration ID and retain the method family as metadata. BenchPlot accepts a wide data frame; numeric metrics and categorical annotations remain in their original columns.
+Use one row per evaluated configuration and a unique identifier. For configurations of the same method, create a configuration ID and retain the method family as metadata. For datasets with the same participating methods, use `benchplot(data, "Method", section = "Dataset")`: IDs are unique within each dataset, and normalization and ranking are calculated separately for each dataset. BenchPlot accepts a wide data frame; numeric metrics and categorical annotations remain in their original columns.
 
 ```{r workflow-data}
 d <- data.frame(
@@ -67,6 +67,12 @@ p
 ```
 
 The printed recall is raw; its area and colour are separate mappings. Longer resource bars indicate better efficiency. Missing memory has its own marker and is not assigned a fabricated value.
+
+### Choose an arrangement
+
+Keep the default table for mixed bars, labelled circles and metadata. Use `p + bench_layout("matrix")` for criterion rows and method columns with top labels and category strips. For stacked datasets, declare `section = "Dataset"` in `benchplot()`; this selects the sectioned layout with shared top labels and dataset bands. `bench_geom_square()` and `bench_geom_symbol()` provide the area marks for these arrangements.
+
+See [layout arrangements](customization.html#layout-arrangements), [dataset sections](customization.html#dataset-sections) and the [two complete gallery examples](gallery.html#criterion-by-method-matrix) for executable code and figures. The default table remains unchanged.
 
 ## 5. Audit the values used for drawing
 

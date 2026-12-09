@@ -3,7 +3,7 @@
 #' @param radius Bar corner radius in mm, zero by default.
 #' @param label_position Position bar values outside or inside. If the bar is
 #'   too short to contain its value, the value uses the outside position.
-#' @param labels Add an adjacent raw numeric label to a bar or bubble.
+#' @param labels Add an adjacent raw numeric label to a bar, bubble, square or symbol.
 #' @param threshold Area fraction at which symbol circles become rounded squares.
 #'   Symbols retain a small visible dot at zero. Square geometry uses exact area
 #'   fractions and draws no square at zero.

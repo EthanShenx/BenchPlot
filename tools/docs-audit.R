@@ -16,8 +16,9 @@ if (length(missing)) stop("Undocumented public controls: ", paste(missing, colla
 if (length(obsolete)) stop("Obsolete documentation controls: ", paste(obsolete, collapse = ", "))
 article <- paste(readLines("vignettes/articles/customization.Rmd"), collapse = "\n")
 for (id in unique(coverage$section)) {
-  if (!grepl(paste0("option-", id, ","), article, fixed = TRUE)) {
-    stop("Missing figure for customization recipe: ", id)
+  matches <- gregexpr(paste0("option-", id, ","), article, fixed = TRUE)[[1L]]
+  if (length(matches) != 1L || matches[1L] < 0) {
+    stop("Expected exactly one figure for customization recipe: ", id)
   }
 }
 cat("Covered", sum(lengths(lapply(functions, function(n) formals(getExportedValue("BenchPlot", n))))),

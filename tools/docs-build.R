@@ -3,6 +3,7 @@
 source("tools/docs-fixture.R")
 source("tools/docs-panels.R")
 source("tools/docs-cases.R")
+if (anyDuplicated(vapply(cases, "[[", character(1), "id"))) stop("Duplicate customization recipe IDs.")
 fence <- strrep(intToUtf8(96), 3)
 fixture <- readLines("tools/docs-fixture.R")
 helpers <- readLines("tools/docs-panels.R")

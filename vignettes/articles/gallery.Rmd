@@ -3,7 +3,7 @@ title: "Plot gallery"
 output: rmarkdown::html_document
 ---
 
-BenchPlot aligns methods, metrics and metadata in one table. These four examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
+BenchPlot aligns methods, metrics and metadata in one table. These six examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
 
 ## Two test distributions
 
@@ -28,6 +28,18 @@ Residual heatmap colours show rank, circle area shows success rate, and the conv
 ![Coloured training labels, GPU signs and broken runtime bars with angled labels](../reference/figures/cell-controls.png)
 
 Green text identifies single-stage training. GPU availability uses plus/minus signs. The runtime column omits an empty interval from 20 to 925 seconds, marked by double slashes. Labels rotate by 32.5 degrees. [PDF](../reference/figures/cell-controls.pdf) · [SVG](../reference/figures/cell-controls.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R)
+
+## Criterion-by-method matrix
+
+![Criterion rows and vertical method labels, area-scaled grey squares, coloured category strips, an overall heatmap row and independent bottom colour keys](../reference/figures/usability-matrix.png)
+
+`bench_layout("matrix")` transposes the comparison. Each criterion group keeps its own geometry and scales; the final summary row uses a separate raw-score heatmap. Colour strips use Brewer Set2. [PDF](../reference/figures/usability-matrix.pdf) · [SVG](../reference/figures/usability-matrix.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
+
+## Stacked datasets and adaptive symbols
+
+![Two dataset sections with repeated method labels, shared angled metric labels and four compact bottom keys for blue, green, yellow and orange adaptive symbols](../reference/figures/sectioned-symbols.png)
+
+`benchplot(section = "Dataset")` scores each dataset separately and stacks its methods beneath a dataset band. `bench_geom_symbol()` grows from dots through circles to rounded squares. Compatible normalized colour and area mappings share a Worse-to-Better symbol key; independently mapped channels retain separate guides. [PDF](../reference/figures/sectioned-symbols.pdf) · [SVG](../reference/figures/sectioned-symbols.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
 
 ## Reproduce a figure
 

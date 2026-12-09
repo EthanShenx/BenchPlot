@@ -33,7 +33,7 @@ bench_geom_rank()
 bench_geom_custom(draw, channels = character())
 }
 \arguments{
-\item{labels}{Add an adjacent raw numeric label to a bar or bubble.}
+\item{labels}{Add an adjacent raw numeric label to a bar, bubble, square or symbol.}
 
 \item{decimals}{Optional fixed number of decimal places for raw value labels.}
 

@@ -252,8 +252,8 @@ def validate_site(root):
     if not reference.find("a", href="benchplot.html"):
         raise ValueError("The function index must link to the generated benchplot page.")
     gallery = pages[(root / "articles/gallery.html").resolve()]
-    if len(gallery.select("article img")) != 4:
-        raise ValueError("The gallery must contain all four example plots.")
+    if len(gallery.select("article img")) != 6:
+        raise ValueError("The gallery must contain all six example plots.")
     home = pages[(root / "index.html").resolve()]
     nav = home.select_one("nav.bd-links")
     if nav is None:

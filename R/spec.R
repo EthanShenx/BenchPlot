@@ -173,21 +173,22 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 #' @return A data frame with one row per method, metric and group, including
 #'   display row and column, method ID, group, metric, direction, raw,
 #'   normalized and rank. Sectioned data also include the dataset label.
-#'   Normalization and ranking use the methods within each dataset. When categorical metrics are present, raw_text holds
+#'   Normalization and ranking use the methods within each dataset. When
+#'   categorical metrics are present, raw_text holds
 #'   their original labels and their numeric fields and direction are NA.
 #'   The original input is accessible as plot$data.
 #' @export
 bench_data <- function(plot) {
   if (!inherits(plot, "benchplot") || !length(plot$groups)) abort("Add at least one metric group.")
   cells <- list()
+  partition <- if (is.null(plot$section)) rep(1L, length(plot$rows)) else
+    match(plot$data[[plot$section]][plot$rows], unique(plot$data[[plot$section]]))
   for (g in plot$groups) {
     for (j in seq_along(g$metrics)) {
       metric <- g$metrics[j]
       x <- plot$data[[metric]][plot$rows]
       categorical <- !is.numeric(x)
       raw <- if (categorical) rep(NA_real_, length(x)) else x
-      partition <- if (is.null(plot$section)) rep(1L, length(x)) else
-        match(plot$data[[plot$section]][plot$rows], unique(plot$data[[plot$section]]))
       normalized <- rank <- rep(NA_real_, length(x))
       for (block in unique(partition)) {
         idx <- which(partition == block)

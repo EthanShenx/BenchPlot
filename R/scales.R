@@ -174,7 +174,9 @@ train_scales <- function(plot, cells) {
                          title = cfg$title %or% heading,
                          show = cfg$show %or% (!redundant_length))
     }
-    if (!is.null(specs$size) && all(vapply(g$geoms, function(geom) geom$type == "square", logical(1)))) specs$size$glyph <- "square"
+    if (!is.null(specs$size) && all(vapply(g$geoms, function(geom) geom$type == "square", logical(1)))) {
+      specs$size$glyph <- "square"
+    }
     symbols <- vapply(g$geoms, function(geom) geom$type == "symbol", logical(1))
     if (any(symbols) && !is.null(specs$size)) {
       thresholds <- vapply(g$geoms[symbols], "[[", numeric(1), "threshold")

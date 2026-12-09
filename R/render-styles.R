@@ -67,7 +67,8 @@ draw_style <- function(plot, l, zoom) {
     }
   }
   for (entry in l$entries) {
-    cell <- l$cells[l$cells$column == entry$column & l$cells$row == entry$row, , drop = FALSE]
+    index <- entry$row + (entry$column - 1L) * length(plot$rows)
+    cell <- l$cells[index, , drop = FALSE]
     g <- plot$groups[[cell$group]]
     geom <- g$geoms[[match(cell$metric, g$metrics)]]
     scales <- l$scales[[g$name]]
