@@ -1,0 +1,149 @@
+# Alternate arrangements share scoring, scale training, label/icon caches,
+# bar breaks and guide rendering with the original table engine.
+draw_style <- function(plot, l, zoom) {
+  th <- l$th
+  shapes <- list()
+  add <- function(g) shapes[[length(shapes) + 1L]] <<- g
+  mm <- function(x) grid::unit(x * zoom, "mm")
+  rect <- function(x, y, w, h, fill, col = NA, radius = 0) {
+    args <- list(x = native(x + w / 2), y = native(y + h / 2), width = mm(w), height = mm(h),
+      gp = grid::gpar(fill = fill, col = col, lwd = .38 * zoom))
+    if (radius > 0) {
+      args$r <- mm(min(radius, w / 2, h / 2))
+      add(do.call(grid::roundrectGrob, args))
+    } else add(do.call(grid::rectGrob, args))
+  }
+  label <- function(value, x, y, size = 1, face = "plain", just = "centre", rot = 0, col = th$ink) {
+    add(grid::textGrob(value, native(x), native(y), just = just, rot = rot,
+      gp = grid::gpar(fontfamily = th$family, fontface = face, fontsize = th$fontsize * size * zoom, col = col)))
+  }
+  rule <- function(x1, y1, x2, y2, lty = "solid") {
+    add(grid::segmentsGrob(native(x1), native(y1), native(x2), native(y2),
+      gp = grid::gpar(col = th$line, lwd = .42 * zoom, lty = lty)))
+  }
+  circle <- function(x, y, area, fill) {
+    if (area > 0) add(grid::circleGrob(native(x), native(y), mm(l$row_h * .46 * sqrt(area)),
+      gp = grid::gpar(fill = fill, col = th$ink, lwd = .4 * zoom)))
+  }
+  icon <- function(pixels, x, y, width) {
+    h <- dim(pixels)[1]
+    w <- dim(pixels)[2]
+    extent <- min(width - .4, l$row_h * .86)
+    add(grid::rasterGrob(pixels, native(x), native(y), width = mm(extent * min(1, w / h)),
+      height = mm(extent * min(1, h / w)), interpolate = TRUE))
+  }
+  rect(0, 0, l$w, l$h, th$background)
+  if (th$stripe) {
+    idx <- if (l$type == "matrix") seq_along(l$row_y) else l$stripe_number
+    for (r in which(idx %% 2L == 1L)) rect(l$body_left, l$row_y[r] - l$row_h / 2,
+      l$table_w, l$row_h, th$stripe_fill)
+  }
+  for (band in l$bands) {
+    fill <- l$style$section_fill
+    rect(l$body_left, band$y, l$table_w, band$h, fill,
+      radius = th$header_radius %or% 0)
+    label(band$label, l$body_left + l$table_w / 2, band$y + band$h / 2, col = contrast_ink(fill))
+  }
+  for (strip in l$strips) rect(strip$x, strip$y, strip$w, strip$h, strip$fill)
+  if (!is.null(l[["title"]])) {
+    box <- l$title_box
+    fill <- th$method_header_fill %or% if (th$header_style == "dark") "#252525" else "#D9D9D9"
+    rect(box[1], box[2], box[3], box[4], fill, radius = th$header_radius %or% 0)
+    label(l[["title"]], box[1] + box[3] / 2, box[2] + box[4] / 2, col = contrast_ink(fill))
+  }
+  for (i in seq_along(l$axis_labels)) label(l$axis_labels[i], l$axis_x[i], l$axis_y[i],
+    just = c(l$axis$just[i], .5), rot = th$label_angle %% 360)
+  for (i in seq_along(l$row_labels)) label(l$row_labels[i], l$row_label_x,
+    l$row_label_y[i], just = "right")
+  for (pos in l$metadata_positions) for (i in seq_len(nrow(pos))) {
+    j <- pos$j[i]
+    r <- pos$r[i]
+    column <- l$metadata[[j]]
+    if (!is.null(column$icons[[r]])) icon(column$icons[[r]], pos$x[i], pos$y[i], pos$w[i]) else {
+      binary <- isTRUE(plot$annotation_styles[[l$meta[j]]]$binary)
+      centred <- l$type == "matrix" || binary
+      label(column$label[r], if (centred) pos$x[i] else pos$x[i] - pos$w[i] / 2 + .75,
+        pos$y[i], just = if (centred) "centre" else "left", col = column$ink[r])
+    }
+  }
+  for (entry in l$entries) {
+    cell <- l$cells[l$cells$column == entry$column & l$cells$row == entry$row, , drop = FALSE]
+    g <- plot$groups[[cell$group]]
+    geom <- g$geoms[[match(cell$metric, g$metrics)]]
+    scales <- l$scales[[g$name]]
+    x0 <- entry$x
+    y <- entry$y
+    w <- entry$w
+    k <- entry$cache_column
+    raw_cx <- x0 + w / 2
+    if (geom$type == "icon") {
+      pixels <- l$icon_columns[[k]][[entry$row]]
+      if (is.null(pixels)) label(th$na_label, raw_cx, y, .85, col = th$na_colour %or% th$ink)
+      else icon(pixels, raw_cx, y, w)
+      next
+    }
+    if (geom$type == "text") {
+      column <- l$text_columns[[k]]
+      label(column$label[entry$row], raw_cx, y,
+        size = if (column$missing[entry$row]) .85 else 1, col = column$ink[entry$row])
+      next
+    }
+    if (is.na(cell$raw)) {
+      label(th$na_label, raw_cx, y, .85, col = th$na_colour %or% th$ink)
+      next
+    }
+    fill <- if ("fill" %in% geom$channels) mapped_colour(scales$fill, cell[[scales$fill$variable]]) else NA
+    area <- if ("size" %in% geom$channels) mapped_fraction(scales$size, cell[[scales$size$variable]]) else NA_real_
+    length <- if ("length" %in% geom$channels) mapped_fraction(scales$length, cell[[scales$length$variable]]) else NA_real_
+    label_space <- if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
+    cx <- x0 + (w - label_space) / 2
+    switch(geom$type,
+      square = {
+        side <- min(l$row_h * .92, w - label_space - .3) * sqrt(area)
+        if (side > 0) rect(cx - side / 2, y - side / 2, side, side, fill)
+      },
+      symbol = draw_symbol(cx, y, area, fill, geom$threshold, l$row_h, rect, circle, th$ink),
+      bubble = circle(cx, y, area, fill),
+      heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92, fill, th$ink),
+      bar = {
+        track <- w - .24 - label_space
+        draw_bar(scales$length, cell[[scales$length$variable]], x0 + .12, y - l$row_h * .46,
+          track, l$row_h * .92, fill, th$ink, rect, rule, geom$radius %or% 0)
+      },
+      rank = label(format_value(cell$rank, th$digits), cx, y),
+      custom = {
+        value <- c(as.list(cell), list(fill = fill, area = area, length = length, theme = th))
+        glyph <- geom$draw(value)
+        if (!grid::is.grob(glyph)) abort("Custom draw must return a grid grob.")
+        vp <- grid::viewport(x = native(cx), y = native(y), width = mm(w), height = mm(l$row_h),
+          clip = "on", gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
+        add(grid::grobTree(glyph, vp = vp))
+      })
+    if (geom$labels) {
+      inside <- FALSE
+      value <- cell_values(cell$raw, geom, th)
+      if (geom$type == "bar" && identical(geom$label_position, "inside")) {
+        parts <- bar_parts(scales$length, cell[[scales$length$variable]])
+        spans <- c(parts$left, parts$right %or% 0)
+        segment <- which.max(spans)
+        if (track * spans[segment] >= l$value_w[k] + 1.2) {
+          start <- if (segment == 1) 0 else parts$left + parts$gap
+          label(value, x0 + .12 + track * (start + spans[segment] / 2), y, col = contrast_ink(fill))
+          inside <- TRUE
+        }
+      }
+      if (!inside) label(value, x0 + w - .4, y, just = "right")
+    }
+  }
+  if (th$border || (l$type == "matrix" && is.null(plot$theme$border))) rect(l$body_left, l$top, l$table_w,
+    l$bottom - l$top, NA, th$line)
+  if (th$separators && l$type == "matrix") {
+    nann <- length(plot$annotations)
+    for (end in utils::head(l$ends - length(l$meta) + nann, -1L)) {
+      y <- l$top + end * l$row_h
+      rule(l$body_left, y, l$body_left + l$table_w, y)
+    }
+  }
+  draw_guides(l, rect, label, circle, rule)
+  shapes
+}

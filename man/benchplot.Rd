@@ -4,18 +4,22 @@
 \alias{benchplot}
 \title{Start a benchmark table}
 \usage{
-benchplot(data, method, order_by = NULL, decreasing = FALSE)
+benchplot(data, method, order_by = NULL, decreasing = FALSE, section = NULL)
 }
 \arguments{
 \item{data}{Wide data frame, one record per evaluated configuration.}
 
-\item{method}{Name of the unique, non-missing identifier column.}
+\item{method}{Name of the non-missing identifier column, unique within each section.}
 
 \item{order_by}{Optional input column to sort rows by. Ties retain input order
 and missing values sort last. For best-first ordering set decreasing to
 TRUE for a higher-is-better raw score.}
 
 \item{decreasing}{Logical sort direction.}
+
+\item{section}{Optional dataset column. Methods may repeat between sections;
+normalization and ranks are computed separately within each section.
+Sections keep first-appearance order and use the sectioned layout by default.}
 }
 \value{
 A benchplot specification. Add groups, scales, annotations, guides

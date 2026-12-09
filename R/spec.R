@@ -1,7 +1,10 @@
 #' Start a benchmark table
 #'
 #' @param data Wide data frame, one record per evaluated configuration.
-#' @param method Name of the unique, non-missing identifier column.
+#' @param method Name of the non-missing identifier column, unique within each section.
+#' @param section Optional dataset column. Methods may repeat between sections;
+#'   normalization and ranks are computed separately within each section.
+#'   Sections keep first-appearance order and use the sectioned layout by default.
 #' @param order_by Optional input column to sort rows by. Ties retain input order
 #'   and missing values sort last. For best-first ordering set decreasing to
 #'   TRUE for a higher-is-better raw score.
@@ -13,16 +16,24 @@
 #' p <- benchplot(d, "Method") + bench_group("Quality", "Accuracy")
 #' bench_data(p)
 #' @export
-benchplot <- function(data, method, order_by = NULL, decreasing = FALSE) {
+benchplot <- function(data, method, order_by = NULL, decreasing = FALSE, section = NULL) {
   if (!is.data.frame(data) || !nrow(data)) abort("data must be a non-empty data frame.")
   data <- as.data.frame(data)
   strings(names(data), "Column names", unique = TRUE)
   one_string(method, "method")
   columns_exist(data, method)
+  if (!is.null(section)) {
+    one_string(section, "section")
+    columns_exist(data, section)
+    groups <- data[[section]]
+    if (!is.atomic(groups) || !is.null(dim(groups)) || anyNA(groups) ||
+        any(!nzchar(trimws(as.character(groups))))) abort("Sections must be non-missing labels.")
+  }
   id <- data[[method]]
   if (!is.atomic(id) || !is.null(dim(id)) || anyNA(id) ||
-      any(!nzchar(trimws(as.character(id)))) || anyDuplicated(as.character(id))) {
-    abort("Method identifiers must be unique and non-missing.")
+      any(!nzchar(trimws(as.character(id)))) ||
+      anyDuplicated(data[c(section, method)])) {
+    abort("Method identifiers must be unique within each section and non-missing.")
   }
   flag(decreasing, "decreasing")
   rows <- seq_len(nrow(data))
@@ -33,19 +44,24 @@ benchplot <- function(data, method, order_by = NULL, decreasing = FALSE) {
     if (!is.atomic(key) || !is.null(dim(key))) abort("Invalid sorting column.")
     rows <- order(key, decreasing = decreasing, na.last = TRUE, method = "radix")
   }
-  structure(list(data = data, method = method, rows = rows, groups = list(),
+  if (!is.null(section)) {
+    blocks <- match(as.character(data[[section]][rows]), unique(as.character(data[[section]])))
+    rows <- rows[order(blocks, method = "radix")]
+  }
+  structure(list(data = data, method = method, section = section, rows = rows,
+                 layout = list(type = if (is.null(section)) "table" else "sectioned"), groups = list(),
                  annotations = character(), annotation_styles = list(), scales = list(), theme = list(),
                  legend = list()), class = "benchplot")
 }
 
-component <- function(type, ...) structure(list(...), class = c(type, "bench_component"))
+component <- function(class_name, ...) structure(list(...), class = c(class_name, "bench_component"))
 
 #' Declare a group of metric columns
 #'
 #' @param name Unique displayed group name, also used to target scales.
 #' @param metrics Ordered columns. Text geometry also accepts character, factor and logical columns.
 #' @param geom A geometry name or constructor, or a list with one per metric.
-#'   Supported names are bar, bubble, heatmap, text and rank.
+#'   Supported names are bar, bubble, square, symbol, heatmap, text, rank and icon.
 #' @param palette RColorBrewer palette name (Teals is an alias for BuGn)
 #'   or at least two R colours, from low to high numeric scale value.
 #' @param header_fill Optional group header colour. Overrides the theme's
@@ -144,6 +160,7 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
       if (!e2$group %in% names(e1$groups)) abort("Add the target group before its scale.")
       e1$scales[[e2$group]][[e2$aesthetic]] <- e2
     },
+    bench_layout = { e1$layout <- unclass(e2) },
     bench_theme = { e1$theme <- utils::modifyList(e1$theme, unclass(e2)) },
     bench_legend = { e1$legend <- utils::modifyList(e1$legend, unclass(e2)) },
     abort("Unknown component type.")
@@ -155,7 +172,8 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 #' @param plot A composed benchplot with at least one group.
 #' @return A data frame with one row per method, metric and group, including
 #'   display row and column, method ID, group, metric, direction, raw,
-#'   normalized and rank. When categorical metrics are present, raw_text holds
+#'   normalized and rank. Sectioned data also include the dataset label.
+#'   Normalization and ranking use the methods within each dataset. When categorical metrics are present, raw_text holds
 #'   their original labels and their numeric fields and direction are NA.
 #'   The original input is accessible as plot$data.
 #' @export
@@ -168,17 +186,25 @@ bench_data <- function(plot) {
       x <- plot$data[[metric]][plot$rows]
       categorical <- !is.numeric(x)
       raw <- if (categorical) rep(NA_real_, length(x)) else x
+      partition <- if (is.null(plot$section)) rep(1L, length(x)) else
+        match(plot$data[[plot$section]][plot$rows], unique(plot$data[[plot$section]]))
+      normalized <- rank <- rep(NA_real_, length(x))
+      for (block in unique(partition)) {
+        idx <- which(partition == block)
+        normalized[idx] <- bench_normalize(raw[idx], g$direction[j], g$bounds[[metric]])
+        rank[idx] <- bench_rank(raw[idx], g$direction[j], g$ties)
+      }
       cells[[length(cells) + 1L]] <- data.frame(
         row = seq_along(x), column = length(cells) + 1L,
         method = as.character(plot$data[[plot$method]][plot$rows]),
         group = g$name, metric = metric, direction = if (categorical) NA_character_ else g$direction[j],
         raw = raw, raw_text = if (categorical) as.character(x) else NA_character_,
-        normalized = bench_normalize(raw, g$direction[j], g$bounds[[metric]]),
-        rank = bench_rank(raw, g$direction[j], g$ties), stringsAsFactors = FALSE
+        normalized = normalized, rank = rank, stringsAsFactors = FALSE
       )
     }
   }
   out <- do.call(rbind, unname(cells))
+  if (!is.null(plot$section)) out$section <- as.character(plot$data[[plot$section]][plot$rows])[out$row]
   if (!anyNA(out$direction)) out$raw_text <- NULL
   out
 }

@@ -1,7 +1,7 @@
 Package: BenchPlot
 Type: Package
 Title: A Grammar of Benchmark Visualization
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: person("Ethan", "Shen", email = "EthanShenx@users.noreply.github.com", role = c("aut", "cre"))
 Description: Compose aligned tables of benchmark results with independent
     visual encodings, grouped metrics, annotations and explicit scoring rules.

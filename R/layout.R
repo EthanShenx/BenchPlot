@@ -52,9 +52,10 @@ guide_layout <- function(guides, width, ncol, fs, measure, row_h) {
     positions <- guide_positions(s)
     tw <- vapply(ticks, measure, numeric(1), size = fs * .85)
     # Adjacent labels need enough space at their true scale positions.
-    dx <- diff(positions)
-    spacing <- (utils::head(tw, -1) + utils::tail(tw, -1)) / 2 + .6
-    inner <- max(row_h * if (s$aesthetic == "size") 3.3 else 5.1,
+    keep <- if (s$aesthetic == "symbol") which(nzchar(ticks)) else seq_along(ticks)
+    dx <- diff(positions[keep])
+    spacing <- (utils::head(tw[keep], -1) + utils::tail(tw[keep], -1)) / 2 + .6
+    inner <- max(row_h * if (s$aesthetic == "size") 3.3 else if (s$aesthetic == "symbol") 3.5 else 5.1,
                  spacing[dx > 0] / dx[dx > 0])
     inset <- max(tw / 2, if (s$aesthetic == "size") row_h * .46 else 0)
     w <- max(inner + 2 * inset, measure(s$title, fs) + 1)
@@ -71,6 +72,13 @@ guide_layout <- function(guides, width, ncol, fs, measure, row_h) {
 }
 
 build_layout <- function(plot) {
+  type <- plot$layout$type %or% "table"
+  if (type != "table") return(build_style_layout(plot))
+  if (!is.null(plot$section)) abort("Use the sectioned layout for data with sections.")
+  build_table_layout(plot)
+}
+
+build_table_layout <- function(plot) {
   cells <- bench_data(plot)
   scales <- train_scales(plot, cells)
   th <- utils::modifyList(unclass(theme_bench()), plot$theme)

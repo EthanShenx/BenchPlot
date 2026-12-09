@@ -1,10 +1,16 @@
 guide_positions <- function(scale) {
+  if (scale$aesthetic == "symbol") return(mapped_fraction(scale, scale$breaks))
   if (scale$aesthetic == "fill") return(mapped_fraction(scale, scale$breaks))
   n <- length(scale$breaks)
   if (n == 1L) .5 else seq(0, 1, length.out = n)
 }
 
 guide_labels <- function(scale) {
+  if (scale$aesthetic == "symbol") {
+    ticks <- rep("", length(scale$breaks))
+    ticks[c(1, length(ticks))] <- c("Worse", "Better")
+    return(ticks)
+  }
   ticks <- format_value(scale$breaks, 4)
   if (scale$automatic && identical(as.double(scale$domain), c(0, 1))) {
     if (scale$aesthetic == "size") {
@@ -50,10 +56,22 @@ draw_guides <- function(l, rect, label, circle, rule) {
         }
         rect(x, base - h, w, h, NA, l$th$ink)
         for (tick in xx) rule(tick, base, tick, base + .6)
+      } else if (s$aesthetic == "symbol") {
+        for (i in seq_along(frac)) {
+          draw_symbol(xx[i], base - l$row_h * .46, frac[i], mapped_colour(s, s$breaks[i]),
+                      s$symbol_threshold, l$row_h * .78, rect,
+                      function(x, y, area, fill) circle(x, y, area * .78^2, fill), l$th$ink)
+        }
       } else if (s$aesthetic == "size") {
         for (i in seq_along(frac)) {
           radius <- l$row_h * .46 * sqrt(frac[i])
-          circle(xx[i], base - radius, frac[i], l$th$background)
+          if (identical(s$glyph, "square")) {
+            side <- l$row_h * .92 * sqrt(frac[i])
+            if (side > 0) rect(xx[i] - side / 2, base - side, side, side, l$th$background, l$th$ink)
+          } else if (!is.null(s$symbol_threshold)) {
+            draw_symbol(xx[i], base - l$row_h * .46, frac[i], l$th$background,
+                        s$symbol_threshold, l$row_h, rect, circle, l$th$ink)
+          } else circle(xx[i], base - radius, frac[i], l$th$background)
         }
       } else {
         for (i in seq_along(frac)) {

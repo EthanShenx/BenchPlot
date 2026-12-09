@@ -3,6 +3,8 @@
 \name{bench_geom_bar}
 \alias{bench_geom_bar}
 \alias{bench_geom_bubble}
+\alias{bench_geom_square}
+\alias{bench_geom_symbol}
 \alias{bench_geom_heatmap}
 \alias{bench_geom_text}
 \alias{bench_geom_rank}
@@ -17,6 +19,10 @@ bench_geom_bar(
 )
 
 bench_geom_bubble(labels = TRUE, decimals = NULL)
+
+bench_geom_square(labels = FALSE, decimals = NULL)
+
+bench_geom_symbol(labels = FALSE, decimals = NULL, threshold = 0.85)
 
 bench_geom_heatmap()
 
@@ -35,6 +41,10 @@ bench_geom_custom(draw, channels = character())
 too short to contain its value, the value uses the outside position.}
 
 \item{radius}{Bar corner radius in mm, zero by default.}
+
+\item{threshold}{Area fraction at which symbol circles become rounded squares.
+Symbols retain a small visible dot at zero. Square geometry uses exact area
+fractions and draws no square at zero.}
 
 \item{colours}{Named character vector mapping original text values to R colours.
 Unmatched values and missing cells use the theme ink.}

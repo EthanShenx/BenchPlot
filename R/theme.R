@@ -87,5 +87,5 @@ guide_list <- function(scales, cfg) {
   out <- unname(do.call(c, unname(scales)))
   out <- Filter(function(x) x$show && length(x$breaks), out)
   if (cfg$merge) out <- unique(out)
-  out[order(match(vapply(out, "[[", character(1), "aesthetic"), c("fill", "size", "length")))]
+  out[order(match(vapply(out, "[[", character(1), "aesthetic"), c("fill", "symbol", "size", "length")))]
 }

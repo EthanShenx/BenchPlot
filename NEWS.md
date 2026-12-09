@@ -1,3 +1,10 @@
+# BenchPlot 0.4.0
+
+* Add criterion-by-method matrices with top method labels, coloured row-group strips and independent summary heatmap rows through `bench_layout("matrix")`.
+* Add stacked dataset comparisons with top metric labels and shared guides. `benchplot(section = ...)` permits repeated method labels between datasets and computes normalization and ranks within each dataset.
+* Add area-scaled squares and adaptive dot/circle/rounded-square symbols. Compatible normalized symbol channels share a compact Worse-to-Better legend; independent channels retain their own guides.
+* Preserve the default table layout and existing visual snapshot. All arrangements use the native grid renderer and support vector export, missing cells, metadata, icons and custom geometries.
+
 # BenchPlot 0.3.0
 
 * Organize documentation into Getting started, Guides, Reference and Project, with an audited visual catalogue covering every public argument.

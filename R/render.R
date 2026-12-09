@@ -39,6 +39,7 @@ makeContent.bench_canvas <- function(x) {
 native <- function(x) grid::unit(x, "native")
 
 draw_table <- function(plot, l, zoom) {
+  if (!is.null(l$type)) return(draw_style(plot, l, zoom))
   th <- l$th
   # The parent viewport has a descending y scale; dimensions stay positive in mm.
   mm <- function(x) grid::unit(x * zoom, "mm")
@@ -176,6 +177,12 @@ draw_table <- function(plot, l, zoom) {
                      track, l$row_h * .92, cells$fill[r], th$ink, rect, rule, geom$radius %or% 0)
           },
           bubble = circle(cx, y, cells$area[r], cells$fill[r]),
+          square = {
+            side <- l$row_h * .92 * sqrt(cells$area[r])
+            if (side > 0) rect(cx - side / 2, y - side / 2, side, side, cells$fill[r])
+          },
+          symbol = draw_symbol(cx, y, cells$area[r], cells$fill[r], geom$threshold,
+                               l$row_h, rect, circle, th$ink),
           heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
                          cells$fill[r], th$ink),
           rank = label(format_value(cells$rank[r], th$digits), cx, y),

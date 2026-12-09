@@ -30,3 +30,29 @@ A row identifies one evaluated method or configuration. A column identifies a me
 The NicheTrans reference is the primary visual target. Its seven-row body spans about 365 pixels, with a row pitch of roughly 52 pixels and a header about one row tall. The implementation uses a 4.3 mm row pitch, 9 pt regular Helvetica, a thin outline and a maximum bubble diameter of 92% of the pitch. Bar endpoints are unbacked, so a zero bar leaves the grey or white stripe visible. A dashed rule separates a leading summary bar from the remaining metrics in a group. Metadata and metric labels share the bottom baseline. Colour keys precede the area key, and guides wrap when the table is narrow.
 
 Default chromatic values come from RColorBrewer. Named sequential palettes use the dark end for low numeric values. Cells sample the nearest supplied swatch; the palette key presents the source ramp with these same stops. Size still represents area, and zero is an empty position in the key. The exact font file used in the source screenshot is unknown.
+
+
+## Optional matrix and dataset arrangements (0.4.0)
+
+The default table stays in `build_table_layout()` / `draw_table()`, preserving its
+vector snapshot. `bench_layout()` selects alternate arrangements implemented in
+`styles.R` and `render-styles.R`. They reuse the original score table, trained
+scales, measured text/icon caches, bar-break renderer and guide system. A layout
+entry maps a logical (method, metric) cell to a physical rectangle; transposition
+never modifies measurements. Parent metric groups become strip tracks in matrices.
+
+`benchplot(section = ...)` defines the experimental partition independently of
+appearance. Identifiers must be unique per section. Dataset order follows first
+appearance and row sorting is local to each block. `bench_data()` normalizes and
+ranks within blocks and reports section labels. Raw fill domains train over all
+sections, while rank domains use the largest block size. Aggregation remains an
+explicit preprocessing step: subset by dataset when observed normalization is
+wanted; fixed reference bounds provide comparable utility values across datasets.
+
+Square area is exactly proportional to its mapped fraction. Adaptive symbols
+retain a dot at zero and change from circles to rounded squares at an explicit
+threshold. Their small zero mark is documented as a visibility floor rather than
+an exact zero-area encoding. Combined Worse/Better guides are generated only for
+matching normalized fill/area domains and breaks with one shared shape threshold;
+independent channels and user guide titles retain separate keys. Symbols remain
+vector primitives. No plotting dependency was added.

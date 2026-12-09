@@ -27,7 +27,7 @@ bench_group(
 \item{metrics}{Ordered columns. Text geometry also accepts character, factor and logical columns.}
 
 \item{geom}{A geometry name or constructor, or a list with one per metric.
-Supported names are bar, bubble, heatmap, text and rank.}
+Supported names are bar, bubble, square, symbol, heatmap, text, rank and icon.}
 
 \item{palette}{RColorBrewer palette name (Teals is an alias for BuGn)
 or at least two R colours, from low to high numeric scale value.}

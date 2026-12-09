@@ -4,6 +4,9 @@
 #' @param label_position Position bar values outside or inside. If the bar is
 #'   too short to contain its value, the value uses the outside position.
 #' @param labels Add an adjacent raw numeric label to a bar or bubble.
+#' @param threshold Area fraction at which symbol circles become rounded squares.
+#'   Symbols retain a small visible dot at zero. Square geometry uses exact area
+#'   fractions and draws no square at zero.
 #' @param colours Named character vector mapping original text values to R colours.
 #'   Unmatched values and missing cells use the theme ink.
 #' @param binary Display logical, yes/no, 1/0 or +/- values as plus and minus
@@ -40,6 +43,25 @@ bench_geom_bubble <- function(labels = TRUE, decimals = NULL) {
 
 #' @rdname bench_geom_bar
 #' @export
+bench_geom_square <- function(labels = FALSE, decimals = NULL) {
+  geom <- geom_spec("square", c("fill", "size"), labels)
+  geom$decimals <- decimal_places(decimals)
+  geom
+}
+
+#' @rdname bench_geom_bar
+#' @export
+bench_geom_symbol <- function(labels = FALSE, decimals = NULL, threshold = .85) {
+  positive(threshold, "threshold")
+  if (threshold > 1) abort("threshold must be at most 1.")
+  geom <- geom_spec("symbol", c("fill", "size"), labels)
+  geom$decimals <- decimal_places(decimals)
+  geom$threshold <- threshold
+  geom
+}
+
+#' @rdname bench_geom_bar
+#' @export
 bench_geom_heatmap <- function() geom_spec("heatmap", "fill")
 
 #' @rdname bench_geom_bar
@@ -70,6 +92,7 @@ geom_spec <- function(type, channels, labels = FALSE, draw = NULL) {
 as_geom <- function(x) {
   if (inherits(x, "bench_geom")) return(x)
   switch(one_string(x, "geom"), bar = bench_geom_bar(), bubble = bench_geom_bubble(),
+         square = bench_geom_square(), symbol = bench_geom_symbol(),
          heatmap = bench_geom_heatmap(), text = bench_geom_text(), rank = bench_geom_rank(),
          abort("Unknown geometry: ", x))
 }

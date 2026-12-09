@@ -138,9 +138,11 @@ train_scales <- function(plot, cells) {
       variable <- switch(a, fill = g$fill, size = g$size, length = g$length_by)
       values <- cells[[variable]][cells$group == g$name & cells$metric %in% g$metrics[uses]]
       cfg <- plot$scales[[g$name]][[a]]
-      domain <- scale_domain(values, variable, a, nrow(plot$data), cfg$limits)
+      n <- if (is.null(plot$section)) nrow(plot$data) else max(table(plot$data[[plot$section]]))
+      domain <- scale_domain(values, variable, a, n, cfg$limits)
       breaks <- cfg$breaks %or% scale_breaks(domain, variable)
-      if (a == "size" && is.null(cfg$breaks) && identical(as.double(domain), c(0, 1))) {
+      if (a == "size" && is.null(cfg$breaks) && identical(as.double(domain), c(0, 1)) &&
+          !all(vapply(g$geoms[uses], function(geom) geom$type == "symbol", logical(1)))) {
         breaks <- c(0, .0625, .25, .5625, 1)
       }
       if (length(breaks) && (anyNA(domain) || any(breaks < domain[1] | breaks > domain[2]))) {
@@ -171,6 +173,26 @@ train_scales <- function(plot, cells) {
                          explicit_mapping = isTRUE(cfg$explicit_mapping), omit = omit, automatic = is.null(cfg$breaks),
                          title = cfg$title %or% heading,
                          show = cfg$show %or% (!redundant_length))
+    }
+    if (!is.null(specs$size) && all(vapply(g$geoms, function(geom) geom$type == "square", logical(1)))) specs$size$glyph <- "square"
+    symbols <- vapply(g$geoms, function(geom) geom$type == "symbol", logical(1))
+    if (any(symbols) && !is.null(specs$size)) {
+      thresholds <- vapply(g$geoms[symbols], "[[", numeric(1), "threshold")
+      if (length(unique(thresholds)) == 1L && all(symbols)) {
+        specs$size$symbol_threshold <- thresholds[1]
+        if (!is.null(specs$fill) && specs$fill$show && specs$size$show &&
+            identical(specs$fill$variable, "normalized") &&
+            identical(specs$size$variable, "normalized") &&
+            identical(specs$fill$domain, specs$size$domain) &&
+            identical(specs$fill$breaks, specs$size$breaks) &&
+            is.null(plot$scales[[g$name]]$fill$title) &&
+            is.null(plot$scales[[g$name]]$size$title)) {
+          specs$fill$aesthetic <- "symbol"
+          specs$fill$title <- g$name
+          specs$fill$symbol_threshold <- thresholds[1]
+          specs$size$show <- FALSE
+        }
+      }
     }
     scales[[g$name]] <- specs
   }
