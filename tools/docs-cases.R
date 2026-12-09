@@ -190,7 +190,7 @@ q <- benchplot(d, "Method") +
   c("bench_geom_square@labels", "bench_geom_square@decimals"),
   panels = 'list("Area-scaled squares" = r, "With raw values" = q)')
 recipe("Groups and geometries", "Adaptive symbol geometry",
-  "Symbols grow from a visible dot at zero through circles to rounded squares. threshold sets the area fraction of the shape transition; labels and decimals control adjacent raw values. When all symbols in a group map colour and area to the same normalized scale, a combined Worse-to-Better key replaces the two separate guides. Independent channels keep separate keys.",
+  "Symbols become progressively squarer as the mapped size increases, including intermediate scores. Area grows at the same time, with a small visible dot at zero and compensation for changing corner roundness. With the default normalized size, better scores become squarer even for lower-is-better metrics. threshold sets where corners finish straightening (default 1); labels and decimals control adjacent raw values. When all symbols in a group map colour and area to the same normalized scale, a combined Worse-to-Better key replaces the two separate guides. Independent channels keep separate keys.",
   r"--(z <- data.frame(Method = LETTERS[1:6], Score = seq(0, 1, length.out = 6))
 r <- benchplot(z, "Method") + bench_group("Score", "Score", bench_geom_symbol(),
   bounds = list(Score = c(0, 1)))
@@ -198,7 +198,7 @@ q <- benchplot(z, "Method") + bench_group("Score", "Score",
   bench_geom_symbol(labels = TRUE, decimals = 1, threshold = .6),
   bounds = list(Score = c(0, 1))))--",
   c("bench_geom_symbol@labels", "bench_geom_symbol@decimals", "bench_geom_symbol@threshold"),
-  panels = 'list("Default transition at 0.85" = r, "Transition at 0.6, with raw values" = q)')
+  panels = 'list("Progressively squarer across the full scale" = r, "Square corners reached at 0.6, with raw values" = q)')
 recipe("Groups and geometries", "Layout arrangements",
   "The table remains the default. matrix transposes the display to metric rows and method columns, moves labels to the top and replaces group headers with colour strips. The measured data and scale mappings are identical in both arrangements. sectioned is illustrated below.",
   r"--(r <- matrix_base + theme_bench(cell_width = 5)

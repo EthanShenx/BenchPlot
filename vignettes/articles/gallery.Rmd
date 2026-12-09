@@ -39,7 +39,7 @@ Green text identifies single-stage training. GPU availability uses plus/minus si
 
 ![Two dataset sections with repeated method labels, shared angled metric labels and four compact bottom keys for blue, green, yellow and orange adaptive symbols](../reference/figures/sectioned-symbols.png)
 
-`benchplot(section = "Dataset")` scores each dataset separately and stacks its methods beneath a dataset band. `bench_geom_symbol()` grows from dots through circles to rounded squares. Compatible normalized colour and area mappings share a Worse-to-Better symbol key; independently mapped channels retain separate guides. [PDF](../reference/figures/sectioned-symbols.pdf) · [SVG](../reference/figures/sectioned-symbols.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
+`benchplot(section = "Dataset")` scores each dataset separately and stacks its methods beneath a dataset band. `bench_geom_symbol()` becomes progressively squarer as scores improve, with intermediate rounded shapes throughout the scale. Symbol area grows continuously too. Compatible normalized colour and area mappings share a Worse-to-Better symbol key; independently mapped channels retain separate guides. [PDF](../reference/figures/sectioned-symbols.pdf) · [SVG](../reference/figures/sectioned-symbols.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
 
 ## Reproduce a figure
 

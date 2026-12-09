@@ -31,13 +31,15 @@ bench_layout <- function(type = c("table", "matrix", "sectioned"), title = NULL,
             section_fill = section_fill)
 }
 
-# Symbols deliberately have a visible dot at zero. Square area, unlike symbol
-# area, is exactly proportional to the supplied fraction.
+# Symbols have a visible area floor and become progressively less round.
+# Compensate for the area gained as corners straighten, so changing roundness
+# does not introduce an extra jump in the area encoding.
 draw_symbol <- function(x, y, area, fill, threshold, row_h, rect, circle, ink = "black") {
   extent <- .025 + .975 * area
-  if (area < threshold) circle(x, y, extent, fill) else {
-    side <- row_h * .92 * sqrt(extent)
-    rect(x - side / 2, y - side / 2, side, side, fill, col = ink, radius = side * .16)
+  if (area == 0) circle(x, y, 4 * extent / pi, fill) else {
+    corner <- .5 * (1 - min(1, area / threshold))
+    side <- row_h * .92 * sqrt(extent / (1 - (4 - pi) * corner^2))
+    rect(x - side / 2, y - side / 2, side, side, fill, col = ink, radius = side * corner)
   }
 }
 

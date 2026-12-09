@@ -50,9 +50,11 @@ explicit preprocessing step: subset by dataset when observed normalization is
 wanted; fixed reference bounds provide comparable utility values across datasets.
 
 Square area is exactly proportional to its mapped fraction. Adaptive symbols
-retain a dot at zero and change from circles to rounded squares at an explicit
-threshold. Their small zero mark is documented as a visibility floor rather than
-an exact zero-area encoding. Combined Worse/Better guides are generated only for
+retain a dot at zero and become progressively squarer throughout the mapped size
+scale. Corner radius decreases continuously relative to side length; threshold
+sets the fraction at which square corners are reached, rather than switching
+shape at a cutoff. Area is proportional to 0.025 + 0.975 * the mapped fraction.
+Side lengths compensate for the changing corner area, avoiding a size jump. Combined Worse/Better guides are generated only for
 matching normalized fill/area domains and breaks with one shared shape threshold;
 independent channels and user guide titles retain separate keys. Symbols remain
 vector primitives. No plotting dependency was added.

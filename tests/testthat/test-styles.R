@@ -71,16 +71,37 @@ test_that("only compatible symbol channels form a combined desirability key", {
   expect_error(bench_geom_symbol(threshold = 0), "positive")
 })
 
-test_that("square area and symbol shape are distinct, including zero", {
+test_that("symbol roundness and area vary continuously with score", {
   emitted <- list()
-  rect <- function(...) emitted[[length(emitted) + 1L]] <<- c(list(type = "square"), list(...))
-  circle <- function(...) emitted[[length(emitted) + 1L]] <<- c(list(type = "circle"), list(...))
-  draw_symbol(0, 0, 0, "red", .85, 5, rect, circle)
-  draw_symbol(0, 0, .84, "red", .85, 5, rect, circle)
-  draw_symbol(0, 0, .85, "red", .85, 5, rect, circle, "blue")
-  expect_equal(vapply(emitted, "[[", character(1), "type"), c("circle", "circle", "square"))
-  expect_equal(emitted[[1]][[4]], .025)
-  expect_equal(emitted[[3]]$col, "blue")
+  rect <- function(x, y, w, h, fill, col, radius) {
+    emitted[[length(emitted) + 1L]] <<- list(w = w, h = h, radius = radius, col = col)
+  }
+  circle <- function(x, y, area, fill) {
+    emitted[[length(emitted) + 1L]] <<- list(circle_area = area)
+  }
+  values <- c(0, .2, .4, .6, .8, 1)
+  for (score in values) draw_symbol(0, 0, score, "red", 1, 5, rect, circle, "blue")
+  expect_gt(emitted[[1]]$circle_area, 0)
+  glyphs <- emitted[-1L]
+  roundness <- vapply(glyphs, function(g) g$radius / g$w, numeric(1))
+  expect_true(all(diff(roundness) < 0))
+  expect_gt(roundness[1], roundness[4])
+  expect_equal(tail(roundness, 1), 0)
+  area <- c(pi * (5 * .46)^2 * emitted[[1]]$circle_area,
+    vapply(glyphs, function(g) g$w * g$h - (4 - pi) * g$radius^2, numeric(1)))
+  expect_equal(area / (5 * .92)^2, .025 + .975 * values)
+  expect_true(all(diff(area) > 0))
+  expect_true(all(vapply(glyphs, function(g) g$w <= 5 * .92, logical(1))))
+  expect_true(all(vapply(glyphs, function(g) g$col == "blue", logical(1))))
+  # A custom threshold finishes the same continuous progression earlier.
+  emitted <- list()
+  for (score in c(.6 - 1e-8, .6, .6 + 1e-8)) {
+    draw_symbol(0, 0, score, "red", .6, 5, rect, circle)
+  }
+  expect_equal(emitted[[2]]$radius, 0)
+  expect_equal(emitted[[3]]$radius, 0)
+  expect_lt(abs(emitted[[1]]$w - emitted[[2]]$w), 1e-6)
+  expect_lt(emitted[[1]]$radius, 1e-6)
 })
 
 test_that("top axes remain inside the page for arbitrary angles and guide positions", {

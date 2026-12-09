@@ -4,9 +4,13 @@
 #' @param label_position Position bar values outside or inside. If the bar is
 #'   too short to contain its value, the value uses the outside position.
 #' @param labels Add an adjacent raw numeric label to a bar, bubble, square or symbol.
-#' @param threshold Area fraction at which symbol circles become rounded squares.
-#'   Symbols retain a small visible dot at zero. Square geometry uses exact area
-#'   fractions and draws no square at zero.
+#' @param threshold Mapped size fraction at which symbols reach square corners.
+#'   Roundness decreases continuously as the mapped size increases: intermediate
+#'   scores produce progressively squarer rounded rectangles. The default 1
+#'   uses the full scale; a smaller value reaches square corners earlier.
+#'   Symbols retain a small visible area floor at zero; their area is
+#'   proportional to 0.025 + 0.975 * mapped size, with compensation for changing
+#'   corner roundness. Square geometry uses exact area fractions and no zero mark.
 #' @param colours Named character vector mapping original text values to R colours.
 #'   Unmatched values and missing cells use the theme ink.
 #' @param binary Display logical, yes/no, 1/0 or +/- values as plus and minus
@@ -51,7 +55,7 @@ bench_geom_square <- function(labels = FALSE, decimals = NULL) {
 
 #' @rdname bench_geom_bar
 #' @export
-bench_geom_symbol <- function(labels = FALSE, decimals = NULL, threshold = .85) {
+bench_geom_symbol <- function(labels = FALSE, decimals = NULL, threshold = 1) {
   positive(threshold, "threshold")
   if (threshold > 1) abort("threshold must be at most 1.")
   geom <- geom_spec("symbol", c("fill", "size"), labels)

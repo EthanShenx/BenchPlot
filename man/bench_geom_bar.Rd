@@ -22,7 +22,7 @@ bench_geom_bubble(labels = TRUE, decimals = NULL)
 
 bench_geom_square(labels = FALSE, decimals = NULL)
 
-bench_geom_symbol(labels = FALSE, decimals = NULL, threshold = 0.85)
+bench_geom_symbol(labels = FALSE, decimals = NULL, threshold = 1)
 
 bench_geom_heatmap()
 
@@ -42,9 +42,13 @@ too short to contain its value, the value uses the outside position.}
 
 \item{radius}{Bar corner radius in mm, zero by default.}
 
-\item{threshold}{Area fraction at which symbol circles become rounded squares.
-Symbols retain a small visible dot at zero. Square geometry uses exact area
-fractions and draws no square at zero.}
+\item{threshold}{Mapped size fraction at which symbols reach square corners.
+Roundness decreases continuously as the mapped size increases: intermediate
+scores produce progressively squarer rounded rectangles. The default 1
+uses the full scale; a smaller value reaches square corners earlier.
+Symbols retain a small visible area floor at zero; their area is
+proportional to 0.025 + 0.975 * mapped size, with compensation for changing
+corner roundness. Square geometry uses exact area fractions and no zero mark.}
 
 \item{colours}{Named character vector mapping original text values to R colours.
 Unmatched values and missing cells use the theme ink.}

@@ -548,7 +548,7 @@ local({
 
 ### Adaptive symbol geometry
 
-Symbols grow from a visible dot at zero through circles to rounded squares. threshold sets the area fraction of the shape transition; labels and decimals control adjacent raw values. When all symbols in a group map colour and area to the same normalized scale, a combined Worse-to-Better key replaces the two separate guides. Independent channels keep separate keys.
+Symbols become progressively squarer as the mapped size increases, including intermediate scores. Area grows at the same time, with a small visible dot at zero and compensation for changing corner roundness. With the default normalized size, better scores become squarer even for lower-is-better metrics. threshold sets where corners finish straightening (default 1); labels and decimals control adjacent raw values. When all symbols in a group map colour and area to the same normalized scale, a combined Worse-to-Better key replaces the two separate guides. Independent channels keep separate keys.
 
 ```r
 z <- data.frame(Method = LETTERS[1:6], Score = seq(0, 1, length.out = 6))
@@ -559,7 +559,7 @@ q <- benchplot(z, "Method") + bench_group("Score", "Score",
   bounds = list(Score = c(0, 1)))
 ```
 
-```{r option-adaptive-symbol-geometry, echo=FALSE, fig.width=2.4055, fig.height=5.0477, fig.alt="Adaptive symbol geometry: Default transition at 0.85; Transition at 0.6, with raw values."}
+```{r option-adaptive-symbol-geometry, echo=FALSE, fig.width=3.1850, fig.height=5.0477, fig.alt="Adaptive symbol geometry: Progressively squarer across the full scale; Square corners reached at 0.6, with raw values."}
 local({
   z <- data.frame(Method = LETTERS[1:6], Score = seq(0, 1, length.out = 6))
   r <- benchplot(z, "Method") + bench_group("Score", "Score", bench_geom_symbol(),
@@ -567,7 +567,7 @@ local({
   q <- benchplot(z, "Method") + bench_group("Score", "Score",
     bench_geom_symbol(labels = TRUE, decimals = 1, threshold = .6),
     bounds = list(Score = c(0, 1)))
-  draw_panels(list("Default transition at 0.85" = r, "Transition at 0.6, with raw values" = q), columns = 1L)
+  draw_panels(list("Progressively squarer across the full scale" = r, "Square corners reached at 0.6, with raw values" = q), columns = 1L)
 })
 ```
 
