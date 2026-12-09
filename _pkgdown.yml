@@ -19,6 +19,7 @@ articles:
   - benchplot
   - articles/gallery
   - articles/variations
+  - articles/icons
 reference:
 - title: Compose a table
   contents:
@@ -27,6 +28,7 @@ reference:
   - bench_annotation
   - bench_geom_bar
   - bench_geom_icon
+  - bench_icon
 - title: Inspect and score
   contents:
   - bench_data

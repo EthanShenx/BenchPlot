@@ -1,0 +1,42 @@
+---
+title: "Built-in language icons"
+output: rmarkdown::html_document
+---
+
+BenchPlot supplies Python, Bash, R, Lua, C, C++, Fortran, Java, JavaScript, TypeScript, Go, Rust, Ruby and PHP logos. Every icon has a transparent 1024 × 1024 PNG and an unchanged SVG source. Aspect ratios and brand colours are preserved. The files ship with the package and work offline.
+
+![All fourteen bundled language logos on checkerboards that illustrate their transparent backgrounds](../reference/figures/language-icons.png)
+
+The checkerboards belong to this preview; they are absent from the actual icon files. [PDF preview](../reference/figures/language-icons.pdf) · [SVG preview](../reference/figures/language-icons.svg)
+
+## Use in a benchmark table
+
+```r
+icons <- bench_icon(c("Python", "Bash", "R"))
+benchplot(data, "Method") +
+  bench_annotation("Language", icons = icons) +
+  bench_group("Quality", "Accuracy")
+
+# Or replace a metric cell's text with its logo:
+bench_group("Implementation", "Language", bench_geom_icon(icons))
+```
+
+`bench_icons()` returns the complete catalogue, paths, aliases and credits. `bench_icon("R", format = "svg")` retrieves a source SVG. Names are case-insensitive and include aliases such as `py`, `cpp`, `js`, `ts`, `golang` and `f90`. Name the input vector to match other data labels: `bench_icon(c("Python 3" = "python"))`.
+
+```{r language-example, echo=FALSE, fig.width=6, fig.height=3.6, fig.alt="Four synthetic methods with transparent Python, Bash, R and Lua language logos, accuracy bubbles and runtime bars."}
+library(BenchPlot)
+source(system.file("examples", "languages.R", package = "BenchPlot", mustWork = TRUE))
+languages
+```
+
+The complete [example script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/languages.R) uses synthetic measurements to illustrate the annotations, without comparing language performance.
+
+PNG rendering needs the optional **png** package; SVG also needs **rsvg**. The plotting engine embeds raster icons in PDF, SVG and PNG output. Surrounding text and shapes retain vector output in PDF/SVG. No change to the default plot appearance is made.
+
+## Sources and credits
+
+The R SVG comes from [The R Foundation](https://www.r-project.org/logo/) under CC-BY-SA-4.0. Other SVGs come from the pinned [Devicon v2.18.0 collection](https://github.com/devicons/devicon/tree/v2.18.0/icons), with its MIT notice and the artwork's own terms: Bash (Free Art License 1.3), Go and Rust (CC-BY-4.0), Ruby (CC-BY-SA-2.5), PHP (CC-BY-SA-4.0), and Lua (its logo distribution terms). All SVGs are unchanged; PNG copies add transparent padding. Logos retain their upstream licences independently of BenchPlot's code.
+
+Exact source URLs, hashes, attribution and full licence texts are [bundled with the package](https://github.com/EthanShenx/BenchPlot/tree/main/inst/icons). Read the installed notice with `readLines(system.file("icons", "NOTICE", package = "BenchPlot"))`.
+
+Julia and Perl are omitted from this bundle because their logo terms require additional restrictions or authorization. Custom local paths remain supported for other artwork you are entitled to use.

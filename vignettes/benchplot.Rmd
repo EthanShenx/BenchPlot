@@ -217,6 +217,19 @@ benchplot(d, "Method") +
   bench_group("Retrieval", "Recall", palette = "Blues")
 ```
 
+### Built-in language logos
+
+Use `bench_icon()` for transparent, high-resolution logos supplied with the package. Names are case-insensitive; the returned mapping keeps your data labels. Fourteen languages are available, including Python, Bash, R, Lua and C/C++. `bench_icons()` lists the full catalogue; `format = "svg"` selects the source SVG instead of the default 1024-pixel PNG. Files work offline. See the [complete icon catalogue and credits](https://ethanshenx.github.io/BenchPlot/articles/icons.html).
+
+```{r option-language-icons, fig.height=2.7, fig.alt="Python, Bash and R logos on alternating grey and white method rows, beside recall bubbles."}
+language_icons <- bench_icon(c("Python", "Bash", "R"))
+benchplot(transform(d, Language = c("Python", "Bash", "R")), "Method") +
+  bench_annotation("Language", icons = language_icons) +
+  bench_group("Retrieval", "Recall", bounds = list(Recall = c(0, 1)))
+```
+
+Use the same mapping in `bench_geom_icon(language_icons)` for a metric column. For data labels such as `"Python 3"`, use `bench_icon(c("Python 3" = "python"))`.
+
 ### Legend placement
 
 Choose `"bottom"` (the default), `"top"` or `"right"`. This example moves the original comparison's legends beside the table.

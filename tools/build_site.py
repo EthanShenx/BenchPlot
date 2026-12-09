@@ -89,7 +89,7 @@ def build(input_dir, output_dir):
                 continue
             relative = path.relative_to(source)
             if str(relative) == "index.rst":
-                toctree(path, ["/articles/benchplot", "/articles/gallery", "/articles/variations"], "Learn BenchPlot")
+                toctree(path, ["/articles/benchplot", "/articles/gallery", "/articles/variations", "/articles/icons"], "Learn BenchPlot")
                 toctree(path, ["/reference/index", "/news/index"], "Reference")
                 toctree(path, ["/authors", "/LICENSE", "/LICENSE-text"], "Project")
             elif str(relative) == "reference/index.rst":
