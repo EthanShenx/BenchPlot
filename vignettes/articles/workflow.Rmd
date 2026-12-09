@@ -1,0 +1,90 @@
+---
+title: "Workflow"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5.4, fig.height = 3.1,
+                      dev.args = list(bg = "white"))
+```
+
+Use this workflow to separate measured results, scoring choices and visual encodings. [Quickstart](benchplot.html) gives the shortest complete example; [Customization options](customization.html) illustrates every public control.
+
+## 1. Identify the experimental unit
+
+Use one row per evaluated configuration and a unique identifier. For repeated method names, create a configuration ID and retain the method family as metadata. BenchPlot accepts a wide data frame; numeric metrics and categorical annotations remain in their original columns.
+
+```{r workflow-data}
+d <- data.frame(
+  Method = c("Flat scan", "Graph search", "Coarse index"),
+  Index = c("Flat", "Graph", "Inverted"), Language = c("Bash", "Python", "R"),
+  Recall = c(.99, .96, .87), Latency = c(75, 18, 12),
+  Memory = c(180, 420, NA)
+)
+```
+
+## 2. Declare direction and reference bounds
+
+Recall is higher-is-better. Latency and memory are lower-is-better. Define reference bounds from the experiment when possible: observed-range normalization changes if the participating methods change.
+
+```{r workflow-scores}
+bounds <- list(Recall = c(0, 1), Latency = c(0, 80), Memory = c(0, 500))
+d$Recall_utility <- bench_normalize(d$Recall, "maximize", bounds$Recall)
+d$Latency_rank <- bench_rank(d$Latency, direction = "minimize", ties = "min")
+```
+
+Raw values remain untouched. Normalized utilities lie in `[0, 1]` and always increase with desirability. First place has rank 1. With observed bounds, a constant metric contributes 0.5 to each observed row. Missing values stay missing.
+
+## 3. Make aggregation explicit
+
+Create a new column for an overall score. The example gives recall twice the weight of latency. The bounds define a recall target of 1 and an 80 ms latency budget.
+
+```{r workflow-aggregate}
+d$Overall <- bench_aggregate(d, metrics = c("Recall", "Latency"),
+  weights = c(2, 1), direction = c("maximize", "minimize"),
+  bounds = bounds[c("Recall", "Latency")], missing = "propagate")
+```
+
+A zero weight excludes a metric. The default missing policy propagates an absent positive-weight input; `missing = "available"` rescales weights over available metrics. Report that choice because methods may then draw on different evidence. A row without any available positive-weight input remains NA.
+
+## 4. Assign independent visual channels
+
+Use group and metric declaration order for columns, and order_by for rows. Here overall utility uses a bar, recall uses raw area and rank colour, and resource bars use normalized efficiency. Recall and latency have different reference units, so their raw channels are never pooled into one scale.
+
+```{r workflow-plot, fig.alt="Three search configurations ordered by weighted overall utility, with index metadata, raw recall bubbles coloured by rank, and efficiency bars."}
+p <- benchplot(d, "Method", order_by = "Overall", decreasing = TRUE) +
+  bench_annotation("Index") +
+  bench_group("Overall", "Overall", bench_geom_bar(labels = TRUE),
+    bounds = list(Overall = c(0, 1)), palette = "Purples") +
+  bench_group("Retrieval", "Recall", size = "raw", fill = "rank",
+    bounds = bounds["Recall"], parent = "Workload", palette = "Blues") +
+  bench_scale_size("Retrieval", limits = c(0, 1)) +
+  bench_group("Resources", c("Latency", "Memory"), "bar", direction = "minimize",
+    bounds = bounds[c("Latency", "Memory")], parent = "Workload", palette = "Teals",
+    labels = c("Latency (ms)", "Memory (MB)"))
+p
+```
+
+The printed recall is raw; its area and colour are separate mappings. Longer resource bars indicate better efficiency. Missing memory has its own marker and is not assigned a fabricated value.
+
+## 5. Audit the values used for drawing
+
+```{r workflow-audit}
+subset(bench_data(p), metric == "Latency",
+       select = c(method, direction, raw, normalized, rank))
+```
+
+Keep the input table, reference bounds, weights and missing policy alongside the plotting script. Colour and theme changes do not recalculate raw measurements. [All scoring and channel controls](customization.html#data-and-scoring) have plotted comparisons.
+
+## 6. Export at the intended publication size
+
+```{r workflow-save, eval=FALSE}
+bench_save(p, "comparison.pdf")
+bench_save(p, "comparison.svg")
+bench_save(p, "comparison.png", width = 7, dpi = 600)
+```
+
+Automatic dimensions preserve nominal font sizes. Changing page width scales the complete figure, including text. Check the final printed size. PDF/SVG retain text and geometric marks as vector graphics; image icons are embedded as rasters. The [export options](customization.html#export) show actual saved files at different dimensions and resolutions.
+
+For complete synthetic examples, visit the [plot gallery](gallery.html). Reusable language artwork is listed in the [icon catalogue](icons.html).

@@ -3,20 +3,58 @@ template:
   bootstrap: 5
 navbar:
   structure:
-    left: [intro, gallery, reference, news]
+    left: [start, guides, reference, project]
     right: [search, github]
   components:
-    intro:
+    start:
       text: Getting started
-      href: articles/benchplot.html
-    gallery:
-      text: Plot gallery
-      href: articles/gallery.html
+      menu:
+      - text: Installation
+        href: articles/installation.html
+      - text: Quickstart
+        href: articles/benchplot.html
+    guides:
+      text: Guides
+      menu:
+      - text: Workflow
+        href: articles/workflow.html
+      - text: Customization options
+        href: articles/customization.html
+    reference:
+      text: Reference
+      menu:
+      - text: API
+        href: reference/index.html
+    project:
+      text: Project
+      menu:
+      - text: Release notes
+        href: news/index.html
+      - text: Contributing
+        href: articles/contributing.html
+      - text: Citation
+        href: articles/citation.html
+      - text: GitHub
+        href: https://github.com/EthanShenx/BenchPlot
 articles:
-- title: Learn BenchPlot
+- title: Getting started
   navbar: ~
   contents:
+  - articles/installation
   - benchplot
+- title: Guides
+  navbar: ~
+  contents:
+  - articles/workflow
+  - articles/customization
+- title: Project
+  navbar: ~
+  contents:
+  - articles/contributing
+  - articles/citation
+- title: Supporting examples
+  navbar: ~
+  contents:
   - articles/gallery
   - articles/variations
   - articles/icons

@@ -1,0 +1,34 @@
+---
+title: "Installation"
+output: rmarkdown::html_document
+---
+
+BenchPlot requires **R 4.1 or later**. Install the current development version from GitHub:
+
+```r
+install.packages("remotes")  # once
+remotes::install_github("EthanShenx/BenchPlot")
+library(BenchPlot)
+packageVersion("BenchPlot")
+```
+
+## Optional output and image readers
+
+The PNG reader is installed automatically, so built-in language logos work immediately. Add only the optional formats you use:
+
+```r
+install.packages("svglite")  # editable text in SVG exports
+install.packages("rsvg")     # read custom SVG icons
+install.packages("jpeg")     # read JPEG icons
+```
+
+PDF and PNG output use R graphics devices. Without svglite, SVG export uses Cairo when available and may convert text to outlines. Built-in logos ship as transparent PNGs and SVG sources; all logos are embedded as raster images in exported figures.
+
+## Check the installation
+
+```{r installation-check}
+library(BenchPlot)
+stopifnot(file.exists(bench_icon("Python")))
+```
+
+Follow [Quickstart](benchplot.html) to create a figure. The [Contributing guide](contributing.html) covers installation from a local checkout and development checks.

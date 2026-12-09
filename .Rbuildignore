@@ -4,6 +4,7 @@
 ^docs$
 ^design$
 ^tools/gallery\.R$
+^tools$
 ^LICENSE\.md$
 ^README\.md$
 ^man/figures$
@@ -14,3 +15,7 @@
 ^\.pkgdown$
 ^tools/variations\.R$
 ^tools/language-icons\.R$
+^tools/docs-.*\.R$
+^tools/docs-coverage\.csv$
+^tools/test-docs-site\.py$
+^CONTRIBUTING\.md$

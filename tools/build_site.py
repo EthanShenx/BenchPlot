@@ -5,6 +5,8 @@ Requires Pandoc and website/requirements.txt. R remains the documentation source
 """
 
 import argparse
+import csv
+import json
 import re
 from pathlib import Path
 import shutil
@@ -16,28 +18,94 @@ from urllib.parse import urlsplit, unquote
 from bs4 import BeautifulSoup
 
 
+SITE_NAV = [
+    ("Getting started", [
+        ("Installation", "/articles/installation"),
+        ("Quickstart", "/articles/benchplot"),
+    ]),
+    ("Guides", [
+        ("Workflow", "/articles/workflow"),
+        ("Customization options", "/articles/customization"),
+    ]),
+    ("Reference", [("API", "/reference/index")]),
+    ("Project", [
+        ("Release notes", "/news/index"),
+        ("Contributing", "/articles/contributing"),
+        ("Citation", "/articles/citation"),
+        ("GitHub", "https://github.com/EthanShenx/BenchPlot"),
+    ]),
+]
+
+# Older public tutorial links remain useful after splitting the long article.
+LEGACY_ANCHORS = {
+    "install-and-load": "installation.html",
+    "define-the-comparison": "workflow.html",
+    "assign-channels-independently": "workflow.html",
+    "audit": "workflow.html",
+    "extend-one-cell-at-a-time": "customization.html#custom-geometry-components",
+    "style-categories-and-use-a-broken-length-scale": "customization.html#broken-bar-length-scale",
+    "adjust-the-appearance": "customization.html",
+    "dark-headers": "customization.html#dark-headers",
+    "row-background-greys": "customization.html#row-background-greys",
+    "independent-header-colours": "customization.html#method-header-background",
+    "corner-radius": "customization.html#header-corner-radius",
+    "per-metric-decimal-places": "customization.html#per-metric-decimal-places",
+    "values-inside-bars": "customization.html#bar-value-placement",
+    "icons-from-local-files": "customization.html#local-icon-files",
+    "built-in-language-logos": "customization.html#built-in-language-logos",
+    "legend-placement": "customization.html#legend-placement",
+    "missing-value-markers": "customization.html#missing-value-marker",
+    "colour-scale-controls": "customization.html#continuous-or-discrete-colour-mapping",
+    "save-and-reproduce": "customization.html#export",
+}
+
+SUPPORTING_PAGES = {
+    "articles/gallery.rst", "articles/variations.rst", "articles/icons.rst",
+    "authors.rst", "LICENSE.rst", "LICENSE-text.rst", "CONTRIBUTING.rst",
+}
+
+
 def convert_page(path, source, input_dir):
     """Keep semantic content, code, images and anchors from a pkgdown page."""
     soup = BeautifulSoup(path.read_text(), "html.parser")
     main = soup.find("main")
     if main is None:
         return None
-    for element in main.select(".anchor, .source, .source-link, button, script"):
+    for element in main.select(".anchor, .source, .source-link, .d-none, button, script"):
         element.decompose()
+    if path.relative_to(input_dir).as_posix().startswith("articles/"):
+        for element in main.select(".page-header small"):
+            element.decompose()
     # reStructuredText cannot nest inline code inside a hyperlink label.
     for code in list(main.find_all("code")):
         if code.find_parent("pre") is None and (code.find("a") or code.find_parent("a")):
             code.unwrap()
     if path.name == "LICENSE.html":
         main.find("h1").string = "MIT license"
+    title = {"reference/index.html": "API", "news/index.html": "Release notes"}.get(
+        path.relative_to(input_dir).as_posix()
+    )
+    if title:
+        main.find("h1").string = title
     for container in list(main.find_all("div")):
         container.unwrap()
     for pre in main.find_all("pre"):
-        # Pandoc recognises the R language on the code element.
+        # Preserve shell commands and BibTeX instead of labelling every block R.
         code = pre.find("code")
         if code:
-            code["class"] = ["r"]
-            pre.attrs = {}
+            classes = pre.get("class", []) + code.get("class", [])
+            languages = [c.removeprefix("language-").lower() for c in classes]
+            # Downlit nests spans and links inside code. Flatten their text so
+            # Pandoc retains the language instead of producing an untyped block.
+            code.string = code.get_text()
+            language = next((c for c in languages if c in {
+                "r", "bash", "sh", "bibtex", "python", "json", "yaml"
+            }), "text")
+            code["class"] = [language]
+            code.extract()
+            pre.clear()
+            pre.attrs = {"class": [language]}
+            pre.append(code)
     result = subprocess.run(
         ["pandoc", "--from=html", "--to=rst", "--wrap=none"],
         input=main.decode_contents(), text=True, capture_output=True, check=True,
@@ -89,9 +157,10 @@ def build(input_dir, output_dir):
                 continue
             relative = path.relative_to(source)
             if str(relative) == "index.rst":
-                toctree(path, ["/articles/benchplot", "/articles/gallery", "/articles/variations", "/articles/icons"], "Learn BenchPlot")
-                toctree(path, ["/reference/index", "/news/index"], "Reference")
-                toctree(path, ["/authors", "/LICENSE", "/LICENSE-text"], "Project")
+                # The documentation landing page is independent of README.
+                path.write_text(Path("website/index.rst").read_text())
+                for caption, entries in SITE_NAV:
+                    toctree(path, [f"{label} <{target}>" for label, target in entries], caption)
             elif str(relative) == "reference/index.rst":
                 entries = sorted(
                     f"{p.stem} </{p.relative_to(source).with_suffix('').as_posix()}>"
@@ -99,7 +168,11 @@ def build(input_dir, output_dir):
                 )
                 toctree(path, entries, "Functions", after_title=True)
             elif str(relative) == "articles/index.rst":
-                # Kept at its published URL, with the two articles linked above.
+                # Kept at its published URL; navigation is defined above.
+                path.write_text(":orphan:\n\n" + path.read_text())
+        for relative in SUPPORTING_PAGES:
+            path = source / relative
+            if path.exists():
                 path.write_text(":orphan:\n\n" + path.read_text())
         for name in ("404.rst",):
             path = source / name
@@ -119,8 +192,42 @@ def build(input_dir, output_dir):
             dest = output_dir / path.relative_to(input_dir)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, dest)
+        finish_pages(output_dir)
         (output_dir / ".nojekyll").touch()
         validate_site(output_dir)
+
+
+def finish_pages(root):
+    """Keep the long visual catalogue responsive and old bookmarks functional."""
+    for path in root.rglob("*.html"):
+        if "_static" in path.parts:
+            continue
+        soup = BeautifulSoup(path.read_text(), "html.parser")
+        for i, img in enumerate(soup.select("article img")):
+            img["decoding"] = "async"
+            if i:
+                img["loading"] = "lazy"
+            if img.find_parent("a") is None:
+                link = soup.new_tag("a", href=img["src"])
+                link["class"] = ["image-reference"]
+                link["target"] = "_blank"
+                link["rel"] = "noopener"
+                link["title"] = "Open figure at full resolution"
+                img.wrap(link)
+        if path.relative_to(root).as_posix() == "articles/benchplot.html":
+            existing = soup.find(id="benchplot-legacy-anchors")
+            if existing:
+                existing.decompose()
+            script = soup.new_tag("script")
+            script["id"] = "benchplot-legacy-anchors"
+            script.string = (
+                "const benchplotLegacy = " + json.dumps(LEGACY_ANCHORS) + ";\n"
+                "const benchplotAnchor = decodeURIComponent(location.hash.slice(1));\n"
+                "if (benchplotLegacy[benchplotAnchor]) "
+                "location.replace(benchplotLegacy[benchplotAnchor]);\n"
+            )
+            soup.body.append(script)
+        path.write_text(str(soup))
 
 
 def validate_site(root):
@@ -147,7 +254,34 @@ def validate_site(root):
     gallery = pages[(root / "articles/gallery.html").resolve()]
     if len(gallery.select("article img")) != 4:
         raise ValueError("The gallery must contain all four example plots.")
-    print(f"Validated {len(pages)} pages, including links, anchors and gallery images.")
+    home = pages[(root / "index.html").resolve()]
+    nav = home.select_one("nav.bd-links")
+    if nav is None:
+        raise ValueError("Missing documentation navigation.")
+    captions = [s.get_text(strip=True) for s in nav.select(".caption-text")]
+    if captions != [caption for caption, _ in SITE_NAV]:
+        raise ValueError(f"Unexpected TOC groups: {captions}")
+    for caption, entries in SITE_NAV:
+        heading = nav.find("span", class_="caption-text", string=caption)
+        group = heading.find_parent("p").find_next_sibling("ul")
+        labels = [li.find("a", recursive=False).get_text(" ", strip=True)
+                  for li in group.find_all("li", recursive=False)]
+        if labels != [label for label, _ in entries]:
+            raise ValueError(f"Unexpected entries in {caption}: {labels}")
+    customization = pages[(root / "articles/customization.html").resolve()]
+    with Path("tools/docs-coverage.csv").open() as file:
+        recipes = {row["section"] for row in csv.DictReader(file)}
+    for recipe in recipes:
+        section = customization.find("section", id=recipe)
+        if section is None or len(section.find_all("img")) != 1:
+            raise ValueError(f"Customization recipe requires exactly one figure: {recipe}")
+    for target in LEGACY_ANCHORS.values():
+        url = urlsplit(target)
+        page = (root / "articles" / url.path).resolve()
+        if page not in pages or (url.fragment and not pages[page].find(id=url.fragment)):
+            raise ValueError(f"Broken legacy tutorial destination: {target}")
+    print(f"Validated {len(pages)} pages, the requested TOC, {len(recipes)} illustrated "
+          "customization recipes, legacy links and assets.")
 
 
 if __name__ == "__main__":

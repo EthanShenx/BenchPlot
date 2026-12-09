@@ -1,0 +1,9 @@
+bibentry(
+  bibtype = "Manual",
+  key = "BenchPlot",
+  title = "BenchPlot: A Grammar of Benchmark Visualization",
+  author = person("Ethan", "Shen"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/EthanShenx/BenchPlot"
+)

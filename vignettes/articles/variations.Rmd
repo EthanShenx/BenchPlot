@@ -5,6 +5,8 @@ output: rmarkdown::html_document
 
 Each comparison uses the same synthetic measurements. The current appearance remains the default. The complete [example script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/variations.R) defines every panel, and [tools/variations.R](https://github.com/EthanShenx/BenchPlot/blob/main/tools/variations.R) regenerates the PNG, SVG and PDF comparison sheets.
 
+For the complete current catalogue of public controls, see [Customization options](customization.html).
+
 ## Row background greys
 
 Choose neutral grey at any intensity, or one of four blue-grey shades. The default remains #D9D9D9. Header backgrounds and alternating white rows remain unchanged.

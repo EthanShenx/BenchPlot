@@ -1,5 +1,7 @@
 # BenchPlot 0.3.0
 
+* Organize documentation into Getting started, Guides, Reference and Project, with an audited visual catalogue covering every public argument.
+
 * Bundle fourteen programming-language logos as transparent 1024-pixel PNGs and SVG sources, with offline access through `bench_icon()` and `bench_icons()`.
 * Preserve brand colours and package source, attribution and licence notices for every logo. Use built-ins in metadata columns or icon geometries through the existing API.
 * Read PNG icons as native rasters to reduce memory use, and render SVG icons at 1024 pixels before embedding.

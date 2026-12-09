@@ -1,0 +1,50 @@
+---
+title: "Contributing"
+output: rmarkdown::html_document
+---
+
+Contributions should preserve BenchPlot's compact defaults, explicit scoring semantics and domain-independent API. Start with a reproducible [issue](https://github.com/EthanShenx/BenchPlot/issues) for a bug or proposed change.
+
+## Set up a checkout
+
+Use R 4.1 or later, Git and the package's suggested dependencies. BenchPlot does not use renv.
+
+```sh
+git clone https://github.com/EthanShenx/BenchPlot.git
+cd BenchPlot
+```
+
+```r
+install.packages("remotes")
+remotes::install_deps(dependencies = TRUE)
+```
+
+## Make and verify a change
+
+Work on a branch. Keep raw data, transformations, scales, geometries and rendering separate. Add a focused test for behavioral changes and retain the default visual regression unless an intentional design change is part of the proposal.
+
+```r
+roxygen2::roxygenise()
+testthat::test_local()
+```
+
+```sh
+R CMD build .
+R CMD check --no-manual BenchPlot_0.3.0.tar.gz
+```
+
+Use the archive name produced by the build command if the version changes. Avoid committing credentials, generated check directories or local caches. Use descriptive English commit messages and open a pull request describing the resulting behavior and validation.
+
+## Update documentation with public controls
+
+The [customization guide](customization.html) is generated from executable recipes. Add a recipe and its argument coverage when extending the public API:
+
+```sh
+R CMD INSTALL .
+Rscript tools/docs-build.R
+Rscript tools/docs-audit.R
+```
+
+The audit checks all public arguments; the website build verifies a resulting figure for every recipe. See [website build instructions](https://github.com/EthanShenx/BenchPlot/blob/main/website/README.md) for the existing scverse theme pipeline. Keep Installation and Quickstart short; detailed choices belong in Workflow or Customization options.
+
+Bundled artwork retains its upstream licences. Include source URLs, attribution and licence texts for new assets, following the [icon catalogue](icons.html). Package code uses the [MIT licence](../LICENSE.html).

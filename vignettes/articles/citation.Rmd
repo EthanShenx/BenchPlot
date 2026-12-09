@@ -1,0 +1,18 @@
+---
+title: "Citation"
+output: rmarkdown::html_document
+---
+
+Cite the package version used in your analysis and retain the plotting script, input data and scoring settings. BenchPlot currently has a software citation; no journal article or DOI is claimed.
+
+```{r citation-text}
+citation("BenchPlot")
+```
+
+## BibTeX
+
+```{r citation-bibtex, echo=FALSE, results='asis'}
+cat("```bibtex\n", paste(toBibtex(citation("BenchPlot")), collapse = "\n"), "\n```\n", sep = "")
+```
+
+If your figure uses third-party logos, their credits and licences are available in the [icon catalogue](icons.html) and the installed artwork notices.

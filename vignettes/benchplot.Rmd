@@ -1,268 +1,57 @@
 ---
-title: "Getting started with BenchPlot"
+title: "Quickstart"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Getting started with BenchPlot}
+  %\VignetteIndexEntry{Quickstart}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 3.6)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5.1, fig.height = 2.9,
+                      dev.args = list(bg = "white"))
 library(BenchPlot)
 ```
 
-A benchmark table works best when a reader can follow one method across several outcomes and then compare that method with its peers. Choose one identifier per configuration. For repeated labels, create a configuration ID and keep the method family as an annotation.
+Build one aligned table from a wide data frame. Rows are methods; columns are metrics. If BenchPlot is not installed, follow [Installation](https://ethanshenx.github.io/BenchPlot/articles/installation.html).
 
-## Install and load
+## Prepare a small benchmark
 
-Install BenchPlot from GitHub with R 4.1 or later.
+These measurements are synthetic. Each method identifier is unique, and missing results are explicit NA values.
 
-```{r install, eval=FALSE}
-install.packages("remotes")  # once
-remotes::install_github("EthanShenx/BenchPlot")
-```
-
-```{r load}
+```{r quickstart-data}
 library(BenchPlot)
-```
-
-## Define the comparison
-
-These are synthetic measurements of three search implementations on the same workload. Recall is bounded by 0 and 1. The experiment defines a latency budget of 80 milliseconds. Fixed reference bounds keep the normalized utilities comparable if a fourth implementation is added.
-
-```{r scores}
 d <- data.frame(
-  Method = c("Flat scan", "Graph search", "Coarse index"),
-  Index = c("Flat", "Graph", "Inverted"),
-  Recall = c(.99, .96, .87), Latency = c(75, 18, 12),
-  Memory = c(180, 420, NA)
+  Method = c("Aster", "Birch", "Cedar", "Dune"),
+  AUROC = c(.9127, .8594, .9127, NA), F1 = c(.871, .82, .891, .79),
+  Precision = c(.91, .85, .93, .83), Recall = c(.84, .79, .88, .76),
+  Time = c(5, 15, 40, 70), Memory = c(120, 180, 240, NA)
 )
-limits <- list(Recall = c(0, 1), Latency = c(0, 80))
-d$Utility <- bench_aggregate(d, c("Recall", "Latency"), weights = c(2, 1),
-                             direction = c("maximize", "minimize"), bounds = limits)
-d
 ```
 
-A utility of 1 means that all positive-weight metrics achieved their best reference value. With observed ranges, a constant metric contributes 0.5 to every complete row. Default aggregation propagates missing measurements from positive-weight metrics. Set `missing = "available"` to divide each row by the sum of its available weights. Report that choice because methods may then draw on different evidence. Zero-weight metrics contribute nothing.
+## Compose and draw
 
-## Assign channels independently
+Declare metric groups in their display order. Circle area represents normalized quality; bar length represents efficiency, so longer resource bars mean better performance. Numbers beside circles remain raw measurements.
 
-```{r table, fig.alt="Three indexed search methods ordered by weighted utility, with recall bubbles and resource bars."}
-p <- benchplot(d, "Method", order_by = "Utility", decreasing = TRUE) +
-  bench_annotation("Index") +
-  bench_group("Overall", "Utility", bench_geom_bar(TRUE), palette = "Purples",
-              bounds = list(Utility = c(0, 1))) +
-  bench_group("Retrieval", "Recall", bench_geom_bubble(TRUE),
-              size = "score", fill = "rank", parent = "Workload") +
-  bench_scale_size("Retrieval", limits = c(0, 1)) +
-  bench_group("Resource use", c("Latency", "Memory"), "bar",
-              direction = "minimize", parent = "Workload", palette = "Teals",
-              labels = c("Latency (ms)", "Memory (MB)"), bounds = limits["Latency"])
+```{r quickstart-plot, fig.alt="Four synthetic methods with four accuracy bubbles and two lower-is-better resource bars, grey row stripes and bottom legends."}
+p <- benchplot(d, method = "Method") +
+  bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
+    bounds = list(AUROC = c(0, 1), F1 = c(0, 1),
+                  Precision = c(0, 1), Recall = c(0, 1)), palette = "Blues") +
+  bench_group("Resources", c("Time", "Memory"), geom = "bar",
+    direction = "minimize", bounds = list(Time = c(0, 80), Memory = c(0, 400)),
+    labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
 p
 ```
 
-The number beside each circle is the raw recall. A raw area of 0 occupies zero area and 1 occupies the maximum area. First place receives the dark end of the named rank palette. For resource use, longer bars indicate better efficiency. The `(min)` suffix identifies lower-is-better raw metrics. Missing values have their own text marker. Changing theme and guides leaves the numerical table intact.
+Grey/white rows, capsule headers, vertical labels and bottom legends are the defaults. The fixed reference bounds in this example keep normalized values comparable when more methods are added. `(min)` marks lower-is-better metrics.
 
-```{r audit}
-subset(bench_data(p), metric == "Latency",
-       select = c(method, direction, raw, normalized, rank))
+## Save the figure
+
+```{r quickstart-save, eval=FALSE}
+bench_save(p, "benchmark.pdf")             # intrinsic publication size
+bench_save(p, "benchmark.svg")             # editable vector text with svglite
+bench_save(p, "benchmark.png", dpi = 600)  # high-resolution raster
 ```
 
-## Extend one cell at a time
-
-A geometry list can combine marks under a single header. Supply a character path such as `parent = c("Evaluation", "Retrieval")` for deeper groups. Group and metric declaration order sets column order. Raw colour domains pool the metrics using that group's fill scale, so give quantities with different units separate raw scales.
-
-```{r custom, fig.alt="Three retrieval methods compared by proportional recall segments and numerical latency rank."}
-tick <- bench_geom_custom(function(cell) {
-  grid::segmentsGrob(x0 = .1, x1 = .1 + .8 * cell$length, y0 = .5, y1 = .5,
-                     gp = grid::gpar(col = cell$fill, lwd = 3))
-}, channels = c("length", "fill"))
-benchplot(d, "Method") +
-  bench_group("Retrieval", c("Recall", "Latency"),
-              geom = list(tick, bench_geom_rank()),
-              labels = c("Recall", "Latency rank"), direction = c("maximize", "minimize"),
-              bounds = limits) +
-  theme_bench(stripe = FALSE, border = TRUE) +
-  bench_legend(ncol = 2)
-```
-
-## Style categories and use a broken length scale
-
-For a binary annotation, `binary = TRUE` displays logicals, yes/no, 1/0 or existing signs as `+` and `-`. Missing inputs use the theme's missing label. A named colour vector matches the original values exactly. Use a separate annotation call per column when the mappings differ. Categorical metrics can also be drawn inside a group with `bench_geom_text(colours = ...)`. Their values appear in the `raw_text` field of `bench_data()`.
-
-```{r controls, fig.alt="Search methods with green one-stage labels, GPU plus/minus signs, and an explicitly broken latency scale."}
-d$Training <- c("One Stage", "Two Stage", "One Stage")
-d$GPU <- c(FALSE, TRUE, NA)
-benchplot(d, "Method") +
-  bench_annotation("Training", colours = c("One Stage" = "#238B45")) +
-  bench_annotation("GPU", binary = TRUE) +
-  bench_group("Recall", "Recall", bench_geom_bubble(labels = FALSE),
-              bounds = list(Recall = c(0, 1))) +
-  bench_group("Runtime", "Latency", bench_geom_bar(labels = TRUE), length_by = "raw",
-              direction = "minimize", palette = "Oranges") +
-  bench_scale_length("Runtime", omit = c(20, 65), show = FALSE) +
-  theme_bench(label_angle = -35)
-```
-
-All runtime bars share the same baseline and retained intervals. The double slash marks the omitted 20–65 ms interval on crossing bars, and its limits appear with the column label. Choose an open interval containing no observed endpoints. To keep the full scale, omit the `omit` argument. The number printed beside a bar or circle always uses its raw value.
-
-## Adjust the appearance
-
-The defaults remain the starting point. These examples use the same measurements as above; each figure changes one aspect of their presentation.
-
-### Dark headers
-
-Use dark Brewer headers with white text. Method and parent headers become dark grey; the row backgrounds stay grey and white.
-
-```{r option-headers, fig.height=3.2, fig.alt="The original comparison with dark group headers and white header text."}
-p + theme_bench(header_style = "dark")
-```
-
-### Row background greys
-
-Keep the default neutral grey (`"#D9D9D9"`), or adjust its intensity with `grey()` (0 = black, 1 = white). For blue-grey, choose `"#E5E5E9"`, `"#C5CAD7"`, `"#96A0B3"` or `"#6E788D"`, from light to dark. White rows alternate with the selected shade. Header backgrounds stay unchanged.
-
-```{r background-colours, eval=FALSE}
-p + theme_bench(stripe_fill = grey(0.8))  # neutral: 80% white
-p + theme_bench(stripe_fill = "#C5CAD7")
-```
-
-The six panels compare the same data and layout. Repeated legends are omitted here to keep the comparison compact.
-
-```{r option-backgrounds, echo=FALSE, fig.height=6.5, fig.alt="Six panels compare the default neutral grey, neutral grey at 80 percent white, and blue-grey backgrounds E5E5E9, C5CAD7, 96A0B3 and 6E788D. All measurements and layouts are identical."}
-background_shades <- c(
-  "Default neutral: #D9D9D9" = "#D9D9D9",
-  "Neutral: grey(0.8)" = grey(0.8),
-  "Blue-grey: #E5E5E9" = "#E5E5E9",
-  "Blue-grey: #C5CAD7" = "#C5CAD7",
-  "Blue-grey: #96A0B3" = "#96A0B3",
-  "Blue-grey: #6E788D" = "#6E788D"
-)
-grid::grid.newpage()
-grid::grid.rect(gp = grid::gpar(fill = "white", col = NA))
-grid::pushViewport(grid::viewport(layout = grid::grid.layout(3, 2)))
-for (i in seq_along(background_shades)) {
-  grid::pushViewport(grid::viewport(layout.pos.row = ceiling(i / 2),
-                                    layout.pos.col = (i - 1) %% 2 + 1))
-  grid::grid.text(names(background_shades)[i], x = .02, y = .98,
-                  just = c("left", "top"),
-                  gp = grid::gpar(fontfamily = "Helvetica", fontsize = 9))
-  grid::pushViewport(grid::viewport(y = 0, height = grid::unit(1, "npc") -
-                                     grid::unit(5, "mm"), just = "bottom"))
-  grid::grid.draw(bench_grob(p + theme_bench(stripe_fill = background_shades[i]) +
-                            bench_legend(show = FALSE)))
-  grid::popViewport(2)
-}
-grid::popViewport()
-```
-
-### Independent header colours
-
-Set method, metric group and parent header backgrounds separately from row stripes. `NULL` retains each header's default. An individual `bench_group(header_fill = ...)` overrides `group_header_fill`; explicit backgrounds override the light/dark style and use contrasting text.
-
-```{r option-header-colours, fig.height=3.2, fig.alt="Blue-grey row stripes with a dark method header, pale green metric group headers and a pale purple parent header, all controlled independently."}
-p + theme_bench(
-  stripe_fill = "#C5CAD7",
-  method_header_fill = RColorBrewer::brewer.pal(9, "Greys")[8],
-  group_header_fill = RColorBrewer::brewer.pal(9, "Greens")[3],
-  parent_header_fill = RColorBrewer::brewer.pal(9, "Purples")[3]
-)
-```
-
-### Corner radius
-
-Header and bar radii are independent and measured in millimetres. Set either to `0` for square corners; `header_radius = NULL` keeps the default capsule headers.
-
-```{r option-corners, fig.height=2.7, fig.alt="Recall bubbles beside runtime bars with rounded corners and gently rounded headers."}
-benchplot(d, "Method") +
-  bench_group("Retrieval", "Recall", palette = "Blues") +
-  bench_group("Runtime", "Latency", bench_geom_bar(radius = 0.6),
-              direction = "minimize", palette = "Oranges") +
-  theme_bench(header_radius = 0.8)
-```
-
-### Per-metric decimal places
-
-Name the metrics whose precision should change. This affects printed values only; other metrics keep their defaults.
-
-```{r option-decimals, fig.height=2.7, fig.alt="Recall values printed to three decimal places and utility values to two decimal places."}
-benchplot(d, "Method") +
-  bench_group("Scores", c("Recall", "Utility"),
-              decimals = c(Recall = 3, Utility = 2), palette = "Blues")
-```
-
-### Values inside bars
-
-Bar values are hidden by default. Enable them with `labels = TRUE`, then choose `"inside"` or `"outside"`. Inside labels use contrasting text and move outside when the bar is too short.
-
-```{r option-values, fig.height=2.7, fig.alt="Raw latency values inside longer bars, with short-bar values placed outside for readability."}
-benchplot(d, "Method") +
-  bench_group("Runtime", "Latency",
-              bench_geom_bar(labels = TRUE, label_position = "inside"),
-              length_by = "raw", direction = "minimize", palette = "Oranges")
-```
-
-### Icons from local files
-
-Map annotation values to PNG, JPEG or SVG paths. Here the packaged CPU and GPU icons replace logical text; the missing value retains its marker. Use `bench_geom_icon(icons)` for icons inside a metric group. SVG icons are rasterized when embedded.
-
-```{r option-icons, fig.height=2.7, fig.alt="CPU and GPU icons replace the GPU annotation's false and true values, beside recall bubbles."}
-icons <- c(
-  "FALSE" = system.file("examples", "icons", "cpu.svg", package = "BenchPlot"),
-  "TRUE" = system.file("examples", "icons", "gpu.svg", package = "BenchPlot")
-)
-benchplot(d, "Method") +
-  bench_annotation("GPU", icons = icons) +
-  bench_group("Retrieval", "Recall", palette = "Blues")
-```
-
-### Built-in language logos
-
-Use `bench_icon()` for transparent, high-resolution logos supplied with the package. Names are case-insensitive; the returned mapping keeps your data labels. Fourteen languages are available, including Python, Bash, R, Lua and C/C++. `bench_icons()` lists the full catalogue; `format = "svg"` selects the source SVG instead of the default 1024-pixel PNG. Files work offline. See the [complete icon catalogue and credits](https://ethanshenx.github.io/BenchPlot/articles/icons.html).
-
-```{r option-language-icons, fig.height=2.7, fig.alt="Python, Bash and R logos on alternating grey and white method rows, beside recall bubbles."}
-language_icons <- bench_icon(c("Python", "Bash", "R"))
-benchplot(transform(d, Language = c("Python", "Bash", "R")), "Method") +
-  bench_annotation("Language", icons = language_icons) +
-  bench_group("Retrieval", "Recall", bounds = list(Recall = c(0, 1)))
-```
-
-Use the same mapping in `bench_geom_icon(language_icons)` for a metric column. For data labels such as `"Python 3"`, use `bench_icon(c("Python 3" = "python"))`.
-
-### Legend placement
-
-Choose `"bottom"` (the default), `"top"` or `"right"`. This example moves the original comparison's legends beside the table.
-
-```{r option-legends, fig.height=3.2, fig.alt="The original comparison with its colour and size legends stacked on the right."}
-p + bench_legend(position = "right")
-```
-
-### Missing-value markers
-
-Choose `na_label = "NA"`, `"-"`, `"\u00d7"` or `""` for an empty cell, and set `na_colour`. The same setting applies to metrics and annotations.
-
-```{r option-missing, fig.height=3.2, fig.alt="A red cross identifies the missing memory measurement for Coarse index."}
-p + theme_bench(na_label = "\u00d7", na_colour = "#CB181D")
-```
-
-### Colour scale controls
-
-`palette_range` selects inclusive indices from the original Brewer palette; `reverse = TRUE` reverses the resulting colours. Choose `mapping = "continuous"` for interpolated colours or `"discrete"` for individual swatches. Here all three controls apply only to Retrieval.
-
-```{r option-colours, fig.height=3.2, fig.alt="Retrieval bubbles and their legend use reversed Brewer swatches three through seven with continuous mapping."}
-p + bench_scale_fill("Retrieval", reverse = TRUE,
-                      palette_range = c(3, 7), mapping = "continuous")
-```
-
-## Save and reproduce
-
-`bench_save(p, "table.pdf")` sizes the page for the figure. Set `width` in inches for a target journal column. When you reduce width the entire figure shrinks, including text. Check the result at the final printed size. For editable SVG text install **svglite**. For raster output use `bench_save(p, "table.png", dpi = 600)`.
-
-The installed package includes four complete scripts. Run the classifier example as follows.
-
-```{r gallery, eval=FALSE}
-source(system.file("examples", "classifiers.R", package = "BenchPlot"))
-print(classifiers)
-bench_save(classifiers, "classifiers.pdf")
-```
+Continue with [Workflow](https://ethanshenx.github.io/BenchPlot/articles/workflow.html) for normalization, ranking and aggregation, or [Customization options](https://ethanshenx.github.io/BenchPlot/articles/customization.html) for every control with a resulting plot. Function contracts are in [API](https://ethanshenx.github.io/BenchPlot/reference/index.html).
