@@ -1,0 +1,10 @@
+BenchPlot code: Copyright 2026 BenchPlot authors, MIT licence.
+
+Third-party language artwork in icons/svg/ and icons/png/ retains its upstream
+licences, independently of the package code. See icons/NOTICE, icons/catalog.csv
+and icons/licenses/ for attribution, exact source URLs, source hashes and full
+licence texts. R and PHP artwork is CC-BY-SA-4.0; Bash is LAL-1.3; Go and Rust
+are CC-BY-4.0; Ruby is CC-BY-SA-2.5; Lua retains its logo distribution terms.
+SVG copies from Devicon also carry its MIT notice. Other bundled language SVGs
+are distributed under Devicon's MIT licence. PNG copies retain the corresponding
+SVG licence.

@@ -13,3 +13,4 @@
 ^tools/build_site\.py$
 ^\.pkgdown$
 ^tools/variations\.R$
+^tools/language-icons\.R$

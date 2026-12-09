@@ -38,10 +38,10 @@ icon_cells <- function(x, spec, cache, strict = FALSE) {
     package <- switch(ext, png = "png", jpg = "jpeg", jpeg = "jpeg", svg = "rsvg",
                       abort("Use a PNG, JPEG or SVG icon: ", path))
     if (!requireNamespace(package, quietly = TRUE)) abort("Install ", package, " to read this icon.")
-    pixels <- switch(package, png = png::readPNG(path), jpeg = jpeg::readJPEG(path),
+    pixels <- switch(package, png = png::readPNG(path, native = TRUE), jpeg = jpeg::readJPEG(path),
                      rsvg = {
                        if (!requireNamespace("png", quietly = TRUE)) abort("Install png to read SVG icons.")
-                       png::readPNG(rsvg::rsvg_png(path, width = 512))
+                       png::readPNG(rsvg::rsvg_png(path, width = 1024), native = TRUE)
                      })
     cache[[path]] <- pixels
     pixels

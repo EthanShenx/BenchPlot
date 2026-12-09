@@ -1,0 +1,68 @@
+Bundled language logos
+======================
+
+The SVG files in svg/ are unmodified upstream assets. Their exact download URLs,
+SHA-256 hashes, attribution and licences are recorded in catalog.csv. PNG copies
+are generated from those SVGs with transparent padding, at 1024 x 1024 pixels,
+without recolouring or changing the artwork's aspect ratio. Regenerate them with
+tools/language-icons.R in the source repository. PNG copies keep the SVG's licence.
+
+R
+- Copyright 2016 The R Foundation.
+- Original: https://www.r-project.org/logo/Rlogo.svg
+- Source and attribution: https://www.r-project.org/logo/
+- Distributed under CC-BY-SA-4.0. Full text: licenses/CC-BY-SA-4.0.txt.
+- Licence URL: https://creativecommons.org/licenses/by-sa/4.0/
+- SVG is unchanged; PNG is a raster copy with transparent padding.
+
+Bash
+- Copyright 2016 Free Software Foundation; designed by ProspectOne.
+- Logo: Free Art License 1.3. Full text: licenses/LAL-1.3.txt.
+- Licence URL: https://artlibre.org/licence/lal/en/
+- Original artwork and credit: https://github.com/odb/official-bash-logo
+- SVG distribution: Devicon v2.18.0, under its MIT notice as well.
+- SVG is unchanged from Devicon; PNG is a raster copy with transparent padding.
+
+Go and Rust
+- Go gopher by Renee French: CC-BY-4.0. https://go.dev/blog/gopher
+- Rust logo, The Rust Foundation: CC-BY-4.0.
+  https://rustfoundation.org/policy/rust-trademark-policy/
+- Full text: licenses/CC-BY-4.0.txt. Devicon's MIT notice also accompanies these
+  SVG copies. Source SVGs are unchanged; PNGs add transparent padding.
+
+Ruby and PHP
+- Ruby logo, Copyright 2006 Yukihiro Matsumoto: CC-BY-SA-2.5.
+  https://www.ruby-lang.org/en/about/logo/
+  Full text: licenses/CC-BY-SA-2.5.txt.
+- PHP logo by Colin Viebrock: CC-BY-SA-4.0.
+  https://www.php.net/download-logos.php
+  Full text: licenses/CC-BY-SA-4.0.txt.
+- Devicon's MIT notice also accompanies these SVG copies. Source SVGs are
+  unchanged; PNGs add transparent padding and retain the artwork's licence.
+
+Lua
+- Copyright 1998 Lua.org. Graphic design by Alexandre Nakonechnyj.
+- Logo distribution terms: licenses/Lua-logo.txt.
+- Source and credit: https://www.lua.org/images/
+- Devicon's MIT notice also accompanies this SVG copy. SVG is unchanged;
+  the PNG is a scaled raster copy with transparent padding and unchanged proportions.
+
+Python, C, C++, Fortran, Java, JavaScript, TypeScript
+- Distributed from Devicon v2.18.0 under its MIT licence.
+- Copyright (c) 2015 konpa and Devicon contributors.
+- Full text: licenses/MIT-Devicon.txt.
+- Source: https://github.com/devicons/devicon/tree/v2.18.0/icons
+- Exact source files and hashes: catalog.csv.
+
+Brand names, logos and trademarks belong to their respective owners. These
+assets identify the corresponding programming languages. Bundling a logo does
+not imply endorsement. Python logo information and usage policy:
+https://www.python.org/community/logos/
+
+The BenchPlot package code is licensed separately under MIT. It does not
+relicense the third-party artwork listed above.
+
+Not included: Julia logo artwork has a CC-BY-NC-SA-4.0 restriction
+(https://github.com/JuliaLang/julia-logo-graphics); the Perl onion mark has
+additional authorization requirements (https://perlfoundation.org/trademarks.html).
+Users can supply their own paths when they have appropriate rights to other logos.

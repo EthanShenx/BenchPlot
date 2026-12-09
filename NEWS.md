@@ -1,3 +1,9 @@
+# BenchPlot 0.3.0
+
+* Bundle fourteen programming-language logos as transparent 1024-pixel PNGs and SVG sources, with offline access through `bench_icon()` and `bench_icons()`.
+* Preserve brand colours and package source, attribution and licence notices for every logo. Use built-ins in metadata columns or icon geometries through the existing API.
+* Read PNG icons as native rasters to reduce memory use, and render SVG icons at 1024 pixels before embedding.
+
 # BenchPlot 0.2.2
 
 * Control method, metric group and parent header backgrounds independently with `method_header_fill`, `group_header_fill` and `parent_header_fill`. Explicit colours use contrasting text, and per-group `header_fill` takes precedence.
