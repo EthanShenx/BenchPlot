@@ -121,10 +121,40 @@ p + theme_bench(header_style = "dark")
 
 ### Row background greys
 
-Keep the default neutral grey (`"#D9D9D9"`), or adjust its intensity with `stripe_fill = grey(0.8)` (80% white). For blue-grey, choose `"#E5E5E9"`, `"#C5CAD7"`, `"#96A0B3"` or `"#6E788D"`, from light to dark. White rows continue to alternate with the selected shade; method and parent headers use the same shade.
+Keep the default neutral grey (`"#D9D9D9"`), or adjust its intensity with `grey()` (0 = black, 1 = white). For blue-grey, choose `"#E5E5E9"`, `"#C5CAD7"`, `"#96A0B3"` or `"#6E788D"`, from light to dark. White rows continue to alternate with the selected shade; method and parent headers use the same shade.
 
-```{r option-backgrounds, fig.height=3.2, fig.alt="The original comparison with blue-grey alternating rows and matching method and parent headers."}
+```{r background-colours, eval=FALSE}
+p + theme_bench(stripe_fill = grey(0.8))  # neutral: 80% white
 p + theme_bench(stripe_fill = "#C5CAD7")
+```
+
+The six panels compare the same data and layout. Repeated legends are omitted here to keep the comparison compact.
+
+```{r option-backgrounds, echo=FALSE, fig.height=6.5, fig.alt="Six panels compare the default neutral grey, neutral grey at 80 percent white, and blue-grey backgrounds E5E5E9, C5CAD7, 96A0B3 and 6E788D. All measurements and layouts are identical."}
+background_shades <- c(
+  "Default neutral: #D9D9D9" = "#D9D9D9",
+  "Neutral: grey(0.8)" = grey(0.8),
+  "Blue-grey: #E5E5E9" = "#E5E5E9",
+  "Blue-grey: #C5CAD7" = "#C5CAD7",
+  "Blue-grey: #96A0B3" = "#96A0B3",
+  "Blue-grey: #6E788D" = "#6E788D"
+)
+grid::grid.newpage()
+grid::grid.rect(gp = grid::gpar(fill = "white", col = NA))
+grid::pushViewport(grid::viewport(layout = grid::grid.layout(3, 2)))
+for (i in seq_along(background_shades)) {
+  grid::pushViewport(grid::viewport(layout.pos.row = ceiling(i / 2),
+                                    layout.pos.col = (i - 1) %% 2 + 1))
+  grid::grid.text(names(background_shades)[i], x = .02, y = .98,
+                  just = c("left", "top"),
+                  gp = grid::gpar(fontfamily = "Helvetica", fontsize = 9))
+  grid::pushViewport(grid::viewport(y = 0, height = grid::unit(1, "npc") -
+                                     grid::unit(5, "mm"), just = "bottom"))
+  grid::grid.draw(bench_grob(p + theme_bench(stripe_fill = background_shades[i]) +
+                            bench_legend(show = FALSE)))
+  grid::popViewport(2)
+}
+grid::popViewport()
 ```
 
 ### Corner radius
