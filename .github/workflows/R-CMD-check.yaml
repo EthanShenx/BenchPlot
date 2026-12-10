@@ -8,6 +8,9 @@ on:
     - cron: "23 4 * * 1"
 permissions:
   contents: read
+concurrency:
+  group: r-package-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -19,7 +22,8 @@ jobs:
         include:
           - {os: ubuntu-latest, r: release}
           - {os: windows-latest, r: release}
-          - {os: macos-latest, r: release}
+          # Pin the architecture; macos-latest ARM capacity can queue for long periods.
+          - {os: macos-15-intel, r: release}
           - {os: ubuntu-latest, r: oldrel-1}
           - {os: ubuntu-latest, r: devel}
     env:
