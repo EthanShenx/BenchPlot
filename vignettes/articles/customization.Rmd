@@ -114,7 +114,7 @@ q <- benchplot(d, method = "Method") + accuracy + resources
 bench_data(q)[, c("method", "metric", "raw", "normalized", "rank")]
 ```
 
-```{r option-default-comparison, echo=FALSE, fig.width=3.9282, fig.height=2.8681, fig.alt="Default comparison: Default appearance."}
+```{r option-default-comparison, echo=FALSE, fig.width=3.9282, fig.height=2.5800, fig.alt="Default comparison: Default appearance."}
 local({
   q <- benchplot(d, method = "Method") + accuracy + resources
   bench_data(q)[, c("method", "metric", "raw", "normalized", "rank")]
@@ -131,7 +131,7 @@ q <- benchplot(d, "Method", order_by = "Time", decreasing = TRUE) +
   accuracy + resources
 ```
 
-```{r option-row-order, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Row order: Default; Customized."}
+```{r option-row-order, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Row order: Default; Customized."}
 local({
   q <- benchplot(d, "Method", order_by = "Time", decreasing = TRUE) +
     accuracy + resources
@@ -149,7 +149,7 @@ q <- benchplot(d, "Method") + resources +
               bounds = quality_bounds, palette = "Blues")
 ```
 
-```{r option-metric-order, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Metric order: Default; Customized."}
+```{r option-metric-order, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Metric order: Default; Customized."}
 local({
   q <- benchplot(d, "Method") + resources +
     bench_group("Accuracy", c("Recall", "Precision", "F1", "AUROC"),
@@ -172,7 +172,7 @@ r <- benchplot(d, "Method") +
               palette = "Oranges")
 ```
 
-```{r option-metric-direction, echo=FALSE, fig.width=1.6504, fig.height=4.5766, fig.alt="Metric direction: Higher is better; Lower is better."}
+```{r option-metric-direction, echo=FALSE, fig.width=1.6504, fig.height=4.7332, fig.alt="Metric direction: Higher is better; Lower is better."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", "AUROC", bench_geom_bar(labels = TRUE),
@@ -199,7 +199,7 @@ q <- benchplot(z, "Method") +
   bench_group("Derived utility", "Utility", "text")
 ```
 
-```{r option-normalization-and-reference-bounds, echo=FALSE, fig.width=3.0551, fig.height=2.3852, fig.alt="Normalization and reference bounds: Raw measurements and explicit derived scores."}
+```{r option-normalization-and-reference-bounds, echo=FALSE, fig.width=3.0551, fig.height=2.5106, fig.alt="Normalization and reference bounds: Raw measurements and explicit derived scores."}
 local({
   z <- d
   z$Utility <- bench_normalize(z$Time, direction = "minimize", bounds = c(0, 100))
@@ -250,7 +250,7 @@ q <- benchplot(z, "Method") +
     bounds = list(Equal = c(0, 1), Weighted = c(0, 1)), palette = "Purples")
 ```
 
-```{r option-weighted-aggregation, echo=FALSE, fig.width=2.7953, fig.height=2.3123, fig.alt="Weighted aggregation: Equal weights and a 2:1 quality emphasis."}
+```{r option-weighted-aggregation, echo=FALSE, fig.width=2.7953, fig.height=2.3436, fig.alt="Weighted aggregation: Equal weights and a 2:1 quality emphasis."}
 local({
   z <- d
   z$Equal <- bench_aggregate(d, metrics = c("AUROC", "Time"),
@@ -281,7 +281,7 @@ q <- benchplot(z, "Method") +
     bounds = list(Propagate = c(0, 1), Available = c(0, 1)), palette = "Purples")
 ```
 
-```{r option-missing-inputs-in-aggregation, echo=FALSE, fig.width=2.8602, fig.height=2.3648, fig.alt="Missing inputs in aggregation: The missing-memory row exposes the policy."}
+```{r option-missing-inputs-in-aggregation, echo=FALSE, fig.width=2.8602, fig.height=2.3961, fig.alt="Missing inputs in aggregation: The missing-memory row exposes the policy."}
 local({
   z <- d
   z$Propagate <- bench_aggregate(d, c("F1", "Memory"),
@@ -308,7 +308,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds) + resources
 ```
 
-```{r option-metric-display-labels, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Metric display labels: Default; Customized."}
+```{r option-metric-display-labels, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Metric display labels: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -331,7 +331,7 @@ q <- benchplot(d, "Method") +
     bounds = resource_bounds, palette = "Oranges")
 ```
 
-```{r option-nested-group-headers, echo=FALSE, fig.width=3.9282, fig.height=5.7739, fig.alt="Nested group headers: Default; Customized."}
+```{r option-nested-group-headers, echo=FALSE, fig.width=3.9282, fig.height=5.6112, fig.alt="Nested group headers: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -356,7 +356,7 @@ q <- benchplot(d, "Method") +
     bounds = c(quality_bounds, list(Time = c(0, 80))))
 ```
 
-```{r option-mixing-cell-geometries, echo=FALSE, fig.width=3.2287, fig.height=2.3852, fig.alt="Mixing cell geometries: Bar, bubble, heatmap, numeric text and rank."}
+```{r option-mixing-cell-geometries, echo=FALSE, fig.width=3.2287, fig.height=2.5106, fig.alt="Mixing cell geometries: Bar, bubble, heatmap, numeric text and rank."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Mixed marks", c("AUROC", "F1", "Precision", "Recall", "Time"),
@@ -378,7 +378,7 @@ q <- benchplot(d, "Method") +
     bench_geom_bubble(labels = FALSE), bounds = quality_bounds) + resources
 ```
 
-```{r option-bubble-value-labels, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Bubble value labels: Default; Customized."}
+```{r option-bubble-value-labels, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Bubble value labels: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -398,7 +398,7 @@ q <- benchplot(d, "Method") + accuracy +
     labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
 ```
 
-```{r option-bar-value-labels, echo=FALSE, fig.width=4.4363, fig.height=5.6968, fig.alt="Bar value labels: Default; Customized."}
+```{r option-bar-value-labels, echo=FALSE, fig.width=4.4363, fig.height=5.1206, fig.alt="Bar value labels: Default; Customized."}
 local({
   q <- benchplot(d, "Method") + accuracy +
     bench_group("Resources", c("Time", "Memory"), bench_geom_bar(labels = TRUE),
@@ -421,7 +421,7 @@ q <- benchplot(d, "Method") + accuracy +
     length_by = "raw", direction = "minimize", palette = "Oranges")
 ```
 
-```{r option-bar-value-placement, echo=FALSE, fig.width=3.7081, fig.height=5.6805, fig.alt="Bar value placement: Outside; Inside with short-bar fallback."}
+```{r option-bar-value-placement, echo=FALSE, fig.width=3.7081, fig.height=5.9938, fig.alt="Bar value placement: Outside; Inside with short-bar fallback."}
 local({
   r <- benchplot(d, "Method") + accuracy +
     bench_group("Runtime", "Time", bench_geom_bar(labels = TRUE),
@@ -444,7 +444,7 @@ q <- benchplot(d, "Method") + accuracy +
     labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
 ```
 
-```{r option-bar-corner-radius, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Bar corner radius: Default; Customized."}
+```{r option-bar-corner-radius, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Bar corner radius: Default; Customized."}
 local({
   q <- benchplot(d, "Method") + accuracy +
     bench_group("Resources", c("Time", "Memory"), bench_geom_bar(radius = .6),
@@ -467,7 +467,7 @@ q <- benchplot(d, "Method") +
     labels = c("Time (s)", "Memory (MB)"), palette = "Oranges")
 ```
 
-```{r option-geometry-decimal-places, echo=FALSE, fig.width=4.7492, fig.height=5.6968, fig.alt="Geometry decimal places: Default; Customized."}
+```{r option-geometry-decimal-places, echo=FALSE, fig.width=4.7492, fig.height=5.1206, fig.alt="Geometry decimal places: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -489,7 +489,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds, decimals = c(AUROC = 4, F1 = 1)) + resources
 ```
 
-```{r option-per-metric-decimal-places, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Per-metric decimal places: Default; Customized."}
+```{r option-per-metric-decimal-places, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Per-metric decimal places: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -512,7 +512,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds) + resources
 ```
 
-```{r option-custom-geometry-components, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Custom geometry components: Default; Customized."}
+```{r option-custom-geometry-components, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Custom geometry components: Default; Customized."}
 local({
   tick <- bench_geom_custom(function(cell) {
     grid::segmentsGrob(x0 = .1, x1 = .1 + .8 * cell$length, y0 = .5, y1 = .5,
@@ -537,7 +537,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds["AUROC"])
 ```
 
-```{r option-square-area-geometry, echo=FALSE, fig.width=1.4311, fig.height=5.3715, fig.alt="Square area geometry: Area-scaled squares; With raw values."}
+```{r option-square-area-geometry, echo=FALSE, fig.width=1.4311, fig.height=5.4965, fig.alt="Square area geometry: Area-scaled squares; With raw values."}
 local({
   r <- benchplot(d, "Method") +
     bench_group("Accuracy", "AUROC", bench_geom_square(), bounds = quality_bounds["AUROC"])
@@ -561,7 +561,7 @@ q <- benchplot(z, "Method") + bench_group("Score", "Score",
   bounds = list(Score = c(0, 1)))
 ```
 
-```{r option-adaptive-symbol-geometry, echo=FALSE, fig.width=3.1850, fig.height=5.0477, fig.alt="Adaptive symbol geometry: Progressively squarer across the full scale; Square corners reached at 0.6, with raw values."}
+```{r option-adaptive-symbol-geometry, echo=FALSE, fig.width=3.1850, fig.height=5.1102, fig.alt="Adaptive symbol geometry: Progressively squarer across the full scale; Square corners reached at 0.6, with raw values."}
 local({
   z <- data.frame(Method = LETTERS[1:6], Score = seq(0, 1, length.out = 6))
   r <- benchplot(z, "Method") + bench_group("Score", "Score", bench_geom_symbol(),
@@ -583,7 +583,7 @@ q <- matrix_base + bench_layout(type = "matrix") +
   theme_bench(stripe = FALSE, cell_width = 5, separators = FALSE)
 ```
 
-```{r option-layout-arrangements, echo=FALSE, fig.width=2.0768, fig.height=6.2551, fig.alt="Layout arrangements: Default table; Criterion-by-method matrix."}
+```{r option-layout-arrangements, echo=FALSE, fig.width=2.0768, fig.height=6.5367, fig.alt="Layout arrangements: Default table; Criterion-by-method matrix."}
 local({
   r <- matrix_base + theme_bench(cell_width = 5)
   q <- matrix_base + bench_layout(type = "matrix") +
@@ -600,10 +600,29 @@ title labels the corner above the criterion names. NULL uses theme_bench(method_
 q <- matrix_plot + bench_layout("matrix", title = "Assessment")
 ```
 
-```{r option-matrix-corner-title, echo=FALSE, fig.width=1.8835, fig.height=5.8802, fig.alt="Matrix corner title: Default corner title; Custom title."}
+```{r option-matrix-corner-title, echo=FALSE, fig.width=1.8940, fig.height=6.0677, fig.alt="Matrix corner title: Default corner title; Custom title."}
 local({
   q <- matrix_plot + bench_layout("matrix", title = "Assessment")
   draw_panels(list("Default corner title" = matrix_plot, "Custom title" = q), columns = 1L)
+})
+```
+
+### Incremental layout edits and reset
+
+Only explicitly supplied layout fields change. A title-only edit preserves the plotting option, strip colours and section fill. NULL clears optional overrides; reset = TRUE restores constructor defaults before applying the new fields.
+
+```r
+r <- matrix_plot + bench_layout(strip_colours = c(Accuracy = "#66C2A5"))
+q <- r + bench_layout(title = "Revised assessment")
+s <- q + bench_layout("matrix", reset = TRUE)
+```
+
+```{r option-incremental-layout-edits-and-reset, echo=FALSE, fig.width=2.3521, fig.height=6.0677, fig.alt="Incremental layout edits and reset: Title edit keeps strips; Explicit reset."}
+local({
+  r <- matrix_plot + bench_layout(strip_colours = c(Accuracy = "#66C2A5"))
+  q <- r + bench_layout(title = "Revised assessment")
+  s <- q + bench_layout("matrix", reset = TRUE)
+  draw_panels(list("Title edit keeps strips" = q, "Explicit reset" = s), columns = 1L)
 })
 ```
 
@@ -617,7 +636,7 @@ q <- matrix_plot + bench_layout("matrix", strip_colours =
     Resources = RColorBrewer::brewer.pal(8, "Set2")[2]))
 ```
 
-```{r option-matrix-row-group-strips, echo=FALSE, fig.width=2.2756, fig.height=5.8802, fig.alt="Matrix row-group strips: Palette-derived strips; Independent Brewer strip colours."}
+```{r option-matrix-row-group-strips, echo=FALSE, fig.width=2.2756, fig.height=6.0677, fig.alt="Matrix row-group strips: Palette-derived strips; Independent Brewer strip colours."}
 local({
   q <- matrix_plot + bench_layout("matrix", strip_colours =
     c(Accuracy = RColorBrewer::brewer.pal(8, "Set2")[1],
@@ -638,7 +657,7 @@ q <- benchplot(section_data, "Method", section = "Dataset") +
 subset(bench_data(q), metric == "F1", select = c(section, method, raw, normalized, rank))
 ```
 
-```{r option-dataset-sections, echo=FALSE, fig.width=2.8602, fig.height=3.2024, fig.alt="Dataset sections: Repeated methods, dataset-specific scores."}
+```{r option-dataset-sections, echo=FALSE, fig.width=2.8602, fig.height=3.2336, fig.alt="Dataset sections: Repeated methods, dataset-specific scores."}
 local({
   q <- benchplot(section_data, "Method", section = "Dataset") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision"), "symbol", palette = "Blues",
@@ -658,7 +677,7 @@ q <- section_plot + bench_layout("sectioned",
   section_fill = RColorBrewer::brewer.pal(9, "Blues")[8])
 ```
 
-```{r option-dataset-band-background, echo=FALSE, fig.width=2.4055, fig.height=6.3654, fig.alt="Dataset band background: Default pale dataset bands; Dark dataset bands with white text."}
+```{r option-dataset-band-background, echo=FALSE, fig.width=2.4055, fig.height=6.4279, fig.alt="Dataset band background: Default pale dataset bands; Dark dataset bands with white text."}
 local({
   q <- section_plot + bench_layout("sectioned",
     section_fill = RColorBrewer::brewer.pal(9, "Blues")[8])
@@ -676,7 +695,7 @@ stripe = FALSE removes alternate-row shading without changing headers or encodin
 q <- p + theme_bench(stripe = FALSE)
 ```
 
-```{r option-alternating-row-stripes, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Alternating row stripes: Default; Customized."}
+```{r option-alternating-row-stripes, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Alternating row stripes: Default; Customized."}
 local({
   q <- p + theme_bench(stripe = FALSE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -692,7 +711,7 @@ shades <- c("#D9D9D9", grey(.8), "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D")
 backgrounds <- lapply(shades, function(shade) p + theme_bench(stripe_fill = shade))
 ```
 
-```{r option-row-background-greys, echo=FALSE, fig.width=7.7777, fig.height=8.5255, fig.alt="Row background greys: Default #D9D9D9; Neutral grey(0.8); #E5E5E9; #C5CAD7; #96A0B3; #6E788D."}
+```{r option-row-background-greys, echo=FALSE, fig.width=7.7777, fig.height=7.6612, fig.alt="Row background greys: Default #D9D9D9; Neutral grey(0.8); #E5E5E9; #C5CAD7; #96A0B3; #6E788D."}
 local({
   shades <- c("#D9D9D9", grey(.8), "#E5E5E9", "#C5CAD7", "#96A0B3", "#6E788D")
   backgrounds <- lapply(shades, function(shade) p + theme_bench(stripe_fill = shade))
@@ -708,7 +727,7 @@ background colours the canvas and unstriped rows. The default is white. This exa
 q <- p + theme_bench(background = "#F7F7F7")
 ```
 
-```{r option-paper-background, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Paper background: Default; Customized."}
+```{r option-paper-background, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Paper background: Default; Customized."}
 local({
   q <- p + theme_bench(background = "#F7F7F7")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -723,7 +742,7 @@ ink controls ordinary labels and values. Explicitly coloured category text and a
 q <- p + theme_bench(ink = RColorBrewer::brewer.pal(9, "Blues")[9])
 ```
 
-```{r option-text-colour, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Text colour: Default; Customized."}
+```{r option-text-colour, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Text colour: Default; Customized."}
 local({
   q <- p + theme_bench(ink = RColorBrewer::brewer.pal(9, "Blues")[9])
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -738,7 +757,7 @@ line colours header outlines, cell outlines, separators and the outer frame when
 q <- p + theme_bench(line = "#BDBDBD")
 ```
 
-```{r option-rule-and-outline-colour, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Rule and outline colour: Default; Customized."}
+```{r option-rule-and-outline-colour, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Rule and outline colour: Default; Customized."}
 local({
   q <- p + theme_bench(line = "#BDBDBD")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -753,7 +772,7 @@ rounded_headers = FALSE makes square headers when header_radius is NULL. An expl
 q <- p + theme_bench(rounded_headers = FALSE)
 ```
 
-```{r option-rounded-header-switch, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Rounded header switch: Default; Customized."}
+```{r option-rounded-header-switch, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Rounded header switch: Default; Customized."}
 local({
   q <- p + theme_bench(rounded_headers = FALSE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -768,7 +787,7 @@ header_style = dark uses dark Brewer group bands and white text. Method and pare
 q <- p + theme_bench(header_style = "dark")
 ```
 
-```{r option-dark-headers, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Dark headers: Default; Customized."}
+```{r option-dark-headers, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Dark headers: Default; Customized."}
 local({
   q <- p + theme_bench(header_style = "dark")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -783,7 +802,7 @@ header_radius uses millimetres. NULL preserves capsule headers; zero is square. 
 q <- p + theme_bench(header_radius = .8)
 ```
 
-```{r option-header-corner-radius, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Header corner radius: Default; Customized."}
+```{r option-header-corner-radius, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Header corner radius: Default; Customized."}
 local({
   q <- p + theme_bench(header_radius = .8)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -798,7 +817,7 @@ method_header renames the band spanning the method identifier and metadata.
 q <- p + theme_bench(method_header = "Implementation")
 ```
 
-```{r option-method-header-title, echo=FALSE, fig.width=4.3034, fig.height=5.6968, fig.alt="Method header title: Default; Customized."}
+```{r option-method-header-title, echo=FALSE, fig.width=4.3034, fig.height=5.1206, fig.alt="Method header title: Default; Customized."}
 local({
   q <- p + theme_bench(method_header = "Implementation")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -813,7 +832,7 @@ method_header_fill overrides only the identifier band. NULL retains the current 
 q <- p + theme_bench(method_header_fill = "#252525")
 ```
 
-```{r option-method-header-background, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Method header background: Default; Customized."}
+```{r option-method-header-background, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Method header background: Default; Customized."}
 local({
   q <- p + theme_bench(method_header_fill = "#252525")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -828,7 +847,7 @@ group_header_fill overrides the palette-derived backgrounds of all metric group 
 q <- p + theme_bench(group_header_fill = RColorBrewer::brewer.pal(9, "Greens")[3])
 ```
 
-```{r option-shared-group-header-background, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Shared group header background: Default; Customized."}
+```{r option-shared-group-header-background, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Shared group header background: Default; Customized."}
 local({
   q <- p + theme_bench(group_header_fill = RColorBrewer::brewer.pal(9, "Greens")[3])
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -849,7 +868,7 @@ r <- benchplot(d, "Method") +
 q <- r + theme_bench(parent_header_fill = RColorBrewer::brewer.pal(9, "Purples")[3])
 ```
 
-```{r option-parent-header-background, echo=FALSE, fig.width=3.9282, fig.height=6.0794, fig.alt="Parent header background: Default parent band; Custom parent band."}
+```{r option-parent-header-background, echo=FALSE, fig.width=3.9282, fig.height=5.5032, fig.alt="Parent header background: Default parent band; Custom parent band."}
 local({
   r <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -870,7 +889,7 @@ separators toggles vertical lines between metric groups.
 q <- p + theme_bench(separators = FALSE)
 ```
 
-```{r option-group-separators, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Group separators: Default; Customized."}
+```{r option-group-separators, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Group separators: Default; Customized."}
 local({
   q <- p + theme_bench(separators = FALSE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -885,7 +904,7 @@ border adds a frame around the body without framing the legends or bottom labels
 q <- p + theme_bench(border = TRUE)
 ```
 
-```{r option-outer-body-border, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Outer body border: Default; Customized."}
+```{r option-outer-body-border, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Outer body border: Default; Customized."}
 local({
   q <- p + theme_bench(border = TRUE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -900,7 +919,7 @@ family selects a font supported by the output device. Helvetica remains the defa
 q <- p + theme_bench(family = "Courier")
 ```
 
-```{r option-font-family, echo=FALSE, fig.width=4.2119, fig.height=5.8918, fig.alt="Font family: Default; Customized."}
+```{r option-font-family, echo=FALSE, fig.width=4.2119, fig.height=5.6909, fig.alt="Font family: Default; Customized."}
 local({
   q <- p + theme_bench(family = "Courier")
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -915,7 +934,7 @@ fontsize is the body size in points. Headers, numeric labels and guides scale wi
 q <- p + theme_bench(fontsize = 11)
 ```
 
-```{r option-font-size, echo=FALSE, fig.width=4.3885, fig.height=6.1319, fig.alt="Font size: Default; Customized."}
+```{r option-font-size, echo=FALSE, fig.width=4.3885, fig.height=5.4916, fig.alt="Font size: Default; Customized."}
 local({
   q <- p + theme_bench(fontsize = 11)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -930,7 +949,7 @@ row_height sets a preferred minimum height in millimetres. Text size can require
 q <- p + theme_bench(row_height = 6)
 ```
 
-```{r option-row-height, echo=FALSE, fig.width=4.2575, fig.height=6.1017, fig.alt="Row height: Default; Customized."}
+```{r option-row-height, echo=FALSE, fig.width=4.2575, fig.height=5.5255, fig.alt="Row height: Default; Customized."}
 local({
   q <- p + theme_bench(row_height = 6)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -945,10 +964,27 @@ cell_width sets the preferred minimum metric width in millimetres. Long headers 
 q <- p + theme_bench(cell_width = 18)
 ```
 
-```{r option-metric-cell-width, echo=FALSE, fig.width=5.0699, fig.height=5.6968, fig.alt="Metric cell width: Default; Customized."}
+```{r option-metric-cell-width, echo=FALSE, fig.width=5.0699, fig.height=5.1206, fig.alt="Metric cell width: Default; Customized."}
 local({
   q <- p + theme_bench(cell_width = 18)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
+})
+```
+
+### Metric direction labels
+
+auto adds (lower) to implicit lower-is-better labels. Explicit labels, including units, stay verbatim. none removes the cue; text appends the full phrase (lower is better), including to explicit labels. Direction and raw values never change.
+
+```r
+q <- p + theme_bench(direction_label = "text")
+r <- p + theme_bench(direction_label = "none")
+```
+
+```{r option-metric-direction-labels, echo=FALSE, fig.width=3.9282, fig.height=8.5540, fig.alt="Metric direction labels: Automatic; Full direction cue; No cue."}
+local({
+  q <- p + theme_bench(direction_label = "text")
+  r <- p + theme_bench(direction_label = "none")
+  draw_panels(list("Automatic" = p, "Full direction cue" = q, "No cue" = r), columns = 1L)
 })
 ```
 
@@ -960,7 +996,7 @@ label_angle accepts any finite number of degrees counterclockwise, including neg
 q <- p + theme_bench(label_angle = -35)
 ```
 
-```{r option-column-label-angle, echo=FALSE, fig.width=4.6258, fig.height=5.3540, fig.alt="Column label angle: Default; Customized."}
+```{r option-column-label-angle, echo=FALSE, fig.width=4.3642, fig.height=4.9140, fig.alt="Column label angle: Default; Customized."}
 local({
   q <- p + theme_bench(label_angle = -35)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -975,7 +1011,7 @@ digits controls significant digits for raw numeric text and labels when no fixed
 q <- p + theme_bench(digits = 2)
 ```
 
-```{r option-default-significant-digits, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Default significant digits: Default; Customized."}
+```{r option-default-significant-digits, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Default significant digits: Default; Customized."}
 local({
   q <- p + theme_bench(digits = 2)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -991,7 +1027,7 @@ markers <- c("NA", "-", "\u00d7", "")
 missing_plots <- lapply(markers, function(marker) p + theme_bench(na_label = marker))
 ```
 
-```{r option-missing-value-marker, echo=FALSE, fig.width=7.7777, fig.height=5.6968, fig.alt="Missing value marker: NA; Dash; Cross; Empty cell."}
+```{r option-missing-value-marker, echo=FALSE, fig.width=7.7777, fig.height=5.1206, fig.alt="Missing value marker: NA; Dash; Cross; Empty cell."}
 local({
   markers <- c("NA", "-", "\u00d7", "")
   missing_plots <- lapply(markers, function(marker) p + theme_bench(na_label = marker))
@@ -1007,7 +1043,7 @@ na_colour sets the marker colour independently of ordinary ink. NULL uses ink.
 q <- p + theme_bench(na_colour = RColorBrewer::brewer.pal(9, "Reds")[7])
 ```
 
-```{r option-missing-value-colour, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Missing value colour: Default; Customized."}
+```{r option-missing-value-colour, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Missing value colour: Default; Customized."}
 local({
   q <- p + theme_bench(na_colour = RColorBrewer::brewer.pal(9, "Reds")[7])
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1027,7 +1063,7 @@ q <- benchplot(d, "Method") +
   resources + theme_bench(group_header_fill = RColorBrewer::brewer.pal(9, "Greens")[3])
 ```
 
-```{r option-per-group-header-colour, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Per-group header colour: Default; Customized."}
+```{r option-per-group-header-colour, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Per-group header colour: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -1047,7 +1083,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds, palette = "Purples") + resources
 ```
 
-```{r option-group-colour-palette, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Group colour palette: Default; Customized."}
+```{r option-group-colour-palette, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Group colour palette: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -1068,7 +1104,7 @@ plots <- lapply(c("raw", "normalized", "rank"), function(channel) {
 })
 ```
 
-```{r option-fill-channel, echo=FALSE, fig.width=3.9282, fig.height=8.5255, fig.alt="Fill channel: Raw fill; Normalized fill; Rank fill."}
+```{r option-fill-channel, echo=FALSE, fig.width=3.9282, fig.height=7.6612, fig.alt="Fill channel: Raw fill; Normalized fill; Rank fill."}
 local({
   plots <- lapply(c("raw", "normalized", "rank"), function(channel) {
     benchplot(d, "Method") +
@@ -1089,7 +1125,7 @@ q <- benchplot(d, "Method") +
     bounds = quality_bounds, size = "rank") + resources
 ```
 
-```{r option-bubble-area-channel, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Bubble area channel: Default; Customized."}
+```{r option-bubble-area-channel, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Bubble area channel: Default; Customized."}
 local({
   q <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -1108,7 +1144,7 @@ q <- benchplot(d, "Method") + accuracy +
     length_by = "raw", direction = "minimize", palette = "Oranges")
 ```
 
-```{r option-bar-length-channel, echo=FALSE, fig.width=3.9282, fig.height=5.6887, fig.alt="Bar length channel: Default; Customized."}
+```{r option-bar-length-channel, echo=FALSE, fig.width=3.9282, fig.height=5.5572, fig.alt="Bar length channel: Default; Customized."}
 local({
   q <- benchplot(d, "Method") + accuracy +
     bench_group("Runtime", "Time", bench_geom_bar(labels = TRUE),
@@ -1126,7 +1162,7 @@ q <- p + bench_scale_fill("Accuracy",
   palette = RColorBrewer::brewer.pal(9, "Purples")[c(9, 5, 2)])
 ```
 
-```{r option-override-a-fill-palette, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Override a fill palette: Default; Customized."}
+```{r option-override-a-fill-palette, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Override a fill palette: Default; Customized."}
 local({
   q <- p + bench_scale_fill("Accuracy",
     palette = RColorBrewer::brewer.pal(9, "Purples")[c(9, 5, 2)])
@@ -1142,7 +1178,7 @@ reverse flips the final palette without changing raw, normalized or rank values.
 q <- p + bench_scale_fill("Accuracy", reverse = TRUE)
 ```
 
-```{r option-reverse-a-palette, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Reverse a palette: Default; Customized."}
+```{r option-reverse-a-palette, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Reverse a palette: Default; Customized."}
 local({
   q <- p + bench_scale_fill("Accuracy", reverse = TRUE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1157,7 +1193,7 @@ palette_range selects inclusive swatch indices in the original named Brewer pale
 q <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7))
 ```
 
-```{r option-select-a-brewer-range, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Select a Brewer range: Default; Customized."}
+```{r option-select-a-brewer-range, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Select a Brewer range: Default; Customized."}
 local({
   q <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7))
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1173,7 +1209,7 @@ r <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "discre
 q <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "continuous")
 ```
 
-```{r option-continuous-or-discrete-colour-mapping, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Continuous or discrete colour mapping: Explicit discrete mapping; Explicit continuous mapping."}
+```{r option-continuous-or-discrete-colour-mapping, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Continuous or discrete colour mapping: Explicit discrete mapping; Explicit continuous mapping."}
 local({
   r <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "discrete")
   q <- p + bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "continuous")
@@ -1192,7 +1228,7 @@ r <- benchplot(d, "Method") +
 q <- r + bench_scale_fill("Accuracy", limits = c(0, 1))
 ```
 
-```{r option-fill-scale-limits, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Fill scale limits: Observed raw domain; Fixed raw domain [0, 1]."}
+```{r option-fill-scale-limits, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Fill scale limits: Observed raw domain; Fixed raw domain [0, 1]."}
 local({
   r <- benchplot(d, "Method") +
     bench_group("Accuracy", c("AUROC", "F1", "Precision", "Recall"),
@@ -1210,7 +1246,7 @@ Set a common area reference with limits. The larger domain below reduces circle 
 q <- p + bench_scale_size("Accuracy", limits = c(0, 2))
 ```
 
-```{r option-bubble-area-limits, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Bubble area limits: Default; Customized."}
+```{r option-bubble-area-limits, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Bubble area limits: Default; Customized."}
 local({
   q <- p + bench_scale_size("Accuracy", limits = c(0, 2))
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1228,13 +1264,38 @@ r <- benchplot(d, "Method") + accuracy +
 q <- r + bench_scale_length("Runtime", limits = c(0, 100))
 ```
 
-```{r option-bar-length-limits, echo=FALSE, fig.width=3.7081, fig.height=5.6805, fig.alt="Bar length limits: Observed maximum 70 s; Reference maximum 100 s."}
+```{r option-bar-length-limits, echo=FALSE, fig.width=3.7081, fig.height=5.9938, fig.alt="Bar length limits: Observed maximum 70 s; Reference maximum 100 s."}
 local({
   r <- benchplot(d, "Method") + accuracy +
     bench_group("Runtime", "Time", bench_geom_bar(labels = TRUE),
       length_by = "raw", direction = "minimize", palette = "Oranges")
   q <- r + bench_scale_length("Runtime", limits = c(0, 100))
   draw_panels(list("Observed maximum 70 s" = r, "Reference maximum 100 s" = q), columns = 1L)
+})
+```
+
+### Incremental scale edits and reset
+
+A title-only scale edit preserves palette, reversal, swatch range, mapping, limits and breaks. The same rule applies to size and length scales. Explicit NULL clears optional overrides. reset = TRUE restores that channel's constructor defaults; the group's original palette and data remain intact.
+
+```r
+r <- p + bench_scale_fill("Accuracy", palette = "Purples", reverse = TRUE,
+  palette_range = c(2, 7), mapping = "continuous")
+q <- r + bench_scale_fill("Accuracy", title = "Accuracy utility")
+s <- q + bench_scale_fill("Accuracy", reset = TRUE) +
+  bench_scale_size("Accuracy", reset = TRUE) +
+  bench_scale_length("Resources", reset = TRUE)
+```
+
+```{r option-incremental-scale-edits-and-reset, echo=FALSE, fig.width=3.9282, fig.height=5.6266, fig.alt="Incremental scale edits and reset: Title edit keeps the mapping; Explicit scale reset."}
+local({
+  r <- p + bench_scale_fill("Accuracy", palette = "Purples", reverse = TRUE,
+    palette_range = c(2, 7), mapping = "continuous")
+  q <- r + bench_scale_fill("Accuracy", title = "Accuracy utility")
+  s <- q + bench_scale_fill("Accuracy", reset = TRUE) +
+    bench_scale_size("Accuracy", reset = TRUE) +
+    bench_scale_length("Resources", reset = TRUE)
+  draw_panels(list("Title edit keeps the mapping" = q, "Explicit scale reset" = s), columns = 1L)
 })
 ```
 
@@ -1246,7 +1307,7 @@ Customize the fill key with title and increasing breaks within its domain. This 
 q <- p + bench_scale_fill("Accuracy", title = "Accuracy score", breaks = c(0, .5, 1))
 ```
 
-```{r option-fill-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Fill guide title and breaks: Default; Customized."}
+```{r option-fill-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Fill guide title and breaks: Default; Customized."}
 local({
   q <- p + bench_scale_fill("Accuracy", title = "Accuracy score", breaks = c(0, .5, 1))
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1261,7 +1322,7 @@ Choose representative area values for the size key. Circle area remains proporti
 q <- p + bench_scale_size("Accuracy", title = "Score / area", breaks = c(0, .25, 1))
 ```
 
-```{r option-size-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Size guide title and breaks: Default; Customized."}
+```{r option-size-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Size guide title and breaks: Default; Customized."}
 local({
   q <- p + bench_scale_size("Accuracy", title = "Score / area", breaks = c(0, .25, 1))
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1276,7 +1337,7 @@ A redundant length key is normally suppressed when fill carries the same mapping
 q <- p + bench_scale_length("Resources", show = TRUE, title = "Efficiency / length", breaks = c(0, .5, 1))
 ```
 
-```{r option-length-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=6.1716, fig.alt="Length guide title and breaks: Default; Customized."}
+```{r option-length-guide-title-and-breaks, echo=FALSE, fig.width=3.9282, fig.height=5.6266, fig.alt="Length guide title and breaks: Default; Customized."}
 local({
   q <- p + bench_scale_length("Resources", show = TRUE, title = "Efficiency / length", breaks = c(0, .5, 1))
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1293,7 +1354,7 @@ q <- p + bench_scale_fill("Resources", show = FALSE) +
   bench_scale_length("Resources", show = TRUE)
 ```
 
-```{r option-individual-guide-visibility, echo=FALSE, fig.width=3.9282, fig.height=5.6968, fig.alt="Individual guide visibility: Default; Customized."}
+```{r option-individual-guide-visibility, echo=FALSE, fig.width=3.9282, fig.height=5.1206, fig.alt="Individual guide visibility: Default; Customized."}
 local({
   q <- p + bench_scale_fill("Resources", show = FALSE) +
     bench_scale_size("Accuracy", show = FALSE) +
@@ -1313,7 +1374,7 @@ r <- benchplot(d, "Method") + accuracy +
 q <- r + bench_scale_length("Runtime", omit = c(20, 35), show = TRUE)
 ```
 
-```{r option-broken-bar-length-scale, echo=FALSE, fig.width=3.7081, fig.height=5.6805, fig.alt="Broken bar length scale: Full raw axis; Omitted interval 20-35 s."}
+```{r option-broken-bar-length-scale, echo=FALSE, fig.width=3.7081, fig.height=5.9938, fig.alt="Broken bar length scale: Full raw axis; Omitted interval 20-35 s."}
 local({
   r <- benchplot(d, "Method") + accuracy +
     bench_group("Runtime", "Time", bench_geom_bar(labels = TRUE),
@@ -1334,7 +1395,7 @@ q <- benchplot(d, "Method") + bench_annotation(c("Stage", "Language")) +
   accuracy + resources
 ```
 
-```{r option-metadata-columns, echo=FALSE, fig.width=4.8862, fig.height=5.6968, fig.alt="Metadata columns: Default; Customized."}
+```{r option-metadata-columns, echo=FALSE, fig.width=4.8862, fig.height=5.1206, fig.alt="Metadata columns: Default; Customized."}
 local({
   q <- benchplot(d, "Method") + bench_annotation(c("Stage", "Language")) +
     accuracy + resources
@@ -1355,7 +1416,7 @@ q <- benchplot(d, "Method") + bench_annotation("Stage", colours = colours) +
   bench_group("Stage", "Stage", bench_geom_text(colours = colours))
 ```
 
-```{r option-category-text-colours, echo=FALSE, fig.width=5.0790, fig.height=5.6968, fig.alt="Category text colours: Ordinary text; Matched category colours."}
+```{r option-category-text-colours, echo=FALSE, fig.width=5.0790, fig.height=5.1206, fig.alt="Category text colours: Ordinary text; Matched category colours."}
 local({
   r <- benchplot(d, "Method") + bench_annotation("Stage") + accuracy + resources +
     bench_group("Stage", "Stage", bench_geom_text())
@@ -1378,7 +1439,7 @@ q <- benchplot(d, "Method") + bench_annotation("GPU", binary = TRUE) +
   accuracy + resources + bench_group("GPU support", "GPU", bench_geom_text(binary = TRUE))
 ```
 
-```{r option-binary-plus-and-minus-signs, echo=FALSE, fig.width=5.0208, fig.height=5.6968, fig.alt="Binary plus and minus signs: Logical text; Plus and minus signs."}
+```{r option-binary-plus-and-minus-signs, echo=FALSE, fig.width=5.0208, fig.height=5.1206, fig.alt="Binary plus and minus signs: Logical text; Plus and minus signs."}
 local({
   r <- benchplot(d, "Method") + bench_annotation("GPU") + accuracy + resources +
     bench_group("GPU support", "GPU", bench_geom_text())
@@ -1406,7 +1467,7 @@ q <- benchplot(d, "Method") + bench_annotation("Language", icons = paths) +
   accuracy + resources
 ```
 
-```{r option-local-icon-files, echo=FALSE, fig.width=4.2256, fig.height=5.6968, fig.alt="Local icon files: Text annotation; Local PNG, SVG and JPEG files."}
+```{r option-local-icon-files, echo=FALSE, fig.width=4.2256, fig.height=5.1206, fig.alt="Local icon files: Text annotation; Local PNG, SVG and JPEG files."}
 local({
   paths <- bench_icon(c("Python", "Bash", "R"))
   paths["Bash"] <- bench_icon("Bash", format = "svg")
@@ -1435,7 +1496,7 @@ q <- benchplot(z, "Method") + bench_annotation("Icon", icons = TRUE) +
   accuracy + resources + bench_group("Implementation", "Icon", bench_geom_icon())
 ```
 
-```{r option-paths-stored-in-the-data, echo=FALSE, fig.width=4.9355, fig.height=5.6968, fig.alt="Paths stored in the data: Default; Customized."}
+```{r option-paths-stored-in-the-data, echo=FALSE, fig.width=4.9355, fig.height=5.1206, fig.alt="Paths stored in the data: Default; Customized."}
 local({
   paths <- bench_icon(c("Python", "Bash", "R"))
   z <- d
@@ -1459,7 +1520,7 @@ q <- benchplot(d, "Method") + accuracy + resources +
   bench_group("Language", "Language", bench_geom_icon(icons))
 ```
 
-```{r option-built-in-language-logos, echo=FALSE, fig.width=4.5551, fig.height=5.6968, fig.alt="Built-in language logos: Text metric; Built-in logos."}
+```{r option-built-in-language-logos, echo=FALSE, fig.width=4.5551, fig.height=5.1206, fig.alt="Built-in language logos: Text metric; Built-in logos."}
 local({
   icons <- bench_icon(c("Python", "Bash", "R"), format = "png")
   bench_icons()[, c("name", "label", "license")]
@@ -1482,11 +1543,60 @@ q <- p + bench_legend(position = "top")
 r <- p + bench_legend(position = "right")
 ```
 
-```{r option-legend-placement, echo=FALSE, fig.width=5.0734, fig.height=8.0469, fig.alt="Legend placement: Bottom; Top; Right."}
+```{r option-legend-placement, echo=FALSE, fig.width=5.0714, fig.height=7.1999, fig.alt="Legend placement: Bottom; Top; Right."}
 local({
   q <- p + bench_legend(position = "top")
   r <- p + bench_legend(position = "right")
   draw_panels(list("Bottom" = p, "Top" = q, "Right" = r), columns = 1L)
+})
+```
+
+### Combined symbol guide titles
+
+Rename joint symbol guides with titles, a named character vector keyed by group. This preserves one Worse-to-Better guide per group and leaves the colour and area mappings unchanged. Additional named titles preserve earlier ones; titles = NULL clears all title overrides. Individual-channel titles intentionally produce separate guides.
+
+```r
+q <- section_plot + bench_legend(titles = c(Accuracy = "Accuracy utility"))
+```
+
+```{r option-combined-symbol-guide-titles, echo=FALSE, fig.width=1.7202, fig.height=6.4279, fig.alt="Combined symbol guide titles: Default joint guide; Renamed joint guide."}
+local({
+  q <- section_plot + bench_legend(titles = c(Accuracy = "Accuracy utility"))
+  draw_panels(list("Default joint guide" = section_plot, "Renamed joint guide" = q), columns = 1L)
+})
+```
+
+### Separate symbol guides
+
+Independent channels keep separate keys. Automatic normalized symbol-area keys use three labelled marks; joint keys retain six progression marks. Both measure actual glyph widths to keep marks apart, including when custom breaks request more marks.
+
+```r
+q <- section_plot + bench_scale_fill("Accuracy", title = "Accuracy utility")
+```
+
+```{r option-separate-symbol-guides, echo=FALSE, fig.width=1.8209, fig.height=6.9338, fig.alt="Separate symbol guides: Joint guide; Independent channel title."}
+local({
+  q <- section_plot + bench_scale_fill("Accuracy", title = "Accuracy utility")
+  draw_panels(list("Joint guide" = section_plot, "Independent channel title" = q), columns = 1L)
+})
+```
+
+### Incremental legend edits and reset
+
+Changing legend position preserves visibility, column count, merging and titles. reset = TRUE restores bottom placement and the other constructor defaults.
+
+```r
+r <- p + bench_legend(position = "right", ncol = 1)
+q <- r + bench_legend(position = "top")
+s <- q + bench_legend(reset = TRUE)
+```
+
+```{r option-incremental-legend-edits-and-reset, echo=FALSE, fig.width=3.9282, fig.height=6.1463, fig.alt="Incremental legend edits and reset: Move; keep one column; Reset legend settings."}
+local({
+  r <- p + bench_legend(position = "right", ncol = 1)
+  q <- r + bench_legend(position = "top")
+  s <- q + bench_legend(reset = TRUE)
+  draw_panels(list("Move; keep one column" = q, "Reset legend settings" = s), columns = 1L)
 })
 ```
 
@@ -1498,7 +1608,7 @@ show = FALSE removes the guide block. Individual keys can instead be controlled 
 q <- p + bench_legend(show = FALSE)
 ```
 
-```{r option-hide-all-legends, echo=FALSE, fig.width=3.9282, fig.height=5.2044, fig.alt="Hide all legends: Default; Customized."}
+```{r option-hide-all-legends, echo=FALSE, fig.width=3.9282, fig.height=4.5969, fig.alt="Hide all legends: Default; Customized."}
 local({
   q <- p + bench_legend(show = FALSE)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1513,7 +1623,7 @@ ncol is the maximum keys per row. Keys wrap earlier when their labels need more 
 q <- p + bench_legend(ncol = 1)
 ```
 
-```{r option-legend-column-count, echo=FALSE, fig.width=3.9282, fig.height=6.6463, fig.alt="Legend column count: Default; Customized."}
+```{r option-legend-column-count, echo=FALSE, fig.width=3.9282, fig.height=6.1325, fig.alt="Legend column count: Default; Customized."}
 local({
   q <- p + bench_legend(ncol = 1)
   draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
@@ -1533,7 +1643,7 @@ r <- benchplot(d, "Method") +
 q <- r + bench_legend(merge = FALSE)
 ```
 
-```{r option-merge-identical-guides, echo=FALSE, fig.width=3.0148, fig.height=5.0396, fig.alt="Merge identical guides: Merged identical keys; Separate keys."}
+```{r option-merge-identical-guides, echo=FALSE, fig.width=3.0148, fig.height=5.1333, fig.alt="Merge identical guides: Merged identical keys; Separate keys."}
 local({
   r <- benchplot(d, "Method") +
     bench_group("First", c("AUROC", "F1"), bounds = quality_bounds[c("AUROC", "F1")]) +
@@ -1559,7 +1669,7 @@ bench_save(p, paste0(stem, ".png"))
 layout <- bench_grob(p)$layout_spec
 ```
 
-```{r option-pdf-svg-and-png-files, echo=FALSE, fig.width=3.9282, fig.height=2.8681, fig.alt="PDF SVG and PNG files: Saved PNG; PDF and SVG also written."}
+```{r option-pdf-svg-and-png-files, echo=FALSE, fig.width=3.9282, fig.height=2.5800, fig.alt="PDF SVG and PNG files: Saved PNG; PDF and SVG also written."}
 local({
   stem <- tempfile("benchplot-")
   bench_save(p, paste0(stem, ".pdf"))
@@ -1582,7 +1692,7 @@ bench_save(p, wide, width = 5, height = 2)
 layout <- bench_grob(p)$layout_spec
 ```
 
-```{r option-export-width-and-height, echo=FALSE, fig.width=5.1969, fig.height=4.6433, fig.alt="Export width and height: Width 3 in; automatic height; Page 5 x 2 in."}
+```{r option-export-width-and-height, echo=FALSE, fig.width=5.1969, fig.height=4.4116, fig.alt="Export width and height: Width 3 in; automatic height; Page 5 x 2 in."}
 local({
   small <- tempfile(fileext = ".png")
   wide <- tempfile(fileext = ".png")
@@ -1605,7 +1715,7 @@ bench_save(p, high, width = 4, dpi = 600)
 layout <- bench_grob(p)$layout_spec
 ```
 
-```{r option-raster-resolution, echo=FALSE, fig.width=4.1969, fig.height=6.0644, fig.alt="Raster resolution: 96 dpi; 600 dpi."}
+```{r option-raster-resolution, echo=FALSE, fig.width=4.1969, fig.height=5.4467, fig.alt="Raster resolution: 96 dpi; 600 dpi."}
 local({
   low <- tempfile(fileext = ".png")
   high <- tempfile(fileext = ".png")

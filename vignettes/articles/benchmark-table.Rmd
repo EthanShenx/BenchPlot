@@ -37,6 +37,16 @@ d$Overall <- bench_aggregate(d, c("AUROC", "F1", "Time"),
 
 `Overall` is an explicitly created utility column. Raw AUROC, F1, time and memory remain unchanged. Fixed bounds make the scoring rule reproducible when methods are added or removed.
 
+To adapt a CSV, replace the synthetic `d` above, then recompute its summary columns using your own metrics and bounds:
+
+```r
+d <- read.csv("benchmark.csv", check.names = FALSE, na.strings = c("", "NA"))
+str(d)                         # numeric measurements; text metadata
+names(d)                       # use these exact names in bench_group()
+```
+
+Keep measurement columns numeric and use explicit NA for missing results. Convert placeholders such as `"failed"` deliberately before plotting; BenchPlot never silently coerces them. Give each evaluated configuration a unique `Method`.
+
 ## Create the plot
 
 Select `bench_layout("table")` explicitly, then compose the columns in their display order. One `bench_group()` can also mix geometries by supplying a list.
@@ -63,6 +73,8 @@ p
 
 Bubbles display raw values by default; bars hide them by default. Use `bench_geom_bubble(labels = FALSE)` or `bench_geom_bar(labels = TRUE)` in the corresponding group to change this.
 
+Explicit display labels such as `Time (s)` are used verbatim. Implicit minimized labels receive `(lower)`, meaning lower is better. Use `theme_bench(direction_label = "text")` for a full direction cue or `"none"` to hide it.
+
 ## Display options
 
 This option has method, metric-group and optional parent headers. Their backgrounds are controlled independently from the row stripes. Metadata are columns before the metrics; column labels appear at the bottom.
@@ -86,6 +98,8 @@ q
 
 Use `bench_annotation("Language", icons = bench_icon(c("Python", "R", "Bash")))` in place of the plain Language annotation to show built-in logos. Other annotation columns can use coloured text or plus/minus signs. [Metadata and icons](customization.html#metadata-and-icons) has executable examples. Bar-specific options include [inside/outside values](customization.html#bar-value-placement) and [broken length scales](customization.html#broken-bar-length-scale).
 
+The second figure edits `p` incrementally. Only explicitly supplied layout, scale, legend or theme fields change. For example, `p + bench_scale_fill("Accuracy", title = "Revised colour title")` preserves its palette, limits, reversal and mapping. Use `title = NULL` to clear that override or `reset = TRUE` in a scale, layout or legend call to restore its defaults. To change a group's metrics or geometry, edit its original `bench_group()` declaration; adding the same group name does not replace it.
+
 ## Legends
 
 Each group trains its own fill scale. In this example the Accuracy rank key is separate from its normalized area key, and the other groups have their own palettes. Bottom placement is the default; the second figure places keys on the right. Top placement is also available.
@@ -104,9 +118,13 @@ Identical guides can merge; different domains, titles or mappings remain separat
 bench_save(p, "benchmark-table.pdf")
 bench_save(p, "benchmark-table.svg")
 bench_save(p, "benchmark-table.png", dpi = 600)
+# 180 mm journal panel; width and height are specified in inches:
+bench_save(p, "benchmark-table-180mm.pdf", width = 180 / 25.4)
 ```
 
 Automatic dimensions preserve the plot's nominal font size and compact spacing. Set `width` or `height` in inches when a journal requires a particular page size; the whole figure scales proportionally. PDF/SVG keep text and geometric marks as vectors; icons are embedded rasters.
+
+In a non-interactive `Rscript`, export directly with `bench_save()`. An unconditional `print(p)` may open R's default PDF preview device, which can warn or substitute unsupported Unicode glyphs such as an en dash. This preview warning does not indicate corruption of files written by `bench_save()`; use an installed font supporting your labels for Unicode text.
 
 ## Next steps
 

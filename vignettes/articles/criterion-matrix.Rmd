@@ -43,6 +43,16 @@ d$Overall <- rowSums(d[metrics])
 
 Every criterion is a defined score in `[0, 1]`. The summary is an explicit raw sum in `[0, 8]`. `rowSums()` propagates a missing criterion into the summary here; choose and report another aggregation policy explicitly if appropriate.
 
+To adapt a CSV, replace the synthetic `d` above, then recompute its summary columns using your own metrics and bounds:
+
+```r
+d <- read.csv("benchmark.csv", check.names = FALSE, na.strings = c("", "NA"))
+str(d)                         # numeric measurements; text metadata
+names(d)                       # use these exact names in bench_group()
+```
+
+Keep measurement columns numeric and use explicit NA for missing results. Convert placeholders such as `"failed"` deliberately before plotting; BenchPlot never silently coerces them. Give each evaluated configuration a unique `Method`.
+
 ## Create the plot
 
 Use `bench_layout("matrix")`. Declare criterion groups in their row order. The groups below share a grey score key, while the final summary row has its own purple raw-score key.
@@ -75,7 +85,7 @@ p
 * Darker grey means a higher raw score in this explicitly reversed palette. Strip colours identify criterion categories and do not encode score.
 * The overall row uses full heatmap cells and a separate raw domain. A missing overall score remains NA.
 
-Matrix placement does not change the input values, normalization or ranking. `bench_data(p)` still identifies every cell by method, metric and group.
+Matrix placement does not change the input values, normalization or ranking. `bench_data(p)` still identifies every cell by method, metric and group. Its row/column fields remain logical method/metric indices and do not transpose with the display.
 
 ## Display options
 
@@ -94,7 +104,7 @@ This option uses row-group strips in place of metric-group header bands. `parent
 
 ```{r matrix-display, fig.width=6.2, fig.height=4.9, fig.alt="Criterion matrix with a dark corner title, angled top method labels, a language-logo metadata row, missing dashes and legends on the right."}
 q <- p + bench_annotation("Language", icons = bench_icon(c("Python", "R", "Bash"))) +
-  bench_layout("matrix", title = "Software quality", strip_colours = strips) +
+  bench_layout(title = "Software quality") +
   theme_bench(label_angle = 45, method_header_fill = RColorBrewer::brewer.pal(9, "Blues")[8],
     header_radius = .6, na_label = "-", na_colour = "grey50") +
   bench_legend(position = "right")
@@ -102,6 +112,8 @@ q
 ```
 
 `group_header_fill` does not create header bands in this option; use `strip_colours` for row groups. `parent_header_fill` colours outer parent strips. Numeric labels, mixed geometries and per-metric decimals remain available through each group's geometry specification. Use grey `stripe_fill` if enabling criterion-row shading.
+
+The second figure edits `p` incrementally. Only explicitly supplied layout, scale, legend or theme fields change. For example, `p + bench_scale_fill("Availability", title = "Revised colour title")` preserves its palette, limits, reversal and mapping. Use `title = NULL` to clear that override or `reset = TRUE` in a scale, layout or legend call to restore its defaults. To change a group's metrics or geometry, edit its original `bench_group()` declaration; adding the same group name does not replace it.
 
 ## Legends
 
@@ -121,9 +133,13 @@ When criteria use different units or scoring rules, declare separate groups and 
 bench_save(p, "criterion-matrix.pdf")
 bench_save(p, "criterion-matrix.svg")
 bench_save(p, "criterion-matrix.png", dpi = 600)
+# 90 mm journal panel; width and height are specified in inches:
+bench_save(p, "criterion-matrix-90mm.pdf", width = 90 / 25.4)
 ```
 
 Automatic export dimensions include the top labels, criterion names, strips and legends. Use `row_height`, `cell_width` and font size to set density before resizing the complete figure with `bench_save(width = ...)`. PDF/SVG preserve the squares, strips and text as vector graphics; logos are embedded rasters.
+
+In a non-interactive `Rscript`, export directly with `bench_save()`. An unconditional `print(p)` may open R's default PDF preview device, which can warn or substitute unsupported Unicode glyphs such as an en dash. This preview warning does not indicate corruption of files written by `bench_save()`; use an installed font supporting your labels for Unicode text.
 
 ## Next steps
 

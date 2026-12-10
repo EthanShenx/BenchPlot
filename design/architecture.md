@@ -69,5 +69,36 @@ sets the fraction at which square corners are reached, rather than switching
 shape at a cutoff. Area is proportional to 0.025 + 0.975 * the mapped fraction.
 Side lengths compensate for the changing corner area, avoiding a size jump. Combined Worse/Better guides are generated only for
 matching normalized fill/area domains and breaks with one shared shape threshold;
-independent channels and user guide titles retain separate keys. Symbols remain
+independent channels and individual-channel guide titles retain separate keys. Symbols remain
 vector primitives. No plotting dependency was added.
+
+
+## Incremental edits and usability corrections (0.5.0)
+
+Scale, layout and legend constructors retain their defaults for first use and
+record which arguments were explicitly supplied. Adding a component patches
+only those fields; `NULL` clears an optional override and `reset = TRUE`
+replaces that component with its constructor defaults before applying arguments.
+A reset layout therefore uses the constructor's table default unless a type is
+supplied. Theme patches keep their existing semantics. Changing group metrics
+or geometry requires editing the original declaration; group addition never
+silently replaces evidence or encodings.
+
+`bench_legend(titles = ...)` changes combined symbol-guide titles by group name
+without modifying the channel scales. Individual scale titles still deliberately
+separate channels. Geometry-aware guide measurement uses the same symbol side
+lengths as drawing, includes unlabelled glyphs, and reserves a small gap between
+marks and between titles and marks. Separate normalized symbol-area keys use
+three labelled marks by default; joint keys keep six progression marks.
+
+Explicit metric labels are verbatim. For implicit minimized labels the default
+cue is `(lower)`, with `direction_label = "none"` or `"text"` as alternatives.
+Default guide titles name their encoded quantity: utility, normalized score,
+raw score or rank. Diagnostics cite input rows before sorting and offer concrete
+recovery steps. Logical `bench_data()` indices remain independent of physical
+matrix transposition and dataset bands.
+
+The correction suite checks all three layouts and guide placements, partial
+updates, explicit clearing/reset, retained raw data and import recovery. Public
+API replays also compare exported SVG colours and explicit labels. These are
+regression checks of a simulated first-use audit, not a human usability study.

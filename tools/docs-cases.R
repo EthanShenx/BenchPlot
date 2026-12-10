@@ -209,6 +209,12 @@ recipe("Groups and geometries", "Matrix corner title",
   "title labels the corner above the criterion names. NULL uses theme_bench(method_header) in a matrix and leaves the corner empty in a sectioned layout. method_header_fill and header_style set its appearance.",
   'q <- matrix_plot + bench_layout("matrix", title = "Assessment")',
   "bench_layout@title", panels = 'list("Default corner title" = matrix_plot, "Custom title" = q)')
+recipe("Groups and geometries", "Incremental layout edits and reset",
+  "Only explicitly supplied layout fields change. A title-only edit preserves the plotting option, strip colours and section fill. NULL clears optional overrides; reset = TRUE restores constructor defaults before applying the new fields.",
+  r"--(r <- matrix_plot + bench_layout(strip_colours = c(Accuracy = "#66C2A5"))
+q <- r + bench_layout(title = "Revised assessment")
+s <- q + bench_layout("matrix", reset = TRUE))--",
+  "bench_layout@reset", panels = 'list("Title edit keeps strips" = q, "Explicit reset" = s)')
 recipe("Groups and geometries", "Matrix row-group strips",
   "strip_colours maps declared group names to row strip colours. Other strips use the group header_fill or a palette swatch. Parent groups add outer strip tracks. Standard palette and scale settings continue to control the cells.",
   r"--(q <- matrix_plot + bench_layout("matrix", strip_colours =
@@ -293,6 +299,11 @@ theme_recipe("Row height", "row_height sets a preferred minimum height in millim
   'q <- p + theme_bench(row_height = 6)', "row_height")
 theme_recipe("Metric cell width", "cell_width sets the preferred minimum metric width in millimetres. Long headers and values may need more room.",
   'q <- p + theme_bench(cell_width = 18)', "cell_width")
+theme_recipe("Metric direction labels",
+  "auto adds (lower) to implicit lower-is-better labels. Explicit labels, including units, stay verbatim. none removes the cue; text appends the full phrase (lower is better), including to explicit labels. Direction and raw values never change.",
+  r"--(q <- p + theme_bench(direction_label = "text")
+r <- p + theme_bench(direction_label = "none"))--", "direction_label",
+  panels = 'list("Automatic" = p, "Full direction cue" = q, "No cue" = r)')
 theme_recipe("Column label angle",
   "label_angle accepts any finite number of degrees counterclockwise, including negative and fractional values. The layout reserves the rotated label extent.",
   'q <- p + theme_bench(label_angle = -35)', "label_angle")
@@ -375,6 +386,16 @@ recipe("Visual channels and scales", "Bar length limits",
 q <- r + bench_scale_length("Runtime", limits = c(0, 100)))--",
   c("bench_scale_length@group", "bench_scale_length@limits"),
   panels = 'list("Observed maximum 70 s" = r, "Reference maximum 100 s" = q)')
+recipe("Visual channels and scales", "Incremental scale edits and reset",
+  "A title-only scale edit preserves palette, reversal, swatch range, mapping, limits and breaks. The same rule applies to size and length scales. Explicit NULL clears optional overrides. reset = TRUE restores that channel's constructor defaults; the group's original palette and data remain intact.",
+  r"--(r <- p + bench_scale_fill("Accuracy", palette = "Purples", reverse = TRUE,
+  palette_range = c(2, 7), mapping = "continuous")
+q <- r + bench_scale_fill("Accuracy", title = "Accuracy utility")
+s <- q + bench_scale_fill("Accuracy", reset = TRUE) +
+  bench_scale_size("Accuracy", reset = TRUE) +
+  bench_scale_length("Resources", reset = TRUE))--",
+  c("bench_scale_fill@reset", "bench_scale_size@reset", "bench_scale_length@reset"),
+  panels = 'list("Title edit keeps the mapping" = q, "Explicit scale reset" = s)')
 recipe("Visual channels and scales", "Fill guide title and breaks",
   "Customize the fill key with title and increasing breaks within its domain. This changes the guide labels while preserving the mapping.",
   'q <- p + bench_scale_fill("Accuracy", title = "Accuracy score", breaks = c(0, .5, 1))',
@@ -462,6 +483,20 @@ recipe("Legends", "Legend placement",
   r"--(q <- p + bench_legend(position = "top")
 r <- p + bench_legend(position = "right"))--",
   "bench_legend@position", panels = 'list("Bottom" = p, "Top" = q, "Right" = r)')
+recipe("Legends", "Combined symbol guide titles",
+  "Rename joint symbol guides with titles, a named character vector keyed by group. This preserves one Worse-to-Better guide per group and leaves the colour and area mappings unchanged. Additional named titles preserve earlier ones; titles = NULL clears all title overrides. Individual-channel titles intentionally produce separate guides.",
+  r"--(q <- section_plot + bench_legend(titles = c(Accuracy = "Accuracy utility")))--",
+  "bench_legend@titles", panels = 'list("Default joint guide" = section_plot, "Renamed joint guide" = q)')
+recipe("Legends", "Separate symbol guides",
+  "Independent channels keep separate keys. Automatic normalized symbol-area keys use three labelled marks; joint keys retain six progression marks. Both measure actual glyph widths to keep marks apart, including when custom breaks request more marks.",
+  r"--(q <- section_plot + bench_scale_fill("Accuracy", title = "Accuracy utility"))--",
+  "bench_scale_fill@title", panels = 'list("Joint guide" = section_plot, "Independent channel title" = q)')
+recipe("Legends", "Incremental legend edits and reset",
+  "Changing legend position preserves visibility, column count, merging and titles. reset = TRUE restores bottom placement and the other constructor defaults.",
+  r"--(r <- p + bench_legend(position = "right", ncol = 1)
+q <- r + bench_legend(position = "top")
+s <- q + bench_legend(reset = TRUE))--",
+  "bench_legend@reset", panels = 'list("Move; keep one column" = q, "Reset legend settings" = s)')
 recipe("Legends", "Hide all legends", "show = FALSE removes the guide block. Individual keys can instead be controlled through their scale.",
   'q <- p + bench_legend(show = FALSE)', "bench_legend@show")
 recipe("Legends", "Legend column count",

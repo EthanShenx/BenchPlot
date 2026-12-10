@@ -35,6 +35,11 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn("library(BenchPlot)", text)
             self.assertIn("benchplot(d,", text)
             self.assertIn("bench_save(p,", text)
+            self.assertIn('read.csv("benchmark.csv", check.names = FALSE', text)
+            self.assertIn("/ 25.4", text)
+            self.assertIn("inches", text)
+            self.assertIn("reset = TRUE", text)
+            self.assertIn("Rscript", text)
 
     def test_conversion_preserves_code_languages(self):
         with tempfile.TemporaryDirectory() as temporary:
