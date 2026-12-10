@@ -69,6 +69,7 @@ articles:
   - articles/icons
 reference:
 - title: Compose a plot
+  desc: "See the [API stability policy](../API.html) for supported contracts and patch-release compatibility."
   contents:
   - benchplot
   - bench_group

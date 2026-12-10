@@ -69,7 +69,7 @@ LEGACY_ANCHORS = {
 
 SUPPORTING_PAGES = {
     "articles/gallery.rst", "articles/variations.rst", "articles/icons.rst",
-    "authors.rst", "LICENSE.rst", "LICENSE-text.rst", "CONTRIBUTING.rst",
+    "authors.rst", "LICENSE.rst", "LICENSE-text.rst", "CONTRIBUTING.rst", "API.rst",
 }
 
 

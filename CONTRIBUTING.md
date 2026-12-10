@@ -9,4 +9,4 @@ Report bugs and proposals through [GitHub issues](https://github.com/EthanShenx/
 
 The [API compatibility policy](API.md) defines patch-release guarantees. Run
 `Rscript tools/release-audit.R` and `python3 tools/asset-audit.py` alongside the
-package checks. See the [release review](design/release/0.5.0.md) for CRAN gates.
+package checks. See the [release review](https://github.com/EthanShenx/BenchPlot/blob/main/design/release/0.5.0.md) for CRAN gates.
