@@ -1,3 +1,12 @@
+# BenchPlot 0.5.0
+
+* Preserve existing layout, scale and legend settings during incremental edits. Explicit `NULL` clears optional overrides; `reset = TRUE` restores constructor defaults.
+* Rename combined symbol guides with `bench_legend(titles = ...)` without splitting channels. Space keys using rendered glyph extents and add title clearance; separate normalized symbol-area keys now default to three labelled marks.
+* Replace ambiguous implicit `(min)` direction cues with `(lower)`, preserve explicit metric labels verbatim, and add `theme_bench(direction_label = ...)` for full or hidden cues.
+* Clarify default legend titles to distinguish utility, normalized score, raw score and rank.
+* Report typo suggestions, available columns, invalid measurement values and input rows, duplicate identifiers and group replacement guidance.
+* Expand all three standalone guides with CSV adaptation, incremental editing, millimetre exports and preview-device troubleshooting. Clarify logical cell indices and rank direction, and illustrate every new control.
+
 # BenchPlot 0.4.1
 
 * Document the benchmark table, criterion matrix and sectioned symbol plot as three independent plotting options, each with its own standalone usage, display, legend and export guide.

@@ -11,11 +11,14 @@ bench_data(plot)
 }
 \value{
 A data frame with one row per method, metric and group, including
-  display row and column, method ID, group, metric, direction, raw,
+  logical method-row and metric-column indices, method ID, group, metric, direction, raw,
   normalized and rank. Sectioned data also include the dataset label.
   Normalization and ranking use the methods within each dataset. When
   categorical metrics are present, raw_text holds
   their original labels and their numeric fields and direction are NA.
+  These logical indices do not transpose in a criterion matrix and do not
+  count dataset-band rows. Use method, metric, group and section to identify
+  cells, rather than treating row/column as physical display coordinates.
   The original input is accessible as plot$data.
 }
 \description{

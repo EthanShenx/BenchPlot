@@ -8,7 +8,8 @@ bench_layout(
   type = c("table", "matrix", "sectioned"),
   title = NULL,
   strip_colours = NULL,
-  section_fill = "#E5F5E0"
+  section_fill = "#E5F5E0",
+  reset = FALSE
 )
 }
 \arguments{
@@ -24,6 +25,10 @@ for matrix layouts and leaves the sectioned corner empty.}
 Unspecified groups use their header_fill or a Brewer palette swatch.}
 
 \item{section_fill}{Dataset band colour, independent of row stripe_fill.}
+
+\item{reset}{Replace previous layout settings with constructor defaults before
+applying this component. Otherwise only explicitly supplied fields change.
+Explicit NULL clears an optional override.}
 }
 \value{
 A layout component. Existing geometry, scale, theme and export

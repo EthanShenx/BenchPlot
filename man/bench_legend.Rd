@@ -8,7 +8,9 @@ bench_legend(
   show = TRUE,
   ncol = 8L,
   merge = TRUE,
-  position = c("bottom", "right", "top")
+  position = c("bottom", "right", "top"),
+  titles = NULL,
+  reset = FALSE
 )
 }
 \arguments{
@@ -19,6 +21,13 @@ bench_legend(
 \item{merge}{Combine identical guides with equal titles, breaks and mappings.}
 
 \item{position}{Place guides at the bottom, right or top of the table.}
+
+\item{titles}{Named character vector of combined symbol-guide titles, keyed by
+group name. Updates preserve other group titles. NULL clears all overrides.
+Individual-channel titles belong in the corresponding bench_scale_* call.}
+
+\item{reset}{Restore legend defaults before applying this component; otherwise
+only explicitly supplied fields change.}
 }
 \value{
 A legend component. Individual guides can also be configured through

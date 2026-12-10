@@ -18,7 +18,11 @@
 #'   contain no observed bar endpoints. Applies to all bars in the group.
 #'   Crossing bars carry a double slash and each affected column names the
 #'   omitted interval. Fill, printed values and scores keep their original scales.
-#' @param title Optional guide title.
+#' @param title Optional individual-channel guide title. Use bench_legend(titles = ...)
+#'   to rename a combined symbol guide without separating its channels.
+#' @param reset Replace this channel's previous scale settings with constructor
+#'   defaults. Otherwise only explicitly supplied fields change. Explicit NULL
+#'   clears optional overrides such as limits, breaks, palette or title.
 #' @param show Display this guide. A bar length sharing its visible fill
 #'   domain and mapping uses the same key by default. Set show = TRUE in
 #'   bench_scale_length() to display a separate length key.
@@ -33,33 +37,36 @@
 #' @export
 bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL,
                              title = NULL, show = TRUE, reverse = FALSE,
-                             palette_range = NULL, mapping = c("discrete", "continuous")) {
+                             palette_range = NULL, mapping = c("discrete", "continuous"), reset = FALSE) {
   if (!is.null(palette_range)) {
     bounds_pair(palette_range, "palette_range")
     if (any(palette_range < 1 | palette_range != floor(palette_range))) abort("palette_range needs swatch indices.")
   }
   scale <- scale_spec(group, "fill", palette, limits, breaks, title, show)
   scale$reverse <- flag(reverse, "reverse")
-  scale$palette_range <- palette_range
+  scale["palette_range"] <- list(palette_range)
   scale$mapping <- match.arg(mapping)
   scale$explicit_mapping <- !missing(mapping)
-  scale
+  supplied <- setdiff(names(match.call())[-1L], c("group", "reset"))
+  if ("mapping" %in% supplied) supplied <- c(supplied, "explicit_mapping")
+  component_update(scale, supplied, reset)
 }
 
 #' @rdname bench_scale_fill
 #' @export
-bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE) {
-  scale_spec(group, "size", NULL, limits, breaks, title, show)
+bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE, reset = FALSE) {
+  scale <- scale_spec(group, "size", NULL, limits, breaks, title, show)
+  component_update(scale, setdiff(names(match.call())[-1L], c("group", "reset")), reset)
 }
 
 #' @rdname bench_scale_fill
 #' @export
 bench_scale_length <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE,
-                               omit = NULL) {
+                               omit = NULL, reset = FALSE) {
   if (!is.null(omit)) bounds_pair(omit, "omit")
   scale <- scale_spec(group, "length", NULL, limits, breaks, title, show)
-  scale$omit <- omit
-  scale
+  scale["omit"] <- list(omit)
+  component_update(scale, setdiff(names(match.call())[-1L], c("group", "reset")), reset)
 }
 
 scale_spec <- function(group, aesthetic, palette, limits, breaks, title, show) {
@@ -127,6 +134,10 @@ scale_breaks <- function(domain, variable) {
 
 train_scales <- function(plot, cells) {
   scales <- list()
+  titles <- plot$legend$titles
+  unknown <- setdiff(names(titles), names(plot$groups))
+  if (length(unknown)) abort("Unknown combined-guide group: ", paste(unknown, collapse = ", "),
+                             ". Available groups: ", paste(names(plot$groups), collapse = ", "), ".")
   for (g in plot$groups) {
     specs <- list()
     for (a in c("fill", "size", "length")) {
@@ -162,9 +173,10 @@ train_scales <- function(plot, cells) {
         if (any(inside(breaks))) abort("A guide break lies inside omit for ", g$name, ".")
       }
       palette <- if (a == "fill") palette_for(cfg$palette %or% g$palette, cfg$reverse %or% FALSE, cfg$palette_range)
-      heading <- switch(a, fill = paste(g$name, if (variable == "rank") "rank" else "palette"),
-                        size = if (variable == "normalized") "Score" else paste("Size /", variable),
-                        length = paste("Length /", variable))
+      heading <- switch(a,
+        fill = paste(g$name, switch(variable, normalized = "utility", rank = "rank", raw = "raw score")),
+        size = if (variable == "normalized") "Normalized score" else paste("Area /", variable),
+        length = if (variable == "normalized") "Utility / length" else paste("Length /", variable))
       if (a != "fill" && variable == "raw") heading <- paste(g$name, heading, sep = " / ")
       redundant_length <- a == "length" && isTRUE(specs$fill$show) &&
         identical(variable, specs$fill$variable) && identical(domain, specs$fill$domain)
@@ -190,11 +202,22 @@ train_scales <- function(plot, cells) {
             is.null(plot$scales[[g$name]]$fill$title) &&
             is.null(plot$scales[[g$name]]$size$title)) {
           specs$fill$aesthetic <- "symbol"
-          specs$fill$title <- g$name
+          specs$fill$title <- titles[[g$name]] %or% g$name
           specs$fill$symbol_threshold <- thresholds[1]
           specs$size$show <- FALSE
         }
       }
+    }
+    combined <- identical(specs$fill$aesthetic, "symbol")
+    if (!is.null(titles[[g$name]]) && !combined) {
+      abort("Group '", g$name, "' has no combined symbol guide. Use bench_scale_fill() or ",
+            "bench_scale_size() titles for separate channels, or clear channel title/break overrides ",
+            "to restore matching normalized guides. Clear the combined title with bench_legend(titles = NULL).")
+    }
+    if (!combined && !is.null(specs$size$symbol_threshold) &&
+        is.null(plot$scales[[g$name]]$size$breaks) &&
+        identical(as.double(specs$size$domain), c(0, 1))) {
+      specs$size$breaks <- c(0, .5, 1)
     }
     scales[[g$name]] <- specs
   }

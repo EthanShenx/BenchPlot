@@ -15,7 +15,8 @@ bench_scale_fill(
   show = TRUE,
   reverse = FALSE,
   palette_range = NULL,
-  mapping = c("discrete", "continuous")
+  mapping = c("discrete", "continuous"),
+  reset = FALSE
 )
 
 bench_scale_size(
@@ -23,7 +24,8 @@ bench_scale_size(
   limits = NULL,
   breaks = NULL,
   title = NULL,
-  show = TRUE
+  show = TRUE,
+  reset = FALSE
 )
 
 bench_scale_length(
@@ -32,7 +34,8 @@ bench_scale_length(
   breaks = NULL,
   title = NULL,
   show = TRUE,
-  omit = NULL
+  omit = NULL,
+  reset = FALSE
 )
 }
 \arguments{
@@ -47,7 +50,8 @@ Limits must cover observed values. Raw area and length start at zero.}
 \item{breaks}{Optional increasing guide values within the domain. Defaults
 to 0.2 steps on unit colour scales and endpoint labels on unit area keys.}
 
-\item{title}{Optional guide title.}
+\item{title}{Optional individual-channel guide title. Use bench_legend(titles = ...)
+to rename a combined symbol guide without separating its channels.}
 
 \item{show}{Display this guide. A bar length sharing its visible fill
 domain and mapping uses the same key by default. Set show = TRUE in
@@ -60,6 +64,10 @@ palette in its original order. For example c(3, 8) excludes its extremes.}
 
 \item{mapping}{"discrete" samples the nearest palette swatch (the default).
 "continuous" interpolates between swatches and uses the same ramp in its key.}
+
+\item{reset}{Replace this channel's previous scale settings with constructor
+defaults. Otherwise only explicitly supplied fields change. Explicit NULL
+clears optional overrides such as limits, breaks, palette or title.}
 
 \item{omit}{Optional pair of limits for an open interval omitted from the
 bar length axis. Supply values in the units of length_by (set it to "raw"

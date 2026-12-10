@@ -10,6 +10,9 @@
 #'   (white). The default stays "#D9D9D9". Does not colour headers.
 #' @param background,ink,line Colours for paper, labels and rules.
 #' @param label_angle Column label rotation in degrees, counterclockwise. Negative and fractional angles are supported.
+#' @param direction_label Direction cue for minimized metrics: auto adds a compact
+#'   '(lower)' cue only when group labels were not explicitly provided; none
+#'   suppresses cues; text appends '(lower is better)' even to explicit labels.
 #' @param digits Significant digits for displayed raw values.
 #' @param na_label Missing-cell label, for example "NA", "-", "x" or "".
 #' @param na_colour Missing-cell colour. NULL uses ink.
@@ -38,7 +41,8 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
                         background = "white", ink = "black", line = "#737373",
                         label_angle = 90, digits = 3L, na_label = "NA", method_header = "Methods",
                         na_colour = NULL, header_style = c("light", "dark"), header_radius = NULL,
-                        method_header_fill = NULL, group_header_fill = NULL, parent_header_fill = NULL) {
+                        method_header_fill = NULL, group_header_fill = NULL, parent_header_fill = NULL,
+                        direction_label = c("auto", "none", "text")) {
   args <- as.list(environment())
   for (k in c("stripe", "rounded_headers", "separators", "border")) flag(args[[k]], k)
   for (k in c("fontsize", "row_height", "cell_width")) positive(args[[k]], k)
@@ -63,6 +67,7 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
   if (length(digits) != 1L || !digits %in% 1:15) abort("digits must be an integer from 1 to 15.")
   supplied <- names(match.call())[-1L]
   args$header_style <- header_style
+  args$direction_label <- match.arg(direction_label)
   out <- if (!length(supplied)) args else args[supplied]
   structure(out, class = c("bench_theme", "bench_component"))
 }
@@ -72,14 +77,26 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
 #' @param ncol Maximum number of guides on a line. Guides wrap automatically.
 #' @param position Place guides at the bottom, right or top of the table.
 #' @param merge Combine identical guides with equal titles, breaks and mappings.
+#' @param titles Named character vector of combined symbol-guide titles, keyed by
+#'   group name. Updates preserve other group titles. NULL clears all overrides.
+#'   Individual-channel titles belong in the corresponding bench_scale_* call.
+#' @param reset Restore legend defaults before applying this component; otherwise
+#'   only explicitly supplied fields change.
 #' @return A legend component. Individual guides can also be configured through
 #'   [bench_scale_fill()], [bench_scale_size()] and [bench_scale_length()].
 #' @export
-bench_legend <- function(show = TRUE, ncol = 8L, merge = TRUE, position = c("bottom", "right", "top")) {
+bench_legend <- function(show = TRUE, ncol = 8L, merge = TRUE, position = c("bottom", "right", "top"),
+                         titles = NULL, reset = FALSE) {
   positive(ncol, "ncol")
   if (ncol != floor(ncol)) abort("ncol must be an integer.")
-  component("bench_legend", show = flag(show, "show"), ncol = ncol, merge = flag(merge, "merge"),
-            position = match.arg(position))
+  if (!is.null(titles)) {
+    strings(titles, "titles")
+    strings(names(titles), "titles names", unique = TRUE)
+    titles <- as.list(titles)
+  }
+  value <- component("bench_legend", show = flag(show, "show"), ncol = ncol, merge = flag(merge, "merge"),
+                     position = match.arg(position), titles = titles)
+  component_update(value, setdiff(names(match.call())[-1L], "reset"), reset)
 }
 
 guide_list <- function(scales, cfg) {

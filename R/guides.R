@@ -13,10 +13,13 @@ guide_labels <- function(scale) {
   }
   ticks <- format_value(scale$breaks, 4)
   if (scale$automatic && identical(as.double(scale$domain), c(0, 1))) {
-    if (scale$aesthetic == "size") {
+    if (scale$aesthetic == "size" && is.null(scale$symbol_threshold)) {
       ticks <- rep("", length(ticks))
       ticks[c(1, length(ticks))] <- c("0", if (scale$variable == "normalized") "100%" else "1")
     } else ticks <- ifelse(scale$breaks == 0, "0", sprintf("%.1f", scale$breaks))
+  }
+  if (scale$aesthetic == "size" && !is.null(scale$symbol_threshold)) {
+    ticks <- vapply(scale$breaks, format_value, character(1), digits = 4)
   }
   ticks
 }
@@ -25,7 +28,7 @@ draw_guides <- function(l, rect, label, circle, rule) {
   em <- l$th$fontsize * 25.4 / 72
   for (r in seq_along(l$guides)) {
     top <- l$guide_top + (r - 1) * l$guide_h
-    base <- top + em + l$key_h
+    base <- top + em + l$key_gap + l$key_h
     for (box in l$guides[[r]]) {
       s <- box$scale
       left <- l$guide_left + box$x
@@ -83,4 +86,15 @@ draw_guides <- function(l, rect, label, circle, rule) {
       for (i in which(nzchar(ticks))) label(ticks[i], xx[i], base + em * .68, .85)
     }
   }
+}
+
+# Match the renderer, including the visible zero floor of adaptive symbols.
+guide_glyph_widths <- function(scale, row_h) {
+  area <- mapped_fraction(scale, scale$breaks)
+  if (scale$aesthetic == "symbol") {
+    symbol_dimensions(area, scale$symbol_threshold, row_h * .78)$side
+  } else if (scale$aesthetic == "size") {
+    if (!is.null(scale$symbol_threshold)) symbol_dimensions(area, scale$symbol_threshold, row_h)$side
+    else row_h * .92 * sqrt(area)
+  } else rep(0, length(area))
 }

@@ -9,8 +9,8 @@ bench_rank(x, direction = "maximize", ties = c("min", "average", "max"))
 \arguments{
 \item{x}{Numeric vector of raw measurements. Use NA for missing results.}
 
-\item{direction}{Either "maximize" or "minimize". A larger normalized value
-always indicates better performance.}
+\item{direction}{Either \"maximize\" (largest raw value ranks first) or
+\"minimize\" (smallest raw value ranks first). Rank 1 always means best.}
 
 \item{ties}{One of "min" (competition ranking), "average", or "max".}
 }

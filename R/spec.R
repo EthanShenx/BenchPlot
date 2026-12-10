@@ -33,12 +33,7 @@ benchplot <- function(data, method, order_by = NULL, decreasing = FALSE, section
     if (!is.atomic(groups) || !is.null(dim(groups)) || anyNA(groups) ||
         any(!nzchar(trimws(as.character(groups))))) abort("Sections must be non-missing labels.")
   }
-  id <- data[[method]]
-  if (!is.atomic(id) || !is.null(dim(id)) || anyNA(id) ||
-      any(!nzchar(trimws(as.character(id)))) ||
-      anyDuplicated(data[c(section, method)])) {
-    abort("Method identifiers must be unique within each section and non-missing.")
-  }
+  validate_identifiers(data, method, section)
   flag(decreasing, "decreasing")
   rows <- seq_len(nrow(data))
   if (!is.null(order_by)) {
@@ -93,6 +88,7 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
   one_string(name, "name")
   strings(metrics, "metrics", unique = TRUE)
   if (length(parent)) strings(parent, "parent")
+  labels_explicit <- !missing(labels)
   labels <- by_metric(strings(labels, "labels"), metrics, "labels")
   if (!is.null(header_fill)) validate_colours(one_string(header_fill, "header_fill"))
   validate_bounds(bounds, metrics)
@@ -112,7 +108,7 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
   component("bench_group", name = name, metrics = metrics, geoms = geoms,
             palette = palette, header_fill = header_fill, fill = channel(fill), size = channel(size),
             length_by = channel(length_by), direction = directions(direction, metrics),
-            parent = parent, labels = labels, bounds = bounds, ties = match.arg(ties))
+            parent = parent, labels = labels, labels_explicit = labels_explicit, bounds = bounds, ties = match.arg(ties))
 }
 
 channel <- function(x) {
@@ -138,14 +134,17 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
   if (!inherits(e2, "bench_component")) abort("Add a BenchPlot component.")
   switch(class(e2)[1],
     bench_group = {
-      if (e2$name %in% names(e1$groups)) abort("Duplicate group name: ", e2$name)
+      if (e2$name %in% names(e1$groups)) {
+        abort("Duplicate group name: ", e2$name, ". bench_group() adds a new group; it does not replace one. ",
+              "Edit the original '", e2$name, "' declaration to change its metrics or geometry.")
+      }
       columns_exist(e1$data, e2$metrics)
       for (j in seq_along(e2$metrics)) {
         metric <- e2$metrics[j]
         x <- e1$data[[metric]]
         categorical <- e2$geoms[[j]]$type %in% c("text", "icon") && is.null(dim(x)) &&
           (is.character(x) || is.factor(x) || is.logical(x))
-        if (!categorical) numbers(x, metric, missing = TRUE)
+        if (!categorical) validate_metric(x, metric)
         if (categorical && !is.null(e2$bounds[[metric]])) abort("Categorical text cannot have numeric bounds.")
       }
       e1$groups[[e2$name]] <- e2
@@ -162,11 +161,18 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
     },
     bench_scale = {
       if (!e2$group %in% names(e1$groups)) abort("Add the target group before its scale.")
-      e1$scales[[e2$group]][[e2$aesthetic]] <- e2
+      e1$scales[[e2$group]][[e2$aesthetic]] <- patch_component(e1$scales[[e2$group]][[e2$aesthetic]], e2)
     },
-    bench_layout = { e1$layout <- unclass(e2) },
+    bench_layout = { e1$layout <- patch_component(e1$layout, e2) },
     bench_theme = { e1$theme <- utils::modifyList(e1$theme, unclass(e2)) },
-    bench_legend = { e1$legend <- utils::modifyList(e1$legend, unclass(e2)) },
+    bench_legend = {
+      previous_titles <- e1$legend$titles
+      e1$legend <- patch_component(e1$legend, e2)
+      if (!isTRUE(attr(e2, "reset")) && "titles" %in% attr(e2, "specified") && !is.null(e2$titles)) {
+        for (name in names(e2$titles)) previous_titles[name] <- e2$titles[name]
+        e1$legend$titles <- previous_titles
+      }
+    },
     abort("Unknown component type.")
   )
   e1
@@ -175,11 +181,14 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 #' Inspect the measurements used by a benchmark figure
 #' @param plot A composed benchplot with at least one group.
 #' @return A data frame with one row per method, metric and group, including
-#'   display row and column, method ID, group, metric, direction, raw,
+#'   logical method-row and metric-column indices, method ID, group, metric, direction, raw,
 #'   normalized and rank. Sectioned data also include the dataset label.
 #'   Normalization and ranking use the methods within each dataset. When
 #'   categorical metrics are present, raw_text holds
 #'   their original labels and their numeric fields and direction are NA.
+#'   These logical indices do not transpose in a criterion matrix and do not
+#'   count dataset-band rows. Use method, metric, group and section to identify
+#'   cells, rather than treating row/column as physical display coordinates.
 #'   The original input is accessible as plot$data.
 #' @export
 bench_data <- function(plot) {

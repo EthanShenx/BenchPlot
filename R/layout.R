@@ -51,20 +51,25 @@ guide_layout <- function(guides, width, ncol, fs, measure, row_h) {
     ticks <- guide_labels(s)
     positions <- guide_positions(s)
     tw <- vapply(ticks, measure, numeric(1), size = fs * .85)
-    # Adjacent labels need enough space at their true scale positions.
-    keep <- if (s$aesthetic == "symbol") which(nzchar(ticks)) else seq_along(ticks)
+    # Measure labels and actual glyph extents independently; unlabelled marks
+    # still need room, especially the large end of a progressive symbol key.
+    keep <- which(nzchar(ticks))
     dx <- diff(positions[keep])
     spacing <- (utils::head(tw[keep], -1) + utils::tail(tw[keep], -1)) / 2 + .6
+    glyphs <- guide_glyph_widths(s, row_h)
+    gx <- diff(positions)
+    gap <- (utils::head(glyphs, -1) + utils::tail(glyphs, -1)) / 2 + .25
     inner <- max(row_h * if (s$aesthetic == "size") 3.3 else if (s$aesthetic == "symbol") 3.5 else 5.1,
-                 spacing[dx > 0] / dx[dx > 0])
-    inset <- max(tw / 2, if (s$aesthetic == "size") row_h * .46 else 0)
+                 spacing[dx > 0] / dx[dx > 0],
+                 if (any(glyphs > 0)) gap[gx > 0] / gx[gx > 0] else 0)
+    inset <- max(tw / 2, glyphs / 2)
     w <- max(inner + 2 * inset, measure(s$title, fs) + 1)
     if (length(line) && (length(line) >= ncol || used + w > width)) {
       rows[[length(rows) + 1L]] <- line
       line <- list()
       used <- 0
     }
-    line[[length(line) + 1L]] <- list(scale = s, x = used, w = w, inset = inset)
+    line[[length(line) + 1L]] <- list(scale = s, x = used, w = w, inset = inset, glyph_widths = glyphs)
     used <- used + w + 1.4
   }
   if (length(line)) rows[[length(rows) + 1L]] <- line
@@ -119,7 +124,11 @@ build_table_layout <- function(plot) {
   starts <- ends - group_widths + 1L
   metric_labels <- unlist(lapply(groups, function(g) {
     numeric_metric <- vapply(plot$data[g$metrics], is.numeric, logical(1))
-    labels <- ifelse(numeric_metric & g$direction == "minimize", paste0(g$labels, " (min)"), g$labels)
+    cue <- numeric_metric & g$direction == "minimize"
+    if (th$direction_label == "none" ||
+        (th$direction_label == "auto" && isTRUE(g$labels_explicit))) cue[] <- FALSE
+    suffix <- if (th$direction_label == "text") " (lower is better)" else " (lower)"
+    labels <- ifelse(cue, paste0(g$labels, suffix), g$labels)
     omit <- scales[[g$name]]$length$omit
     if (!is.null(omit)) {
       bars <- vapply(g$geoms, function(geom) geom$type == "bar", logical(1))
@@ -198,7 +207,8 @@ build_table_layout <- function(plot) {
   label_end <- label_y + max(axes$bottom - axes$top)
   guide_top <- label_end + .45
   key_h <- max(row_h * .92, .94 * em)
-  guide_h <- 2.3 * em + key_h + .8
+  key_gap <- .25 * em
+  guide_h <- 2.3 * em + key_gap + key_h + .8
   height <- if (length(guides)) guide_top + length(guides) * guide_h + pad else label_end + pad
   guide_left <- left
   width <- max(table_w, centres + axes$xmax, guide_w) + left + pad
@@ -222,7 +232,7 @@ build_table_layout <- function(plot) {
        outside_values = outside_values,
        labels = labels, widths = widths, value_w = value_w, left = left + c(0, cumsum(widths)),
        starts = starts + length(meta), ends = ends + length(meta),
-       spans = spans, header_shift = header_shift, guide_left = guide_left, depth = depth, hh = hh, row_h = row_h, guide_h = guide_h, key_h = key_h,
+       spans = spans, header_shift = header_shift, guide_left = guide_left, depth = depth, hh = hh, row_h = row_h, guide_h = guide_h, key_h = key_h, key_gap = key_gap,
        pad = pad, label_just = axes$just, label_offset = -axes$top, label_y = label_y, top = body_top, bottom = body_end, guide_top = guide_top,
        guides = guides, table_w = table_w, w = width, h = height)
 }

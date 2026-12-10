@@ -9,6 +9,9 @@
 #' @param strip_colours Optional named colours for matrix metric-group strips.
 #'   Unspecified groups use their header_fill or a Brewer palette swatch.
 #' @param section_fill Dataset band colour, independent of row stripe_fill.
+#' @param reset Replace previous layout settings with constructor defaults before
+#'   applying this component. Otherwise only explicitly supplied fields change.
+#'   Explicit NULL clears an optional override.
 #' @return A layout component. Existing geometry, scale, theme and export
 #'   components work with all three plotting options. Matrix layouts require
 #'   unsectioned data. Parent groups become additional strip tracks in a matrix;
@@ -19,7 +22,7 @@
 #' p + bench_layout("matrix", title = "Criteria")
 #' @export
 bench_layout <- function(type = c("table", "matrix", "sectioned"), title = NULL,
-                          strip_colours = NULL, section_fill = "#E5F5E0") {
+                          strip_colours = NULL, section_fill = "#E5F5E0", reset = FALSE) {
   type <- match.arg(type)
   if (!is.null(title)) one_string(title, "title")
   if (!is.null(strip_colours)) {
@@ -27,19 +30,26 @@ bench_layout <- function(type = c("table", "matrix", "sectioned"), title = NULL,
     strings(names(strip_colours), "strip_colours names", unique = TRUE)
   }
   validate_colours(one_string(section_fill, "section_fill"))
-  component("bench_layout", type = type, title = title, strip_colours = strip_colours,
-            section_fill = section_fill)
+  value <- component("bench_layout", type = type, title = title, strip_colours = strip_colours,
+                     section_fill = section_fill)
+  component_update(value, setdiff(names(match.call())[-1L], "reset"), reset)
 }
 
 # Symbols have a visible area floor and become progressively less round.
 # Compensate for the area gained as corners straighten, so changing roundness
 # does not introduce an extra jump in the area encoding.
-draw_symbol <- function(x, y, area, fill, threshold, row_h, rect, circle, ink = "black") {
+symbol_dimensions <- function(area, threshold, row_h) {
   extent <- .025 + .975 * area
-  if (area == 0) circle(x, y, 4 * extent / pi, fill) else {
-    corner <- .5 * (1 - min(1, area / threshold))
-    side <- row_h * .92 * sqrt(extent / (1 - (4 - pi) * corner^2))
-    rect(x - side / 2, y - side / 2, side, side, fill, col = ink, radius = side * corner)
+  corner <- .5 * (1 - pmin(1, area / threshold))
+  side <- row_h * .92 * sqrt(extent / (1 - (4 - pi) * corner^2))
+  list(side = side, radius = side * corner)
+}
+
+draw_symbol <- function(x, y, area, fill, threshold, row_h, rect, circle, ink = "black") {
+  if (area == 0) circle(x, y, 4 * .025 / pi, fill) else {
+    shape <- symbol_dimensions(area, threshold, row_h)
+    rect(x - shape$side / 2, y - shape$side / 2, shape$side, shape$side, fill,
+         col = ink, radius = shape$radius)
   }
 }
 

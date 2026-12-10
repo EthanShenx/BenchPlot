@@ -25,6 +25,8 @@ bench_normalize <- function(x, direction = "maximize", bounds = NULL) {
 
 #' Rank one metric with first place assigned to the best value
 #' @inheritParams bench_normalize
+#' @param direction Either \"maximize\" (largest raw value ranks first) or
+#'   \"minimize\" (smallest raw value ranks first). Rank 1 always means best.
 #' @param ties One of "min" (competition ranking), "average", or "max".
 #' @return Numeric ranks, with NA for missing values.
 #' @examples

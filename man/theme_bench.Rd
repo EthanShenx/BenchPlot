@@ -26,7 +26,8 @@ theme_bench(
   header_radius = NULL,
   method_header_fill = NULL,
   group_header_fill = NULL,
-  parent_header_fill = NULL
+  parent_header_fill = NULL,
+  direction_label = c("auto", "none", "text")
 )
 }
 \arguments{
@@ -70,6 +71,10 @@ keeps the default neutral grey in light style or dark grey in dark style.}
 keeps their palette-derived backgrounds. A group's explicit header_fill
 overrides this setting. Explicit header fills override header_style and
 use contrasting black or white text.}
+
+\item{direction_label}{Direction cue for minimized metrics: auto adds a compact
+'(lower)' cue only when group labels were not explicitly provided; none
+suppresses cues; text appends '(lower is better)' even to explicit labels.}
 }
 \value{
 A theme component. Adding another theme updates explicitly supplied fields.
