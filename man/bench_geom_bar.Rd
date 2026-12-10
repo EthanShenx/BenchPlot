@@ -72,5 +72,11 @@ Select a built-in cell geometry or supply a grid drawing function
 }
 \examples{
 bench_geom_bar(labels = TRUE)
+bench_geom_bubble(labels = FALSE)
+bench_geom_square()
+bench_geom_symbol(threshold = .7)
+bench_geom_heatmap()
+bench_geom_text(binary = TRUE)
+bench_geom_rank()
 bench_geom_custom(function(cell) grid::textGrob(format(cell$raw, digits = 2)))
 }

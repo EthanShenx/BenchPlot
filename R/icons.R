@@ -7,7 +7,7 @@
 #'   JPEG needs the optional jpeg package. SVG requires rsvg and is embedded as a raster
 #'   image at export. Icons are loaded when building the figure.
 #' @examples
-#' # bench_group("Output", "Output", bench_geom_icon(c(Matrix = "matrix.png")))
+#' bench_geom_icon(bench_icon(c("Python", "R")))
 #' @export
 bench_geom_icon <- function(paths = NULL) {
   geom <- geom_spec("icon", character())

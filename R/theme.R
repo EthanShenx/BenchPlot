@@ -84,6 +84,9 @@ theme_bench <- function(stripe = TRUE, rounded_headers = TRUE, separators = TRUE
 #'   only explicitly supplied fields change.
 #' @return A legend component. Individual guides can also be configured through
 #'   [bench_scale_fill()], [bench_scale_size()] and [bench_scale_length()].
+#' @examples
+#' bench_legend(position = "top", ncol = 2)
+#' bench_legend(titles = c(Quality = "Quality utility"))
 #' @export
 bench_legend <- function(show = TRUE, ncol = 8L, merge = TRUE, position = c("bottom", "right", "top"),
                          titles = NULL, reset = FALSE) {

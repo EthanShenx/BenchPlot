@@ -2,12 +2,14 @@ Package: BenchPlot
 Type: Package
 Title: A Grammar of Benchmark Visualization
 Version: 0.5.0
-Authors@R: person("Ethan", "Shen", email = "EthanShenx@users.noreply.github.com", role = c("aut", "cre"))
+Authors@R: person("Ethan", "Shen", email = "ethanshen111@gmail.com", role = c("aut", "cre", "cph"))
 Description: Compose benchmark tables, criterion matrices and sectioned symbol
     plots with independent visual encodings, grouped metrics, annotations and
     explicit scoring rules.
     Draw editable vector graphics using the native 'grid' graphics system.
 License: MIT + file LICENSE
+Copyright: Package code copyright 2026 Ethan Shen. Third-party artwork
+    copyrights and licences are detailed in inst/COPYRIGHT.
 URL: https://ethanshenx.github.io/BenchPlot/,
     https://github.com/EthanShenx/BenchPlot
 BugReports: https://github.com/EthanShenx/BenchPlot/issues

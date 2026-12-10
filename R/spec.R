@@ -123,6 +123,8 @@ channel <- function(x) {
 #'   annotation values. TRUE treats all non-missing values as paths.
 #'   NULL uses text. Unmatched named values keep their text.
 #' @return An annotation component.
+#' @examples
+#' bench_annotation("Language", icons = bench_icon(c("Python", "R")))
 #' @export
 bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NULL) {
   component("bench_annotation", columns = strings(columns, "columns", unique = TRUE),
@@ -190,6 +192,10 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 #'   count dataset-band rows. Use method, metric, group and section to identify
 #'   cells, rather than treating row/column as physical display coordinates.
 #'   The original input is accessible as plot$data.
+#' @examples
+#' p <- benchplot(data.frame(Method = c("A", "B"), Score = c(.4, .9)), "Method") +
+#'   bench_group("Quality", "Score")
+#' bench_data(p)
 #' @export
 bench_data <- function(plot) {
   if (!inherits(plot, "benchplot") || !length(plot$groups)) abort("Add at least one metric group.")

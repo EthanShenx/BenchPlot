@@ -20,5 +20,5 @@ A geometry for bench_group(). Each image is fitted within its cell
 Use local image files as cell glyphs
 }
 \examples{
-# bench_group("Output", "Output", bench_geom_icon(c(Matrix = "matrix.png")))
+bench_geom_icon(bench_icon(c("Python", "R")))
 }

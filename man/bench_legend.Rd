@@ -36,3 +36,7 @@ A legend component. Individual guides can also be configured through
 \description{
 Configure automatic guides
 }
+\examples{
+bench_legend(position = "top", ncol = 2)
+bench_legend(titles = c(Quality = "Quality utility"))
+}

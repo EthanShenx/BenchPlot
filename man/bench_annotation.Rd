@@ -25,3 +25,6 @@ An annotation component.
 \description{
 Add method metadata to a benchmark plot
 }
+\examples{
+bench_annotation("Language", icons = bench_icon(c("Python", "R")))
+}

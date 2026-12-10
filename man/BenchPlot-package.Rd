@@ -18,7 +18,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Ethan Shen \email{EthanShenx@users.noreply.github.com}
+\strong{Maintainer}: Ethan Shen \email{ethanshen111@gmail.com} [copyright holder]
 
 }
 \keyword{internal}

@@ -24,3 +24,8 @@ A data frame with one row per method, metric and group, including
 \description{
 Inspect the measurements used by a benchmark figure
 }
+\examples{
+p <- benchplot(data.frame(Method = c("A", "B"), Score = c(.4, .9)), "Method") +
+  bench_group("Quality", "Score")
+bench_data(p)
+}

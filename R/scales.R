@@ -11,7 +11,8 @@
 #' @param limits Optional two increasing limits, in the units of the channel.
 #'   Limits must cover observed values. Raw area and length start at zero.
 #' @param breaks Optional increasing guide values within the domain. Defaults
-#'   to 0.2 steps on unit colour scales and endpoint labels on unit area keys.
+#'   to 0.2 steps on unit colour scales. Unit bubble-area keys label endpoints;
+#'   separate normalized symbol-area keys use three labelled marks.
 #' @param omit Optional pair of limits for an open interval omitted from the
 #'   bar length axis. Supply values in the units of length_by (set it to "raw"
 #'   for measured units). The interval must lie inside the length domain and
@@ -29,11 +30,12 @@
 #' @return A scale component. Defaults train normalized values on [0,1], rank on
 #'   [1, number of rows], and raw fill on the range over participating metrics
 #'   within the group. Raw lengths and areas use [0, observed maximum] and
-#'   require non-negative data. Cells use the nearest palette anchor. Colour keys
+#'   require non-negative data. Discrete mappings use the nearest palette anchor. Colour keys
 #'   show the source ramp on devices supporting gradients and its swatches otherwise. Use separate groups for incompatible raw units.
 #' @examples
 #' bench_scale_fill("Quality", palette = "Blues")
 #' bench_scale_size("Quality", limits = c(0, 1), breaks = c(0, .5, 1))
+#' bench_scale_length("Resources", title = "Efficiency")
 #' @export
 bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL,
                              title = NULL, show = TRUE, reverse = FALSE,

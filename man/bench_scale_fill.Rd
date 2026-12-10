@@ -48,7 +48,8 @@ numeric order. Named sequential palettes run from dark at the low end to pale at
 Limits must cover observed values. Raw area and length start at zero.}
 
 \item{breaks}{Optional increasing guide values within the domain. Defaults
-to 0.2 steps on unit colour scales and endpoint labels on unit area keys.}
+to 0.2 steps on unit colour scales. Unit bubble-area keys label endpoints;
+separate normalized symbol-area keys use three labelled marks.}
 
 \item{title}{Optional individual-channel guide title. Use bench_legend(titles = ...)
 to rename a combined symbol guide without separating its channels.}
@@ -80,7 +81,7 @@ omitted interval. Fill, printed values and scores keep their original scales.}
 A scale component. Defaults train normalized values on [0,1], rank on
   [1, number of rows], and raw fill on the range over participating metrics
   within the group. Raw lengths and areas use [0, observed maximum] and
-  require non-negative data. Cells use the nearest palette anchor. Colour keys
+  require non-negative data. Discrete mappings use the nearest palette anchor. Colour keys
   show the source ramp on devices supporting gradients and its swatches otherwise. Use separate groups for incompatible raw units.
 }
 \description{
@@ -89,4 +90,5 @@ Configure an independent group scale
 \examples{
 bench_scale_fill("Quality", palette = "Blues")
 bench_scale_size("Quality", limits = c(0, 1), breaks = c(0, .5, 1))
+bench_scale_length("Resources", title = "Efficiency")
 }
