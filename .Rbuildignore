@@ -19,3 +19,5 @@
 ^tools/docs-coverage\.csv$
 ^tools/test-docs-site\.py$
 ^CONTRIBUTING\.md$
+^API\.md$
+^cran-comments\.md$

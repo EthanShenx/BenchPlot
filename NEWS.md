@@ -1,5 +1,8 @@
 # BenchPlot 0.5.0
 
+* Prepare the first versioned GitHub release with a documented API compatibility contract, maintainer receiving address, copyright metadata and full executable help examples.
+* Extend CI to R-devel, oldrel-1 and minimum-R core checks, with automated API and asset-provenance audits. Record package-name availability and remaining CRAN asset-licensing review items.
+
 * Preserve existing layout, scale and legend settings during incremental edits. Explicit `NULL` clears optional overrides; `reset = TRUE` restores constructor defaults.
 * Rename combined symbol guides with `bench_legend(titles = ...)` without splitting channels. Space keys using rendered glyph extents and add title clearance; separate normalized symbol-area keys now default to three labelled marks.
 * Replace ambiguous implicit `(min)` direction cues with `(lower)`, preserve explicit metric labels verbatim, and add `theme_bench(direction_label = ...)` for full or hidden cues.

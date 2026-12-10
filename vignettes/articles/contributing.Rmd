@@ -48,3 +48,23 @@ Rscript tools/docs-audit.R
 The audit checks all public arguments; the website build verifies a resulting figure for every recipe. See [website build instructions](https://github.com/EthanShenx/BenchPlot/blob/main/website/README.md) for the existing scverse theme pipeline. Keep Installation and Quickstart short; detailed choices belong in Workflow or Customization options.
 
 Bundled artwork retains its upstream licences. Include source URLs, attribution and licence texts for new assets, following the [icon catalogue](icons.html). Package code uses the [MIT licence](../LICENSE.html).
+
+
+## API compatibility and release checks
+
+The [0.5 API policy](https://github.com/EthanShenx/BenchPlot/blob/main/API.md)
+defines supported contracts and internal details. Patch releases preserve public
+signatures/defaults and documented behavior. Before changing the contract, review
+compatibility, update NEWS and intentionally update `tools/api-contract.dput`.
+
+```sh
+Rscript tools/release-audit.R
+python3 tools/asset-audit.py
+```
+
+CI checks R release on Linux, macOS and Windows, oldrel-1 and devel on Linux,
+and core plotting on the declared minimum R 4.1 with runtime dependencies only.
+It also audits source hashes, attribution and bundled licence files. The
+[release review](https://github.com/EthanShenx/BenchPlot/blob/main/design/release/0.5.0.md)
+records package-name checks, metadata and outstanding CRAN licensing questions.
+A versioned GitHub release does not indicate CRAN acceptance.

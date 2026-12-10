@@ -1,0 +1,69 @@
+{
+  "checked_at_utc": "2026-12-10T11:06:24.309418+00:00",
+  "package": "BenchPlot",
+  "repositories": [
+    {
+      "repository": "CRAN current",
+      "url": "https://cran.r-project.org/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://cran.r-project.org/src/contrib/PACKAGES.gz",
+      "packages": 25995,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "CRAN archive",
+      "url": "https://cran.r-project.org/src/contrib/Archive/",
+      "resolved_url": "https://cran.r-project.org/src/contrib/Archive/",
+      "packages": 28759,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "Bioconductor software",
+      "url": "https://bioconductor.org/packages/release/bioc/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://bioconductor.org/packages/release/bioc/src/contrib/PACKAGES.gz",
+      "packages": 2488,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "Bioconductor annotation",
+      "url": "https://bioconductor.org/packages/release/data/annotation/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://bioconductor.org/packages/release/data/annotation/src/contrib/PACKAGES.gz",
+      "packages": 929,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "Bioconductor experiment",
+      "url": "https://bioconductor.org/packages/release/data/experiment/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://bioconductor.org/packages/release/data/experiment/src/contrib/PACKAGES.gz",
+      "packages": 436,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "Bioconductor workflows",
+      "url": "https://bioconductor.org/packages/release/workflows/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://bioconductor.org/packages/release/workflows/src/contrib/PACKAGES.gz",
+      "packages": 26,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    },
+    {
+      "repository": "Bioconductor books",
+      "url": "https://bioconductor.org/packages/release/books/src/contrib/PACKAGES.gz",
+      "resolved_url": "https://bioconductor.org/packages/release/books/src/contrib/PACKAGES.gz",
+      "packages": 13,
+      "matches": [],
+      "reverse_dependencies": [],
+      "status": "checked"
+    }
+  ]
+}

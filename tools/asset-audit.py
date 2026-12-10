@@ -50,6 +50,7 @@ def audit(online=False):
         result.append(dict(name=name, source=row["source"], svg_sha256=row["sha256"],
                            png_sha256=hashlib.sha256(raw).hexdigest(), licences=licences,
                            upstream_verified=online, cran_review=review))
+    assert (icons / "scripts/render-png.R").is_file()
     assert (icons / "NOTICE").is_file() and (ROOT / "inst/COPYRIGHT").is_file()
     return result
 

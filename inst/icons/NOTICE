@@ -5,7 +5,7 @@ The SVG files in svg/ are unmodified upstream assets. Their exact download URLs,
 SHA-256 hashes, attribution and licences are recorded in catalog.csv. PNG copies
 are generated from those SVGs with transparent padding, at 1024 x 1024 pixels,
 without recolouring or changing the artwork's aspect ratio. Regenerate them with
-tools/language-icons.R in the source repository. PNG copies keep the SVG's licence.
+scripts/render-png.R from this icons directory (requires png and rsvg). PNG copies keep the SVG's licence.
 
 R
 - Copyright 2016 The R Foundation.
