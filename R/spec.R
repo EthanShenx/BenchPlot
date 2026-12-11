@@ -10,7 +10,7 @@
 #'   TRUE for a higher-is-better raw score.
 #' @param decreasing Logical sort direction.
 #' @details Use [bench_layout()] to choose a benchmark table, criterion matrix,
-#'   sectioned symbol plot, boxplot panels or ridgeline panels. All accept wide
+#'   sectioned symbol plot, boxplot panels, ridgeline panels or a labelled dot grid. All accept wide
 #'   measurements. Distribution cells accept list columns of repeated observations.
 #' @return A benchplot specification. Add groups, scales, annotations, guides
 #'   and a theme with the plus operator.
@@ -107,7 +107,8 @@ bench_group <- function(name, metrics, geom = "bubble", palette = "Blues",
     for (i in seq_along(selected)) geoms[[selected[i]]]$decimals <- decimal_places(decimals[i])
   }
   component("bench_group", name = name, metrics = metrics, geoms = geoms,
-            palette = palette, header_fill = header_fill, fill = channel(fill), size = channel(size),
+            palette = palette, palette_explicit = !missing(palette), header_fill = header_fill,
+            fill = channel(fill), size = channel(size),
             length_by = channel(length_by), direction = directions(direction, metrics),
             parent = parent, labels = labels, labels_explicit = labels_explicit, bounds = bounds, ties = match.arg(ties))
 }

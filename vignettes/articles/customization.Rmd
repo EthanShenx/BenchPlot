@@ -3,7 +3,7 @@ title: "Customization options"
 output: rmarkdown::html_document
 ---
 
-This is the shared control catalogue for BenchPlot's five plotting options. Find complete examples in [Benchmark table](benchmark-table.html), [Criterion matrix](criterion-matrix.html), [Sectioned symbol plot](sectioned-symbols.html), [Boxplot panels](boxplot-panels.html), and [Ridgeline panels](ridgeline-panels.html).
+This is the shared control catalogue for BenchPlot's six plotting options. Find complete examples in [Benchmark table](benchmark-table.html), [Criterion matrix](criterion-matrix.html), [Sectioned symbol plot](sectioned-symbols.html), [Boxplot panels](boxplot-panels.html), [Ridgeline panels](ridgeline-panels.html), and [Labelled dot grid](dot-grid.html).
 
 Every public control has an executable example and a resulting figure below. Defaults remain the starting point. Comparison panels preserve the same text size and use intrinsic layouts. Header roles and label positions differ between options; consult the display table in the corresponding guide.
 

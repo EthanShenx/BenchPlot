@@ -1,0 +1,76 @@
+---
+title: "Labelled dot grid"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5, fig.height = 4.3)
+```
+
+## Choose this option
+
+Use `bench_layout("dotgrid")` to compare exact scores across several methods. Angled headings identify the dot columns, and dashed lines separate method rows. A trailing group of bars can show overall scores in a separate column with a horizontal heading and vertical divider.
+
+## Data format
+
+Use one row per method and a numeric column for each metric. Supply a separate numeric column for the overall score if you want summary bars. The example sums six synthetic agreement scores.
+
+```{r dot-grid-data}
+d <- data.frame(Method = c("Graph fit", "Hybrid fit", "Consensus", "Baseline"),
+                Homogeneity = c(.842, .825, .739, .589),
+                MutualInformation = c(.723, .705, .581, .455),
+                VMeasure = c(.812, .767, .686, .647),
+                AMI = c(.716, .679, .583, .561), NMI = c(.819, .778, .694, .660),
+                ARI = c(.662, .624, .501, .594))
+metrics <- names(d)[-1L]
+d$Overall <- rowSums(d[metrics])
+```
+
+A CSV can supply the same columns. Import it with `read.csv("benchmark.csv", check.names = FALSE)` and use its actual column names in `bench_group()`.
+
+## Create the plot
+
+```{r dot-grid-plot, fig.alt="Raw values centred inside purple and green dots under six angled metric headings, with an aligned overall score bar column."}
+p <- benchplot(d, "Method") + bench_layout("dotgrid") +
+  bench_group("Agreement", metrics,
+    labels = c("Homogeneity", "Mutual information", "V-measure", "AMI", "NMI", "ARI")) +
+  bench_group("Overall", "Overall", bench_geom_bar(labels = TRUE, label_position = "inside"),
+    length_by = "raw", labels = "Overall\nscore") +
+  bench_scale_length("Overall", show = FALSE)
+p
+```
+
+## Read the plot
+
+Numbers are the raw scores. By default, fill shows performance relative to other methods for that metric, with greener dots indicating better scores. Set metric directions with `bench_group(direction = ...)` when lower values are better. A measured zero has a dot, and a missing value uses the theme's missing marker. Summary bar lengths in this example show the raw totals on a common zero-based scale.
+
+## Display options
+
+| Control | Effect |
+| --- | --- |
+| `bench_group(decimals = ...)` | Set precision for all metrics or for named metrics. The default is three decimals. |
+| `bench_group(palette = ...)` | Choose a palette for the dots. |
+| `theme_bench(label_angle = ..., separators = ...)` | Change the metric-label angle and dashed row separators. |
+| `theme_bench(row_height = ..., cell_width = ...)` | Increase spacing between dots. |
+| `bench_geom_bar(labels = TRUE, label_position = "inside")` | Place each total towards the end of its bar. Short bars use an outside label. |
+
+```{r dot-grid-display, fig.alt="A dot grid with blue dots, shallow metric labels and no dashed separators."}
+p + bench_scale_fill("Agreement", palette = "Blues", reverse = TRUE) +
+  theme_bench(label_angle = -25, separators = FALSE)
+```
+
+Use `bench_layout("dotgrid", reset = TRUE)` to reset layout-level overrides such as the method column title.
+
+## Legends
+
+Use `bench_scale_fill()` to set the colour key's title or breaks. Hide a separate bar-length key with `bench_scale_length(show = FALSE)`. Use `bench_legend(show = FALSE)` if the caption explains both encodings.
+
+## Export
+
+```{r dot-grid-export, eval=FALSE}
+bench_save(p, "benchmark-dot-grid.svg")
+bench_save(p, "benchmark-dot-grid.pdf", width = 120 / 25.4)
+```
+
+Export dimensions are in inches. Run `Rscript --vanilla tools/gallery.R` from the repository with BenchPlot installed to regenerate the [gallery example](gallery.html#labelled-dots-for-exact-scores).

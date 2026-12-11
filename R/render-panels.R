@@ -47,6 +47,7 @@ draw_distribution <- function(mark, panel, cell, geom, fill, y, l, zoom, add, mm
 draw_panel_axes <- function(l, label, rect, rule) {
   th <- l$th
   box <- l$type == "boxplot"
+  dotgrid <- l$type == "dotgrid"
   nmeta <- length(l$meta)
   header <- function(first, last, y, value, fill) {
     a <- l$panels[[first]]$left
@@ -78,8 +79,19 @@ draw_panel_axes <- function(l, label, rect, rule) {
     x <- l$meta_x[nmeta] + l$meta_w[nmeta] / 2 + .45
     rule(x, l$top, x, l$bottom, lty = "dashed")
   }
+  if (dotgrid) {
+    left <- l$panels[[1L]]$left
+    right <- l$body_left + l$table_w
+    if (th$border) rect(left, l$top, right - left, l$bottom - l$top, NA, th$line)
+    else rule(left, c(l$top, l$bottom), right, c(l$top, l$bottom))
+    if (!is.null(l$summary_left)) rule(l$summary_left, l$top, l$summary_left, l$bottom)
+    if (th$separators && length(l$row_y) > 1L) {
+      boundaries <- l$row_y[-1L] - l$row_h / 2
+      rule(left, boundaries, l$summary_left %or% right, boundaries, lty = "dashed")
+    }
+  }
   for (panel in l$panels) {
-    if (th$border) rect(panel$left, l$top, panel$width, l$bottom - l$top, NA, th$line)
+    if (!dotgrid && th$border) rect(panel$left, l$top, panel$width, l$bottom - l$top, NA, th$line)
     if (!length(panel$ticks)) next
     if (box) rule(panel$x, l$top, panel$x, l$bottom)
     rule(panel$x, l$bottom, panel$x + panel$track, l$bottom)

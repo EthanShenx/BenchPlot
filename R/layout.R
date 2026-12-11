@@ -82,6 +82,7 @@ build_layout <- function(plot) {
   if (any(vapply(plot$groups, function(g) {
     any(vapply(g$geoms, function(geom) geom$type == "distribution", logical(1)))
   }, logical(1)))) abort("Distribution geometry requires bench_layout('boxplot') or bench_layout('ridgeline').")
+  if (type == "dotgrid") return(build_panel_layout(plot, type))
   if (type != "table") return(build_style_layout(plot))
   if (!is.null(plot$section)) abort("Use the sectioned layout for data with sections.")
   build_table_layout(plot)
@@ -161,12 +162,13 @@ build_table_layout <- function(plot) {
         }
         value_w[k] <- measure(text_columns[[k]]$label)
       } else if (geom$labels || geom$type %in% c("rank", "badge")) {
-        value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label))
+        size <- th$fontsize * if (identical(plot$layout$type, "dotgrid") && geom$type == "bar") .86 else 1
+        value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label), size = size)
       }
       if (geom$type == "icon") {
         icon_columns[[k]] <- icon_cells(plot$data[[g$metrics[j]]][plot$rows], geom$icons, icon_cache, TRUE)
       }
-      outside_values[k] <- geom$labels
+      outside_values[k] <- geom$labels && geom$type != "dot"
       if (geom$type == "bar" && identical(geom$label_position, "inside") && geom$labels) {
         values <- vals[[scales[[g$name]]$length$variable]]
         longest <- vapply(values[!is.na(values)], function(value) {
@@ -175,7 +177,7 @@ build_table_layout <- function(plot) {
         }, numeric(1))
         outside_values[k] <- any(th$cell_width * longest < value_w[k] + 1.2)
       }
-      if (geom$labels) {
+      if (geom$labels && geom$type != "dot") {
         mark_w <- if (geom$type == "bar") th$cell_width else row_h * 1.23
         widths[k] <- max(widths[k], mark_w + if (outside_values[k]) value_w[k] + 1.6 else 0)
       }

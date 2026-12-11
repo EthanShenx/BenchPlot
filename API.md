@@ -16,10 +16,11 @@ promise that every internal object is stable.
   raw measurements, normalized utilities and ranks. `section` and `raw_text`
   appear when relevant. Use column names and cell identifiers; do not infer
   physical matrix positions or dataset bands from indices.
-* All five layouts share encodings and scoring. Boxplot and ridgeline layouts accept
+* All six layouts share scoring. Boxplot and ridgeline layouts accept
   distributions stored as numeric list columns, which `bench_data()` reports as
   medians with the original vectors in `samples`. Squares can map a separate
-  input column to size. Shapes,
+  input column to size. The dot grid uses fill and centred raw labels for bubble
+  cells and gives them a fixed diameter. Shapes,
   labels, palettes and guides follow their documented controls. Snapshot updates
   require an intentional visual-design change and review.
 * Adding scales, layouts or legends updates only explicitly supplied settings.

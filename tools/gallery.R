@@ -6,8 +6,10 @@ source(system.file("examples", "solvers.R", package = "BenchPlot", mustWork = TR
 source(system.file("examples", "cell-controls.R", package = "BenchPlot", mustWork = TRUE))
 source(system.file("examples", "styles.R", package = "BenchPlot", mustWork = TRUE))
 source(system.file("examples", "distribution-panels.R", package = "BenchPlot", mustWork = TRUE))
+source(system.file("examples", "dot-grid.R", package = "BenchPlot", mustWork = TRUE))
 dir.create("man/figures", recursive = TRUE, showWarnings = FALSE)
 for (ext in c("png", "svg", "pdf")) {
+  bench_save(benchmark_dotgrid, file.path("man/figures", paste0("benchmark-dot-grid.", ext)), dpi = 300)
   bench_save(benchmark_boxplots, file.path("man/figures", paste0("benchmark-boxplots.", ext)), dpi = 300)
   bench_save(benchmark_ridgelines, file.path("man/figures", paste0("benchmark-ridgelines.", ext)), dpi = 300)
   bench_save(usability_matrix, file.path("man/figures", paste0("usability-matrix.", ext)), dpi = 300)

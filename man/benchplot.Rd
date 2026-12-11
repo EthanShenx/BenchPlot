@@ -30,7 +30,7 @@ Start a benchmark plot
 }
 \details{
 Use [bench_layout()] to choose a benchmark table, criterion matrix,
-  sectioned symbol plot, boxplot panels or ridgeline panels. All accept wide
+  sectioned symbol plot, boxplot panels, ridgeline panels or a labelled dot grid. All accept wide
   measurements. Distribution cells accept list columns of repeated observations.
 }
 \examples{

@@ -53,7 +53,7 @@ draw_style <- function(plot, l, zoom) {
     label(l[["title"]], box[1] + box[3] / 2, box[2] + box[4] / 2, col = contrast_ink(fill))
   }
   for (i in seq_along(l$axis_labels)) label(l$axis_labels[i], l$axis_x[i], l$axis_y[i],
-    just = c(l$axis$just[i], .5), rot = th$label_angle %% 360)
+    just = c(l$axis$just[i], .5), rot = (l$axis_angles[i] %or% th$label_angle) %% 360)
   for (i in seq_along(l$row_labels)) label(l$row_labels[i], l$row_label_x,
     l$row_label_y[i], just = "right")
   for (pos in l$metadata_positions) for (i in seq_len(nrow(pos))) {
@@ -74,13 +74,13 @@ draw_style <- function(plot, l, zoom) {
     index <- entry$row + (entry$column - 1L) * length(plot$rows)
     cell <- l$cells[index, , drop = FALSE]
     g <- plot$groups[[cell$group]]
-    geom <- g$geoms[[match(cell$metric, g$metrics)]]
+    panel <- if (panels) l$panels[[entry$column]]
+    geom <- if (panels) panel$geom else g$geoms[[match(cell$metric, g$metrics)]]
     scales <- l$scales[[g$name]]
     x0 <- entry$x
     y <- entry$y
     w <- entry$w
     k <- entry$cache_column
-    panel <- if (panels) l$panels[[entry$column]]
     raw_cx <- x0 + w / 2
     if (geom$type == "icon") {
       pixels <- l$icon_columns[[k]][[entry$row]]
@@ -115,10 +115,15 @@ draw_style <- function(plot, l, zoom) {
       },
       symbol = draw_symbol(cx, y, area, fill, geom$threshold, l$row_h, rect, circle, th$ink),
       bubble = circle(cx, y, area, fill),
+      dot = {
+        add(grid::circleGrob(native(cx), native(y), mm(l$dot_diameter / 2),
+          gp = grid::gpar(fill = fill, col = NA)))
+        if (geom$labels) label(cell_values(cell$raw, geom, th), cx, y, .86, col = contrast_ink(fill))
+      },
       heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92, fill, th$ink),
       bar = {
         track <- w - .24 - label_space
-        bar_h <- l$row_h * if (panels) .72 else .92
+        bar_h <- l$row_h * if (l$type == "dotgrid") .52 else if (panels) .72 else .92
         draw_bar(scales$length, cell[[scales$length$variable]], x0 + .12, y - bar_h / 2,
           track, bar_h, fill, if (panels) NA else th$ink, rect, rule, geom$radius %or% 0)
       },
@@ -134,7 +139,7 @@ draw_style <- function(plot, l, zoom) {
           clip = "on", gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
         add(grid::grobTree(glyph, vp = vp))
       })
-    if (geom$labels && !(geom$type == "square" && is.na(area))) {
+    if (geom$labels && geom$type != "dot" && !(geom$type == "square" && is.na(area))) {
       inside <- FALSE
       value <- cell_values(cell$raw, geom, th)
       if (geom$type == "bar" && identical(geom$label_position, "inside")) {
@@ -143,11 +148,15 @@ draw_style <- function(plot, l, zoom) {
         segment <- which.max(spans)
         if (track * spans[segment] >= l$value_w[k] + 1.2) {
           start <- if (segment == 1) 0 else parts$left + parts$gap
-          label(value, x0 + .12 + track * (start + spans[segment] / 2), y, col = contrast_ink(fill))
+          if (l$type == "dotgrid") {
+            label(value, x0 + .12 + track * (start + spans[segment]) - .6, y, .86,
+              just = "right", col = contrast_ink(fill))
+          } else label(value, x0 + .12 + track * (start + spans[segment] / 2), y, col = contrast_ink(fill))
           inside <- TRUE
         }
       }
-      if (!inside) label(value, x0 + w - .4, y, just = "right")
+      if (!inside) label(value, x0 + w - .4, y,
+        size = if (l$type == "dotgrid" && geom$type == "bar") .86 else 1, just = "right")
     }
   }
   if (panels) draw_panel_axes(l, label, rect, rule)

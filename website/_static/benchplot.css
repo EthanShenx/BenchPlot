@@ -17,3 +17,69 @@
     font-weight: 650;
     letter-spacing: -.03em;
 }
+
+.benchplot-figures {
+    --figure-gap: 1rem;
+    --figure-width: clamp(17rem, 86vw, 36rem);
+    --preview-height: clamp(11rem, 55vw, 19rem);
+    margin-block: 0 1.75rem;
+}
+
+.benchplot-figures__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: auto;
+    scrollbar-width: thin;
+    padding-block: .25rem .75rem;
+}
+
+.benchplot-figures__track,
+.bd-article .benchplot-figures__list {
+    display: flex;
+    inline-size: max-content;
+}
+
+.bd-article .benchplot-figures__list {
+    flex: none;
+    gap: var(--figure-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--figure-gap) 0 0;
+}
+
+.benchplot-figures__list > li {
+    inline-size: var(--figure-width);
+    margin: 0;
+}
+
+.benchplot-figures__preview {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    block-size: var(--preview-height);
+    padding: .65rem;
+    background: white;
+    border: 1px solid var(--pst-color-border);
+    border-radius: .3rem;
+}
+
+.benchplot-figures__preview img {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: 100%;
+    object-fit: contain;
+}
+
+.benchplot-figures__viewport:focus-visible,
+.benchplot-figures__preview:focus-visible {
+    outline: 2px solid var(--pst-color-primary);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .benchplot-figures__list[aria-hidden="true"] {
+        display: none;
+    }
+}

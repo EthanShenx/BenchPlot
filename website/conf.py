@@ -20,6 +20,7 @@ html_baseurl = "https://ethanshenx.github.io/BenchPlot/"
 html_static_path = [str(Path(__file__).parent / "_static")]
 templates_path = [str(Path(__file__).parent / "_templates")]
 html_css_files = ["benchplot.css"]
+html_js_files = [("benchplot-figures.js", {"defer": "defer"})]
 html_show_sourcelink = False
 html_copy_source = False
 exclude_patterns = []

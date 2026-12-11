@@ -1,7 +1,13 @@
 BenchPlot
 =========
 
-A grammar of benchmark visualization in R. Choose one of five plotting options, each with its own usage and display guide. They share explicit scores, independent visual encodings and publication-ready export.
+A grammar of benchmark visualization in R. Choose one of six plotting options, each with its own usage and display guide. They share explicit scores, independent visual encodings and publication-ready export.
+
+Example figures
+---------------
+
+.. raw:: html
+   :file: home-figures.html
 
 .. list-table:: Choose a plotting option
    :header-rows: 1
@@ -25,6 +31,9 @@ A grammar of benchmark visualization in R. Choose one of five plotting options, 
    * - :doc:`Ridgeline panels </articles/ridgeline-panels>`
      - Grouped density, bar and summary panels aligned by method
      - Comparing distributions and scalar scores together
+   * - :doc:`Labelled dot grid </articles/dot-grid>`
+     - Method rows and equal-sized dots with raw labels
+     - Reading exact scores and comparing values within a metric
 
 Getting started
 ---------------
@@ -41,6 +50,7 @@ Guides
 * :doc:`Sectioned symbol plot </articles/sectioned-symbols>` — data, scoring, progressive symbols, display, legends and export for the sectioned option.
 * :doc:`Boxplot panels </articles/boxplot-panels>` — repeated observations, raw-value axes and numeric badges.
 * :doc:`Ridgeline panels </articles/ridgeline-panels>` — density curves, scalar bars and independently encoded summaries.
+* :doc:`Labelled dot grid </articles/dot-grid>` — centred raw values, coloured dots and dashed row rules.
 * :doc:`Customization options </articles/customization>` — every public control with code and a resulting plot.
 
 Reference

@@ -16,17 +16,17 @@ class DocumentationTests(unittest.TestCase):
             [
                 ("Getting started", ["Installation", "Quickstart"]),
                 ("Guides", ["Workflow", "Benchmark table", "Criterion matrix", "Sectioned symbol plot",
-                            "Boxplot panels", "Ridgeline panels", "Customization options"]),
+                            "Boxplot panels", "Ridgeline panels", "Labelled dot grid", "Customization options"]),
                 ("Reference", ["API"]),
                 ("Project", ["Release notes", "Contributing", "Citation", "GitHub"]),
             ],
         )
 
-    def test_five_plotting_options_have_independent_sources(self):
+    def test_six_plotting_options_have_independent_sources(self):
         repository = Path(__file__).resolve().parent.parent
         self.assertEqual([title for title, _ in PLOT_GUIDES],
                          ["Benchmark table", "Criterion matrix", "Sectioned symbol plot",
-                          "Boxplot panels", "Ridgeline panels"])
+                          "Boxplot panels", "Ridgeline panels", "Labelled dot grid"])
         for title, route in PLOT_GUIDES:
             article = repository / "vignettes/articles" / (Path(route).name + ".Rmd")
             text = article.read_text()

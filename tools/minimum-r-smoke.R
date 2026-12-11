@@ -13,7 +13,8 @@ plots <- list(p,
     bench_group("Quality", "Score", "symbol", bounds = list(Score = c(0, 1))) +
     bench_legend(titles = c(Quality = "Quality utility")))
 source(system.file("examples", "distribution-panels.R", package = "BenchPlot", mustWork = TRUE))
-plots <- c(plots, panel_examples)
+source(system.file("examples", "dot-grid.R", package = "BenchPlot", mustWork = TRUE))
+plots <- c(plots, panel_examples, list(benchmark_dotgrid))
 for (plot in plots) {
   stopifnot(inherits(bench_grob(plot), "grob"))
   for (extension in c("pdf", "svg", "png")) {
@@ -24,4 +25,4 @@ for (plot in plots) {
   }
 }
 stopifnot(isTRUE(all.equal(bench_normalize(c(8, 2, NA), "minimize"), c(0, 1, NA))))
-cat("Core smoke checks: five plotting options, offline icons, scoring and all exports passed.\n")
+cat("Core smoke checks: six plotting options, offline icons, scoring and all exports passed.\n")

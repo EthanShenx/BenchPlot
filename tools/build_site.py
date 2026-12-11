@@ -14,6 +14,7 @@ import struct
 import subprocess
 import tempfile
 import sys
+from collections import Counter
 from urllib.parse import urlsplit, unquote
 
 from bs4 import BeautifulSoup
@@ -25,6 +26,7 @@ PLOT_GUIDES = [
     ("Sectioned symbol plot", "/articles/sectioned-symbols"),
     ("Boxplot panels", "/articles/boxplot-panels"),
     ("Ridgeline panels", "/articles/ridgeline-panels"),
+    ("Labelled dot grid", "/articles/dot-grid"),
 ]
 
 SITE_NAV = [
@@ -147,6 +149,7 @@ def build(input_dir, output_dir):
     with tempfile.TemporaryDirectory(prefix="benchplot-sphinx-") as temporary:
         source = Path(temporary) / "source"
         source.mkdir()
+        shutil.copy2("website/home-figures.html", source / "home-figures.html")
         # pkgdown copies all figure formats and evaluates the tutorial plots.
         # Preserve their relative paths for existing bookmarks and downloads.
         for path in input_dir.rglob("*"):
@@ -157,6 +160,8 @@ def build(input_dir, output_dir):
         pages = []
         redirects = []
         for path in sorted(input_dir.rglob("*.html")):
+            if path.relative_to(input_dir).as_posix() == "articles/showcase.html":
+                continue
             target = convert_page(path, source, input_dir)
             if target:
                 pages.append(target)
@@ -202,6 +207,14 @@ def build(input_dir, output_dir):
             dest = output_dir / path.relative_to(input_dir)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, dest)
+        # Old bookmarks lead to the figures in their new home.
+        (output_dir / "articles/showcase.html").write_text(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url=../index.html#example-figures">'
+            '<title>Example figures | BenchPlot</title></head><body>'
+            '<a href="../index.html#example-figures">Example figures on the BenchPlot homepage</a>'
+            '</body></html>\n'
+        )
         finish_pages(output_dir)
         (output_dir / ".nojekyll").touch()
         validate_site(output_dir)
@@ -274,9 +287,15 @@ def validate_site(root):
     if not reference.find("a", href="benchplot.html"):
         raise ValueError("The function index must link to the generated benchplot page.")
     gallery = pages[(root / "articles/gallery.html").resolve()]
-    if len(gallery.select("article img")) != 8:
-        raise ValueError("The gallery must contain all eight example plots.")
+    if len(gallery.select("article img")) != 9:
+        raise ValueError("The gallery must contain all nine example plots.")
     home = pages[(root / "index.html").resolve()]
+    cards = home.select("#example-figures .benchplot-figures__list > li")
+    layouts = Counter(card.get("data-layout") for card in cards)
+    if layouts != Counter(dict.fromkeys(("table", "matrix", "sectioned", "boxplot", "ridgeline", "dotgrid"), 2)):
+        raise ValueError("The homepage must contain two figures for each of the six layouts.")
+    if len({img.get("src") for card in cards for img in card.select("img")}) != len(cards):
+        raise ValueError("Every homepage example must show a distinct figure.")
     nav = home.select_one("nav.bd-links")
     if nav is None:
         raise ValueError("Missing documentation navigation.")

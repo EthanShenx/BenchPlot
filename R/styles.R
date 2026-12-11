@@ -6,8 +6,11 @@
 #'   labels at the top. Declare datasets with benchplot(section = ...).
 #'   "boxplot" aligns horizontal boxplots and observations across metrics.
 #'   "ridgeline" uses framed panels for densities, bars and summary marks.
+#'   "dotgrid" centres raw values inside equal-sized coloured dots, with angled
+#'   metric labels and dashed row separators. Trailing bars provide a separate
+#'   summary area with a vertical divider and horizontal headings.
 #' @param title Optional title over the left label column. NULL uses method_header
-#'   for matrix and boxplot layouts and leaves the sectioned and ridgeline corners empty.
+#'   for matrix and boxplot layouts and leaves the corner empty in other layouts.
 #' @param strip_colours Optional named colours for matrix metric-group strips.
 #'   Unspecified groups use their header_fill or a Brewer palette swatch.
 #' @param section_fill Dataset band colour, independent of row stripe_fill.
@@ -20,6 +23,8 @@
 #'   use [bench_geom_distribution()] for repeated observations and mix it with
 #'   scalar geometries such as bars, squares and [bench_geom_badge()]. Panel axes
 #'   use raw observations for distributions and the length scale for bars.
+#'   Dot grids render bubble cells at a fixed size and use fill for comparison.
+#'   They default to purple-to-green colours and three decimal places for labels.
 #' @examples
 #' d <- data.frame(Method = c("A", "B"), Quality = c(.4, .9))
 #' p <- benchplot(d, "Method") + bench_group("Quality", "Quality", "square")
@@ -28,8 +33,9 @@
 #' q <- benchplot(d, "Method") + bench_group("Quality", "Runs", geom = "distribution")
 #' q + bench_layout("boxplot")
 #' q + bench_layout("ridgeline")
+#' benchplot(d, "Method") + bench_group("Scores", "Quality") + bench_layout("dotgrid")
 #' @export
-bench_layout <- function(type = c("table", "matrix", "sectioned", "boxplot", "ridgeline"), title = NULL,
+bench_layout <- function(type = c("table", "matrix", "sectioned", "boxplot", "ridgeline", "dotgrid"), title = NULL,
                           strip_colours = NULL, section_fill = "#E5F5E0", reset = FALSE) {
   type <- match.arg(type)
   if (!is.null(title)) one_string(title, "title")

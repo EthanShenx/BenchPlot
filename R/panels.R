@@ -1,14 +1,36 @@
-# Keep observations and scalar cells on the same method rows. Each panel owns
-# its horizontal axis; headers only group panels visually.
+dotgrid_group <- function(group) {
+  bubbles <- vapply(group$geoms, function(geom) geom$type == "bubble", logical(1))
+  bars <- vapply(group$geoms, function(geom) geom$type == "bar", logical(1))
+  selected <- bubbles | bars
+  if (!any(selected)) return(group)
+  group$geoms[selected] <- lapply(group$geoms[selected], function(geom) {
+    if (geom$type == "bubble") {
+      geom$type <- "dot"
+      geom$channels <- "fill"
+    }
+    geom$decimals <- geom$decimals %or% 3L
+    geom
+  })
+  if (!isTRUE(group$palette_explicit) && identical(group$palette, "Blues")) {
+    palette <- c("#8F639E", "#BFA0C8", "#EBE5EF", "#DEF0DA", "#94CE8C")
+    group$palette <- if (group$fill == "rank") rev(palette) else palette
+  }
+  group
+}
+
+# Align marks on method rows and train horizontal axes only where needed.
 build_panel_layout <- function(plot, type) {
-  if (!is.null(plot$section)) abort("Distribution panel layouts require unsectioned data.")
+  if (!is.null(plot$section)) abort("The ", type, " layout requires unsectioned data.")
+  dotgrid <- type == "dotgrid"
+  if (dotgrid) plot$groups <- lapply(plot$groups, dotgrid_group)
   l <- build_table_layout(plot)
   l$type <- type
   box <- type == "boxplot"
   th <- l$th
   th$stripe <- plot$theme$stripe %or% FALSE
-  th$border <- plot$theme$border %or% !box
-  th$label_angle <- plot$theme$label_angle %or% 0
+  th$border <- plot$theme$border %or% (type == "ridgeline")
+  th$label_angle <- plot$theme$label_angle %or% if (dotgrid) -45 else 0
+  if (dotgrid) th$line <- plot$theme$line %or% "#3B3B3B"
   l$th <- th
   em <- th$fontsize * 25.4 / 72
   previous <- grDevices::dev.cur()
@@ -25,6 +47,15 @@ build_panel_layout <- function(plot, type) {
   geoms <- unlist(lapply(l$groups, "[[", "geoms"), recursive = FALSE)
   nmetrics <- length(geoms)
   metric_idx <- nmeta + seq_len(nmetrics)
+  dots <- vapply(geoms, function(geom) geom$type == "dot", logical(1))
+  bars <- vapply(geoms, function(geom) geom$type == "bar", logical(1))
+  if (any(dots)) {
+    l$dot_diameter <- max(1.65 * em, .86 * max(l$value_w[metric_idx[dots]]) + 1.35)
+    l$row_h <- max(l$row_h, l$dot_diameter * 1.42)
+    guide_key_h <- max(l$row_h * .92, l$key_h)
+    l$guide_h <- l$guide_h + guide_key_h - l$key_h
+    l$key_h <- guide_key_h
+  }
   title <- plot$layout$title %or% if (box) th$method_header
   l$axis_labels <- l$labels[metric_idx]
   l$group_header_levels <- rep(l$depth, length(l$groups))
@@ -40,11 +71,22 @@ build_panel_layout <- function(plot, type) {
       l$group_header_levels[i] <- if (repeats_label) NA_integer_ else level
     }
   }
+  if (dotgrid && is.null(th$group_header_fill)) {
+    plain <- vapply(l$groups, function(group) !length(group$parent) && is.null(group$header_fill), logical(1))
+    l$group_header_levels[plain] <- NA_integer_
+  }
   ax <- if (box) label_axes(l$axis_labels, th$label_angle, em, measure) else
     top_axes(l$axis_labels, th$label_angle, em, measure)
+  l$axis_angles <- rep(th$label_angle, nmetrics)
+  if (dotgrid && any(bars)) {
+    l$axis_angles[bars] <- 0
+    flat <- top_axes(l$axis_labels[bars], 0, em, measure)
+    for (field in setdiff(names(ax), c("sn", "cs"))) ax[[field]][bars] <- flat[[field]]
+  }
   l$axis <- ax
   l$panels <- vector("list", nmetrics)
   widths <- pmax(ax$slot + 1.2, l$value_w[metric_idx] + 2, l$row_h + 1)
+  if (any(dots)) widths[dots] <- pmax(widths[dots], l$dot_diameter * 1.6)
   tick_angle <- if (box) 0 else 90
   tick_depth <- 0
   for (j in seq_len(nmetrics)) {
@@ -53,7 +95,10 @@ build_panel_layout <- function(plot, type) {
     values <- l$cells[l$cells$column == j, , drop = FALSE]
     scale <- l$scales[[values$group[1L]]]$length
     panel <- list()
-    if (geom$type == "distribution") {
+    if (dotgrid && bars[j]) {
+      label_space <- if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
+      widths[j] <- max(widths[j], th$cell_width + label_space)
+    } else if (geom$type == "distribution") {
       bounds <- plot$groups[[values$group[1L]]]$bounds[[values$metric[1L]]]
       panel <- distribution_panel(values$samples, bounds, geom$breaks, type, values$metric[1L])
       widths[j] <- max(widths[j], th$cell_width, em * if (box) 10 else 5.5)
@@ -85,10 +130,16 @@ build_panel_layout <- function(plot, type) {
       widths[j] <- max(widths[j], th$cell_width)
     }
     panel$inset <- inset
+    panel$geom <- geom
     l$panels[[j]] <- panel
   }
   widths <- if (box) space_rotated_labels(widths, ax) else space_top_labels(widths, ax)
-  widths <- pmax(widths, -2 * ax$xmin + .8, 2 * ax$xmax + .8)
+  if (dotgrid && nmetrics > 1L) {
+    changes <- which(diff(l$axis_angles) != 0)
+    widths[changes] <- pmax(widths[changes], 2 * ax$xmax[changes] + .8)
+    widths[changes + 1L] <- pmax(widths[changes + 1L], -2 * ax$xmin[changes + 1L] + .8)
+  }
+  if (!dotgrid) widths <- pmax(widths, -2 * ax$xmin + .8, 2 * ax$xmax + .8)
   for (i in which(!is.na(l$group_header_levels))) {
     idx <- seq.int(l$starts[i], l$ends[i]) - nmeta
     widths[idx] <- widths[idx] + max(0, measure(l$groups[[i]]$name) + 1.8 - sum(widths[idx])) / length(idx)
@@ -113,9 +164,11 @@ build_panel_layout <- function(plot, type) {
   }
   l$body_left <- l$pad
   left <- l$pad + sum(meta_w) + cumsum(gap) + c(0, utils::head(cumsum(widths), -1L))
+  if (dotgrid) left <- left + max(0, l$pad - min(left + widths / 2 + ax$xmin))
   right_edge <- max(left + widths)
   l$table_w <- right_edge - l$body_left
   l$axis_x <- left + widths / 2
+  if (dotgrid) right_edge <- max(right_edge, l$axis_x + ax$xmax)
   header_rows <- max(l$depth, l$group_header_levels + 1L, na.rm = TRUE)
   l$top <- l$pad + header_rows * l$hh + .65
   if (!box) l$top <- l$top + max(ax$bottom - ax$top) + .75
@@ -150,6 +203,9 @@ build_panel_layout <- function(plot, type) {
       panel$track <- panel$track - .24 - if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
     }
     l$panels[[j]] <- panel
+  }
+  if (dotgrid && any(!bars) && utils::tail(bars, 1L)) {
+    l$summary_left <- l$panels[[max(which(!bars)) + 1L]]$x
   }
   cfg <- utils::modifyList(unclass(bench_legend()), plot$legend)
   l$guide_top <- l$bottom + tick_depth + 1.3

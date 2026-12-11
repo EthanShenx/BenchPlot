@@ -3,7 +3,7 @@ title: "Plot gallery"
 output: rmarkdown::html_document
 ---
 
-These eight examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
+These nine examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it. The [documentation homepage](../index.html#example-figures) has two additional examples for each of the six layouts.
 
 ## Two test distributions
 
@@ -56,6 +56,12 @@ Methods share row positions across four metrics. The boxes show quartiles and po
 ![Framed ridge and bar panels next to rank squares with separate colour and area keys](../reference/figures/benchmark-ridgelines.png)
 
 Each distribution metric has its own sequential palette, with darker ridges for higher medians. Bars show raw holdout scores. Square colour shows mean rank, and square area grows as rank variability decreases. [Guide](ridgeline-panels.html) · [PDF](../reference/figures/benchmark-ridgelines.pdf) · [SVG](../reference/figures/benchmark-ridgelines.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/distribution-panels.R)
+
+## Labelled dots for exact scores
+
+![Equal-sized purple and green dots with centred benchmark scores, angled metric labels and dashed row rules](../reference/figures/benchmark-dot-grid.png)
+
+The dots show six raw metric values, with fill comparing methods within each metric. A divider separates the overall-score bars, which show the sum of the displayed metrics. [Guide](dot-grid.html) · [PDF](../reference/figures/benchmark-dot-grid.pdf) · [SVG](../reference/figures/benchmark-dot-grid.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/dot-grid.R)
 
 ## Reproduce a figure
 

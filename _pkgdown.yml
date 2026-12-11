@@ -28,6 +28,8 @@ navbar:
         href: articles/boxplot-panels.html
       - text: Ridgeline panels
         href: articles/ridgeline-panels.html
+      - text: Labelled dot grid
+        href: articles/dot-grid.html
       - text: Customization options
         href: articles/customization.html
     reference:
@@ -61,6 +63,7 @@ articles:
   - articles/sectioned-symbols
   - articles/boxplot-panels
   - articles/ridgeline-panels
+  - articles/dot-grid
   - articles/customization
 - title: Project
   navbar: ~

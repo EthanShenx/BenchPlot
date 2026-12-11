@@ -42,6 +42,8 @@ Here, circle area shows the raw accuracy score, colour shows rank within each me
 
 ## Gallery
 
+Explore the [12 examples on the documentation homepage](https://ethanshenx.github.io/BenchPlot/index.html#example-figures), with two synthetic benchmarks for each layout. The [R source](inst/examples/showcase.R) reproduces every figure.
+
 The following examples also use synthetic data. Each script reproduces its figure.
 
 ### Accuracy versus resource use
@@ -78,8 +80,111 @@ Use `bench_layout("ridgeline")` to align densities with scalar metrics. Each dis
 
 ![Raw benchmark scores centred inside coloured dots with angled metric headings and dashed row separators](man/figures/benchmark-dot-grid.png)
 
-Use `bench_layout("dotgrid")` to show raw scores inside equal-sized dots. Colour shows relative performance within each metric. [Guide](vignettes/articles/dot-grid.Rmd) · [R script](inst/examples/dot-grid.R)
+Use `bench_layout("dotgrid")` to show raw scores inside equal-sized dots alongside an optional column of overall-score bars. Colour shows relative performance within each metric. [Guide](vignettes/articles/dot-grid.Rmd) · [R script](inst/examples/dot-grid.R)
+
+## Customize the figure
+
+The compact layout above remains the default. Expand an option to see one comparison figure using the same synthetic data. [Reproducible R examples](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/variations.R)
+
+<details>
+<summary><strong>Dark headers</strong> — dark Brewer colours with white text</summary>
+
+```r
+theme_bench(header_style = "dark")
+```
+
+![Default light headers compared with dark headers and white text](man/figures/variation-headers.png)
+
+</details>
+
+<details>
+<summary><strong>Corner radius</strong> — square, capsule or rounded headers and bars</summary>
+
+```r
+theme_bench(header_radius = 0.8)  # millimetres; 0 gives square corners
+bench_geom_bar(radius = 0.6)
+```
+
+![Default capsule headers and square bars compared with square headers and custom corner radii](man/figures/variation-corners.png)
+
+</details>
+
+<details>
+<summary><strong>Decimal places</strong> — set precision for individual metrics</summary>
+
+```r
+bench_group("Accuracy", c("Accuracy", "F1"),
+            decimals = c(Accuracy = 3, F1 = 1))
+```
+
+![Default significant digits compared with three decimals for accuracy, one for F1 and zero for time](man/figures/variation-decimals.png)
+
+</details>
+
+<details>
+<summary><strong>Bar values</strong> — place labels inside or outside</summary>
+
+```r
+bench_geom_bar(labels = TRUE, label_position = "inside")  # or "outside"
+```
+
+Short bars place values outside for readability. Bar labels remain off by default.
+
+![Bar values outside compared with inside labels and an automatic outside fallback for short bars](man/figures/variation-values.png)
+
+</details>
+
+<details>
+<summary><strong>Local icons</strong> — replace metadata text or metric glyphs</summary>
+
+```r
+icons <- c(CPU = "cpu.png", GPU = "gpu.svg")
+bench_annotation("Device", icons = icons)
+bench_group("Hardware", "Device", bench_geom_icon(icons))
+```
+
+PNG, JPEG and SVG paths are supported; SVG icons are rasterized when embedded.
+
+![Device names compared with CPU and GPU icons in metadata and a metric group](man/figures/variation-icons.png)
+
+</details>
+
+<details>
+<summary><strong>Legends</strong> — bottom, top or right placement</summary>
+
+```r
+bench_legend(position = "right")  # also "bottom" (default) or "top"
+```
+
+![The same benchmark with legends below, above and to the right of the table](man/figures/variation-legends.png)
+
+</details>
+
+<details>
+<summary><strong>Missing values</strong> — NA, dash, cross or empty, with a chosen colour</summary>
+
+```r
+theme_bench(na_label = "\u00d7", na_colour = "#CB181D")  # Brewer red
+# na_label also accepts "NA", "-" or ""
+```
+
+![Missing values shown as NA, a red dash, a red cross and an empty cell](man/figures/variation-missing.png)
+
+</details>
+
+<details>
+<summary><strong>Colour scales</strong> — reverse palettes, select Brewer swatches and choose mapping</summary>
+
+```r
+bench_scale_fill("Accuracy", reverse = TRUE)
+bench_scale_fill("Accuracy", palette_range = c(3, 7), mapping = "continuous")
+# mapping = "discrete" uses individual swatches
+```
+
+![Default Blues compared with reversal and selected Brewer swatches mapped discretely or continuously](man/figures/variation-colours.png)
+
+</details>
 
 ## Reproduce and extend
 
-With BenchPlot installed, run `Rscript --vanilla tools/gallery.R` from the repository root to regenerate the gallery figures as PDF, SVG and PNG. The worked vignette covers metric bounds, missing values, nested groups and custom grid graphics. [Worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) · [MIT license](https://github.com/EthanShenx/BenchPlot/blob/main/LICENSE.md)
+With BenchPlot installed, run `Rscript --vanilla tools/gallery.R` from the repository root to regenerate the gallery figures, or `Rscript --vanilla tools/variations.R` for the eight comparison sheets. Both export PDF, SVG and PNG. The worked vignette covers metric bounds, missing values, nested groups and custom grid graphics. [Worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) · [MIT license](https://github.com/EthanShenx/BenchPlot/blob/main/LICENSE.md)

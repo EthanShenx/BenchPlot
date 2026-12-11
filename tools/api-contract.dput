@@ -20,7 +20,7 @@ list(exports = list(bench_aggregate = list(data = "", metrics = "",
         bounds = "list()", ties = "c(\"min\", \"average\", \"max\")", 
         header_fill = "NULL", decimals = "NULL"), bench_icon = list(
         name = "", format = "c(\"png\", \"svg\")"), bench_icons = list(), 
-    bench_layout = list(type = "c(\"table\", \"matrix\", \"sectioned\", \"boxplot\", \"ridgeline\")",
+    bench_layout = list(type = "c(\"table\", \"matrix\", \"sectioned\", \"boxplot\", \"ridgeline\", \"dotgrid\")",
         title = "NULL", strip_colours = "NULL", section_fill = "\"#E5F5E0\"", 
         reset = "FALSE"), bench_legend = list(show = "TRUE", 
         ncol = "8L", merge = "TRUE", position = "c(\"bottom\", \"right\", \"top\")", 

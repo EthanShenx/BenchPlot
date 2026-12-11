@@ -5,7 +5,7 @@
 \title{Choose a benchmark plotting option}
 \usage{
 bench_layout(
-  type = c("table", "matrix", "sectioned", "boxplot", "ridgeline"),
+  type = c("table", "matrix", "sectioned", "boxplot", "ridgeline", "dotgrid"),
   title = NULL,
   strip_colours = NULL,
   section_fill = "#E5F5E0",
@@ -18,10 +18,13 @@ in rows and methods in columns, with top labels and row-group colour strips.
 "sectioned" puts datasets in stacked bands, methods in rows and metric
 labels at the top. Declare datasets with benchplot(section = ...).
 "boxplot" aligns horizontal boxplots and observations across metrics.
-"ridgeline" uses framed panels for densities, bars and summary marks.}
+"ridgeline" uses framed panels for densities, bars and summary marks.
+"dotgrid" centres raw values inside equal-sized coloured dots, with angled
+metric labels and dashed row separators. Trailing bars provide a separate
+summary area with a vertical divider and horizontal headings.}
 
 \item{title}{Optional title over the left label column. NULL uses method_header
-for matrix and boxplot layouts and leaves the sectioned and ridgeline corners empty.}
+for matrix and boxplot layouts and leaves the corner empty in other layouts.}
 
 \item{strip_colours}{Optional named colours for matrix metric-group strips.
 Unspecified groups use their header_fill or a Brewer palette swatch.}
@@ -39,6 +42,8 @@ A layout component. Only the sectioned layout accepts dataset sections.
   use [bench_geom_distribution()] for repeated observations and mix it with
   scalar geometries such as bars, squares and [bench_geom_badge()]. Panel axes
   use raw observations for distributions and the length scale for bars.
+  Dot grids render bubble cells at a fixed size and use fill for comparison.
+  They default to purple-to-green colours and three decimal places for labels.
 }
 \description{
 Choose a benchmark plotting option
@@ -51,4 +56,5 @@ d$Runs <- list(c(.3, .4, .6), c(.7, .9, .95))
 q <- benchplot(d, "Method") + bench_group("Quality", "Runs", geom = "distribution")
 q + bench_layout("boxplot")
 q + bench_layout("ridgeline")
+benchplot(d, "Method") + bench_group("Scores", "Quality") + bench_layout("dotgrid")
 }
