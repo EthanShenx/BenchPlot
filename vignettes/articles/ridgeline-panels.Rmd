@@ -1,0 +1,95 @@
+---
+title: "Ridgeline panels"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 2.6)
+```
+
+## Choose this option
+
+Use `bench_layout("ridgeline")` to compare distribution shapes and scalar scores in one figure. Methods share row positions across density curves, bars and summary squares. Each quantitative panel has its own axis.
+
+## Data format
+
+Use one row per method. Put each method's observations into a numeric vector in a list column. Keep scalar scores and summary statistics in regular numeric columns. Here `MeanRank` and `RankSD` are supplied summaries from the same set of benchmark runs.
+
+```{r ridge-data}
+d <- data.frame(Method = c("Linear", "Tree", "Ensemble", "Baseline"),
+                Holdout = c(.67, .81, .94, NA),
+                MeanRank = c(2.8, 2.1, 1.2, 3.9), RankSD = c(.7, .8, .4, .3))
+d$Recall <- list(c(.49, .61, .66, .71, .75), c(.53, .64, .74, .82, .86),
+                 c(.75, .82, .88, .91, .94), c(.38, .38, .38))
+d$Precision <- list(c(.56, .63, .7, .73, .76), c(.63, .67, .72, .84, .87),
+                    c(.83, .87, .92, .94, .97), c(.29, .34, .4, .42, NA))
+```
+
+For a CSV with one row per run, split each metric by method before joining holdout scores and rank summaries by method ID.
+
+```{r ridge-csv, eval=FALSE}
+runs <- read.csv("benchmark.csv", check.names = FALSE)
+d <- data.frame(Method = unique(runs$Method))
+methods <- factor(runs$Method, levels = d$Method)
+d$Recall <- unname(split(runs$Recall, methods))
+d$Precision <- unname(split(runs$Precision, methods))
+```
+
+## Create the plot
+
+```{r ridge-panels, fig.alt="Four method rows with blue recall ridges, rose precision ridges, holdout bars and squares sized by rank variability."}
+ridge <- bench_geom_distribution(breaks = seq(0, 1, .25))
+p <- benchplot(d, "Method") + bench_layout("ridgeline") +
+  bench_group("Recall", "Recall", ridge, parent = "Repeated scores", palette = "Blues",
+    fill = "raw", bounds = list(Recall = c(0, 1))) +
+  bench_scale_fill("Recall", limits = c(0, 1), reverse = TRUE, mapping = "continuous", show = FALSE) +
+  bench_group("Precision", "Precision", ridge, parent = "Repeated scores", palette = "Reds",
+    fill = "raw", bounds = list(Precision = c(0, 1))) +
+  bench_scale_fill("Precision", limits = c(0, 1), reverse = TRUE, mapping = "continuous", show = FALSE) +
+  bench_group("Holdout", "Holdout", "bar", length_by = "raw", labels = "Accuracy") +
+  bench_scale_fill("Holdout", show = FALSE) +
+  bench_scale_length("Holdout", limits = c(0, 1), breaks = seq(0, 1, .25), show = FALSE) +
+  bench_group("Overall", "MeanRank", bench_geom_square(size_column = "RankSD"),
+    fill = "raw", size = "raw", direction = "minimize", labels = "Rank", palette = "RdBu") +
+  bench_scale_fill("Overall", limits = c(1, 4), breaks = 1:4, title = "Mean rank") +
+  bench_scale_size("Overall", limits = c(0, 1.2), breaks = c(0, .5, 1),
+    title = "Rank standard deviation", reverse = TRUE) +
+  bench_legend(position = "right") + theme_bench(na_label = "*")
+p
+```
+
+## Read the plot
+
+The ridge shows a kernel density over the plotted raw domain. Each metric has its own sequential colour palette, with darker shades for higher sample medians. A contrasting line marks that median on the axis. Densities share a bandwidth and height scale within a metric. A single observation or a constant vector appears as a vertical mark. The asterisk indicates a missing value. Bar length shows raw holdout accuracy. Square colour represents mean rank, while larger squares indicate lower rank variability.
+
+## Display options
+
+| Control | Effect |
+| --- | --- |
+| `bench_group(bounds = ...)` | Set comparable horizontal domains for the distribution metrics. |
+| `bench_geom_distribution(breaks = ...)` | Set tick positions in raw units. |
+| `bench_group(palette = ..., parent = ...)` | Give each metric its own palette under a shared heading. |
+| `bench_scale_fill(reverse = ..., mapping = ...)` | Control which end of each palette is darker and whether shades interpolate continuously. |
+| `bench_scale_length(limits = ..., breaks = ...)` | Specify the displayed axis for scalar bars. |
+| `theme_bench(border = ..., group_header_fill = ...)` | Style panel frames and group headers. |
+
+```{r ridge-display, fig.alt="Ridgeline panels with pale header bands and the mean-rank and variability keys underneath."}
+p + theme_bench(group_header_fill = "#E5E5E9", parent_header_fill = "#E5E5E9", row_height = 5) +
+  bench_legend(position = "bottom", ncol = 2)
+```
+
+Add `bench_layout(title = "Method")` to label the method column. Use `bench_layout("ridgeline", reset = TRUE)` to clear that title and restore the layout defaults.
+
+## Legends
+
+Use `bench_scale_fill()` and `bench_scale_size()` to give each encoding its own title and breaks. `show = FALSE` on a length scale hides its guide while keeping the bar axes. `bench_legend(position = "right")` works well for short panels.
+
+## Export
+
+```{r ridge-export, eval=FALSE}
+bench_save(p, "benchmark-ridgelines.svg")
+bench_save(p, "benchmark-ridgelines.png", width = 180 / 25.4, dpi = 300)
+```
+
+Use PDF or SVG for vector shapes and PNG for a raster image. Width and height are in inches. To reproduce the [larger gallery example](gallery.html#distributions-and-holdout-performance) from the repository, run `Rscript --vanilla tools/gallery.R` with BenchPlot installed.

@@ -20,7 +20,7 @@ bench_geom_bar(
 
 bench_geom_bubble(labels = TRUE, decimals = NULL)
 
-bench_geom_square(labels = FALSE, decimals = NULL)
+bench_geom_square(labels = FALSE, decimals = NULL, size_column = NULL)
 
 bench_geom_symbol(labels = FALSE, decimals = NULL, threshold = 1)
 
@@ -41,6 +41,11 @@ bench_geom_custom(draw, channels = character())
 too short to contain its value, the value uses the outside position.}
 
 \item{radius}{Bar corner radius in mm, zero by default.}
+
+\item{size_column}{Optional numeric input column for square area. The group
+selects its raw, normalized or ranked values through `size`. The displayed
+metric still determines the square's fill and label. The group's direction
+for that metric also applies when normalizing or ranking the size column.}
 
 \item{threshold}{Mapped size fraction at which symbols reach square corners.
 Roundness decreases continuously as the mapped size increases: intermediate

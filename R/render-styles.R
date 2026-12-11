@@ -5,6 +5,7 @@ draw_style <- function(plot, l, zoom) {
   shapes <- list()
   add <- function(g) shapes[[length(shapes) + 1L]] <<- g
   mm <- function(x) grid::unit(x * zoom, "mm")
+  panels <- !is.null(l$panels)
   rect <- function(x, y, w, h, fill, col = NA, radius = 0) {
     args <- list(x = native(x + w / 2), y = native(y + h / 2), width = mm(w), height = mm(h),
       gp = grid::gpar(fill = fill, col = col, lwd = .38 * zoom))
@@ -17,9 +18,9 @@ draw_style <- function(plot, l, zoom) {
     add(grid::textGrob(value, native(x), native(y), just = just, rot = rot,
       gp = grid::gpar(fontfamily = th$family, fontface = face, fontsize = th$fontsize * size * zoom, col = col)))
   }
-  rule <- function(x1, y1, x2, y2, lty = "solid") {
+  rule <- function(x1, y1, x2, y2, lty = "solid", col = th$line, lwd = .42) {
     add(grid::segmentsGrob(native(x1), native(y1), native(x2), native(y2),
-      gp = grid::gpar(col = th$line, lwd = .42 * zoom, lty = lty)))
+      gp = grid::gpar(col = col, lwd = lwd * zoom, lty = lty)))
   }
   circle <- function(x, y, area, fill) {
     if (area > 0) add(grid::circleGrob(native(x), native(y), mm(l$row_h * .46 * sqrt(area)),
@@ -45,7 +46,7 @@ draw_style <- function(plot, l, zoom) {
     label(band$label, l$body_left + l$table_w / 2, band$y + band$h / 2, col = contrast_ink(fill))
   }
   for (strip in l$strips) rect(strip$x, strip$y, strip$w, strip$h, strip$fill)
-  if (!is.null(l[["title"]])) {
+  if (!panels && !is.null(l[["title"]])) {
     box <- l$title_box
     fill <- th$method_header_fill %or% if (th$header_style == "dark") "#252525" else "#D9D9D9"
     rect(box[1], box[2], box[3], box[4], fill, radius = th$header_radius %or% 0)
@@ -61,9 +62,12 @@ draw_style <- function(plot, l, zoom) {
     column <- l$metadata[[j]]
     if (!is.null(column$icons[[r]])) icon(column$icons[[r]], pos$x[i], pos$y[i], pos$w[i]) else {
       binary <- isTRUE(plot$annotation_styles[[l$meta[j]]]$binary)
+      method_panel <- panels && j == 1L
       centred <- l$type == "matrix" || binary
-      label(column$label[r], if (centred) pos$x[i] else pos$x[i] - pos$w[i] / 2 + .75,
-        pos$y[i], just = if (centred) "centre" else "left", col = column$ink[r])
+      x <- if (method_panel) pos$x[i] + pos$w[i] / 2 - .75 else
+        if (centred) pos$x[i] else pos$x[i] - pos$w[i] / 2 + .75
+      label(column$label[r], x, pos$y[i],
+        just = if (method_panel) "right" else if (centred) "centre" else "left", col = column$ink[r])
     }
   }
   for (entry in l$entries) {
@@ -76,6 +80,7 @@ draw_style <- function(plot, l, zoom) {
     y <- entry$y
     w <- entry$w
     k <- entry$cache_column
+    panel <- if (panels) l$panels[[entry$column]]
     raw_cx <- x0 + w / 2
     if (geom$type == "icon") {
       pixels <- l$icon_columns[[k]][[entry$row]]
@@ -90,28 +95,37 @@ draw_style <- function(plot, l, zoom) {
       next
     }
     if (is.na(cell$raw)) {
-      label(th$na_label, raw_cx, y, .85, col = th$na_colour %or% th$ink)
+      leading <- panels && geom$type == "bar"
+      label(th$na_label, if (leading) x0 + .6 else raw_cx, y, .85,
+        just = if (leading) "left" else "centre", col = th$na_colour %or% th$ink)
       next
     }
     fill <- if ("fill" %in% geom$channels) mapped_colour(scales$fill, cell[[scales$fill$variable]]) else NA
-    area <- if ("size" %in% geom$channels) mapped_fraction(scales$size, cell[[scales$size$variable]]) else NA_real_
+    area <- if ("size" %in% geom$channels) {
+      mapped_fraction(scales$size, cell[[scales$size$field %or% scales$size$variable]])
+    } else NA_real_
     length <- if ("length" %in% geom$channels) mapped_fraction(scales$length, cell[[scales$length$variable]]) else NA_real_
     label_space <- if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
     cx <- x0 + (w - label_space) / 2
     switch(geom$type,
       square = {
         side <- min(l$row_h * .92, w - label_space - .3) * sqrt(area)
-        if (side > 0) rect(cx - side / 2, y - side / 2, side, side, fill)
+        if (is.na(side)) label(th$na_label, raw_cx, y, .85, col = th$na_colour %or% th$ink)
+        else if (side > 0) rect(cx - side / 2, y - side / 2, side, side, fill)
       },
       symbol = draw_symbol(cx, y, area, fill, geom$threshold, l$row_h, rect, circle, th$ink),
       bubble = circle(cx, y, area, fill),
       heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92, fill, th$ink),
       bar = {
         track <- w - .24 - label_space
-        draw_bar(scales$length, cell[[scales$length$variable]], x0 + .12, y - l$row_h * .46,
-          track, l$row_h * .92, fill, th$ink, rect, rule, geom$radius %or% 0)
+        bar_h <- l$row_h * if (panels) .72 else .92
+        draw_bar(scales$length, cell[[scales$length$variable]], x0 + .12, y - bar_h / 2,
+          track, bar_h, fill, if (panels) NA else th$ink, rect, rule, geom$radius %or% 0)
       },
       rank = label(format_value(cell$rank, th$digits), cx, y),
+      badge = draw_badge(cell, geom, fill, cx, y, l, k, rect, label),
+      distribution = draw_distribution(panel$marks[[entry$row]], panel, cell, geom,
+        fill, y, l, zoom, add, mm, rect, rule),
       custom = {
         value <- c(as.list(cell), list(fill = fill, area = area, length = length, theme = th))
         glyph <- geom$draw(value)
@@ -120,7 +134,7 @@ draw_style <- function(plot, l, zoom) {
           clip = "on", gp = grid::gpar(fontsize = th$fontsize * zoom, fontfamily = th$family))
         add(grid::grobTree(glyph, vp = vp))
       })
-    if (geom$labels) {
+    if (geom$labels && !(geom$type == "square" && is.na(area))) {
       inside <- FALSE
       value <- cell_values(cell$raw, geom, th)
       if (geom$type == "bar" && identical(geom$label_position, "inside")) {
@@ -136,7 +150,8 @@ draw_style <- function(plot, l, zoom) {
       if (!inside) label(value, x0 + w - .4, y, just = "right")
     }
   }
-  if (th$border || (l$type == "matrix" && is.null(plot$theme$border))) rect(l$body_left, l$top, l$table_w,
+  if (panels) draw_panel_axes(l, label, rect, rule)
+  else if (th$border || (l$type == "matrix" && is.null(plot$theme$border))) rect(l$body_left, l$top, l$table_w,
     l$bottom - l$top, NA, th$line)
   if (th$separators && l$type == "matrix") {
     nann <- length(plot$annotations)

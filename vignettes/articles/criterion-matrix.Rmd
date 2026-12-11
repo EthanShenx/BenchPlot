@@ -10,7 +10,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "whi
 
 ## Choose this option
 
-The **criterion matrix** is one of BenchPlot's three independent plotting options. Choose it for many evaluation criteria and a smaller set of methods. Criteria occupy rows; methods occupy columns. Coloured strips identify criterion groups, and independent summary rows can use a different geometry and scale.
+Choose the **criterion matrix** for many evaluation criteria and a smaller set of methods. Criteria occupy rows and methods occupy columns. Coloured strips identify criterion groups, and independent summary rows can use a different geometry and scale.
 
 This guide is self-contained. Follow [Installation](installation.html) if needed, then run the code below. All scores are synthetic.
 

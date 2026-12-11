@@ -16,6 +16,10 @@ A data frame with one row per method, metric and group, including
   Normalization and ranking use the methods within each dataset. When
   categorical metrics are present, raw_text holds
   their original labels and their numeric fields and direction are NA.
+  For distribution cells, raw is the median of observed runs. The optional
+  samples list column retains the original vectors, including NA runs.
+  When an independent square size column is used, size_value holds the
+  value selected for the size channel.
   These logical indices do not transpose in a criterion matrix and do not
   count dataset-band rows. Use method, metric, group and section to identify
   cells, rather than treating row/column as physical display coordinates.

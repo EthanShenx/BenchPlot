@@ -62,6 +62,24 @@ Newton and trust region both succeed on 97% of runs. The residual heatmap and it
 
 Green text identifies single-stage training. The GPU column distinguishes yes (+), no (−) and missing (NA). A double slash marks the shared runtime break between 20 and 925 seconds. [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/cell-controls.R)
 
+### Repeated runs and overall rank
+
+![Horizontal boxplots showing individual benchmark runs with an overall rank badge for each method](man/figures/benchmark-boxplots.png)
+
+Use `bench_layout("boxplot")` to compare quartiles and individual runs on raw metric axes. Matching colours link each method to its rank badge. [Guide](vignettes/articles/boxplot-panels.Rmd) · [R script](inst/examples/distribution-panels.R)
+
+### Distribution shapes and holdout scores
+
+![Grouped ridgelines and bars with summary squares and separate rank colour and area keys](man/figures/benchmark-ridgelines.png)
+
+Use `bench_layout("ridgeline")` to align densities with scalar metrics. Each distribution metric has its own palette, with darker ridges for higher medians. Square colour shows mean rank, and larger squares indicate lower rank variability. [Guide](vignettes/articles/ridgeline-panels.Rmd) · [R script](inst/examples/distribution-panels.R)
+
+### Labelled dot grid
+
+![Raw benchmark scores centred inside coloured dots with angled metric headings and dashed row separators](man/figures/benchmark-dot-grid.png)
+
+Use `bench_layout("dotgrid")` to show raw scores inside equal-sized dots. Colour shows relative performance within each metric. [Guide](vignettes/articles/dot-grid.Rmd) · [R script](inst/examples/dot-grid.R)
+
 ## Reproduce and extend
 
-With BenchPlot installed, run `Rscript --vanilla tools/gallery.R` from the repository root to regenerate all four figures as PDF, SVG and PNG. The worked vignette covers metric bounds, missing values, nested groups and custom grid graphics. [Worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) · [MIT license](https://github.com/EthanShenx/BenchPlot/blob/main/LICENSE.md)
+With BenchPlot installed, run `Rscript --vanilla tools/gallery.R` from the repository root to regenerate the gallery figures as PDF, SVG and PNG. The worked vignette covers metric bounds, missing values, nested groups and custom grid graphics. [Worked vignette](https://github.com/EthanShenx/BenchPlot/blob/main/vignettes/benchplot.Rmd) · [MIT license](https://github.com/EthanShenx/BenchPlot/blob/main/LICENSE.md)

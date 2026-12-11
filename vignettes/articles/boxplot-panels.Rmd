@@ -1,0 +1,81 @@
+---
+title: "Boxplot panels"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+library(BenchPlot)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6.5, fig.height = 2.5)
+```
+
+## Choose this option
+
+Use `bench_layout("boxplot")` to see medians, spread and individual observations while comparing the same methods across metrics. Each metric has a horizontal raw-value axis. Add a numeric badge to display an overall rank you computed separately.
+
+## Data format
+
+Use one row per method. Each distribution metric is a list column containing a numeric vector of observed runs for that method. Unequal run counts and missing runs are supported. Use a regular numeric column for each method's overall rank.
+
+```{r box-data}
+d <- data.frame(Method = c("Linear", "Tree", "Ensemble", "Baseline"),
+                Overall = c(3, 2, 1, 4))
+d$Correlation <- list(c(.12, .35, .41, .47, .5), c(.28, .49, .51, .58, .62),
+                      c(.54, .69, .74, .79, .86), c(-.16, .12, .17, .22, .35))
+d$Similarity <- list(c(.43, .52, .64, .69, .71), c(.56, .66, .7, .81, .84),
+                     c(.74, .79, .83, .88, .92), c(.22, .39, .4, .53, NA))
+colours <- c(Linear = "#ADCDE2", Tree = "#A5CEC0", Ensemble = "#E2B6CB", Baseline = "#F5CCA5")
+```
+
+For a CSV with one row per run, split each numeric metric by method. Add summary columns by matching their method identifiers.
+
+```{r box-csv, eval=FALSE}
+runs <- read.csv("benchmark.csv", check.names = FALSE)
+d <- data.frame(Method = unique(runs$Method))
+methods <- factor(runs$Method, levels = d$Method)
+d$Correlation <- unname(split(runs$Correlation, methods))
+d$Similarity <- unname(split(runs$Similarity, methods))
+```
+
+## Create the plot
+
+```{r box-panels, fig.alt="Four method rows aligned across two horizontal boxplots with observed values overlaid and an overall rank badge."}
+p <- benchplot(d, "Method", order_by = "Overall") +
+  bench_layout("boxplot", title = "Method") +
+  bench_group("Repeated scores", c("Correlation", "Similarity"),
+    bench_geom_distribution(colours),
+    bounds = list(Correlation = c(-.25, 1), Similarity = c(0, 1))) +
+  bench_group("Overall", "Overall", bench_geom_badge(colours, decimals = 0), labels = "Rank")
+p
+```
+
+## Read the plot
+
+The box spans the first and third quartiles, with a line at the median. Whiskers reach the most extreme observations within 1.5 interquartile ranges of the box. Each point shows an exact raw value on the horizontal axis, including outliers. A small deterministic vertical offset separates nearby observations. `bench_data(p)` reports the median in `raw` and retains the original vectors in `samples`.
+
+## Display options
+
+| Control | Effect |
+| --- | --- |
+| `bench_group(bounds = ...)` | Fix each raw axis domain. Supply a separate limit pair for each metric. |
+| `bench_geom_distribution(breaks = ...)` | Choose axis ticks in the same raw units. Pass one geometry per metric to set different breaks. |
+| `bench_geom_badge(decimals = ...)` | Choose the precision for the supplied summary. |
+| `theme_bench(row_height = ..., cell_width = ...)` | Give points, axes and labels more space. Explicit `stripe` and `border` settings can add rows or frames. |
+
+```{r box-display, fig.alt="The boxplot panels with alternate row shading, row spacing and panel frames."}
+p + theme_bench(stripe = TRUE, stripe_fill = "#E5E5E9", border = TRUE, row_height = 5.2)
+```
+
+Add `bench_layout(title = "Configuration")` to edit just the method title. Use `bench_layout("boxplot", reset = TRUE)` to restore the default layout settings.
+
+## Legends
+
+The example shares colours between boxes and badges through method IDs. With `bench_geom_distribution()` and `bench_geom_badge()` and no `colours` argument, fills can instead use the group's raw, normalized or ranked values. For distribution cells these values come from the median. Use `bench_scale_fill()` to style each key and `bench_legend()` to place it.
+
+## Export
+
+```{r box-export, eval=FALSE}
+bench_save(p, "benchmark-boxplots.svg")
+bench_save(p, "benchmark-boxplots.pdf", width = 165 / 25.4)
+```
+
+Automatic dimensions use the figure's nominal font size. Width and height are in inches. To reproduce the [larger gallery example](gallery.html#observations-and-overall-rank) from the repository, run `Rscript --vanilla tools/gallery.R` with BenchPlot installed.

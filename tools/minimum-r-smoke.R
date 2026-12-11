@@ -12,6 +12,8 @@ plots <- list(p,
   benchplot(transform(d, Dataset = "Example"), "Method", section = "Dataset") +
     bench_group("Quality", "Score", "symbol", bounds = list(Score = c(0, 1))) +
     bench_legend(titles = c(Quality = "Quality utility")))
+source(system.file("examples", "distribution-panels.R", package = "BenchPlot", mustWork = TRUE))
+plots <- c(plots, panel_examples)
 for (plot in plots) {
   stopifnot(inherits(bench_grob(plot), "grob"))
   for (extension in c("pdf", "svg", "png")) {
@@ -22,4 +24,4 @@ for (plot in plots) {
   }
 }
 stopifnot(isTRUE(all.equal(bench_normalize(c(8, 2, NA), "minimize"), c(0, 1, NA))))
-cat("Minimum-R core checks: three plotting options, offline icons, scoring and all exports passed.\n")
+cat("Core smoke checks: five plotting options, offline icons, scoring and all exports passed.\n")

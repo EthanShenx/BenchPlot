@@ -145,7 +145,8 @@ draw_table <- function(plot, l, zoom) {
       }
       for (a in intersect(c("size", "length"), geom$channels)) {
         key <- if (a == "size") "area" else "length"
-        if (length(drawn)) cells[[key]][drawn] <- mapped_fraction(scales[[a]], cells[[scales[[a]]$variable]][drawn])
+        field <- scales[[a]]$field %or% scales[[a]]$variable
+        if (length(drawn)) cells[[key]][drawn] <- mapped_fraction(scales[[a]], cells[[field]][drawn])
       }
       x0 <- l$left[k]
       w <- l$widths[k]
@@ -166,7 +167,7 @@ draw_table <- function(plot, l, zoom) {
                 col = column$ink[r])
           next
         }
-        if (is.na(cells$raw[r])) {
+        if (is.na(cells$raw[r]) || (geom$type == "square" && is.na(cells$area[r]))) {
           label(th$na_label, x0 + w / 2, y, .85, col = th$na_colour %or% th$ink)
           next
         }
@@ -186,6 +187,7 @@ draw_table <- function(plot, l, zoom) {
           heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
                          cells$fill[r], th$ink),
           rank = label(format_value(cells$rank[r], th$digits), cx, y),
+          badge = draw_badge(cells[r, ], geom, cells$fill[r], cx, y, l, k, rect, label),
           custom = {
             cell <- as.list(cells[r, , drop = FALSE])
             cell$theme <- th

@@ -30,7 +30,7 @@ testthat::test_local()
 
 ```sh
 R CMD build .
-R CMD check --no-manual BenchPlot_0.5.0.tar.gz
+R CMD check --no-manual BenchPlot_0.6.0.tar.gz
 ```
 
 Use the archive name produced by the build command if the version changes. Avoid committing credentials, generated check directories or local caches. Use descriptive English commit messages and open a pull request describing the resulting behavior and validation.

@@ -1,3 +1,9 @@
+# BenchPlot 0.6.0
+
+* Add boxplot and ridgeline panel templates, bringing the plotting options to five. Align repeated observations, scalar bars and summary cells on method rows with per-metric axes.
+* Add `bench_geom_distribution()` for numeric run vectors and `bench_geom_badge()` for numeric summaries. `bench_data()` reports distribution medians and preserves the supplied run vectors.
+* Let square area use a separate input column through `bench_geom_square(size_column = ...)`. Use `bench_scale_size(reverse = TRUE)` when smaller values should produce larger marks.
+
 # BenchPlot 0.5.0
 
 * Prepare the first versioned GitHub release with a documented API compatibility contract, maintainer receiving address, copyright metadata and full executable help examples.

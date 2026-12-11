@@ -24,6 +24,10 @@ navbar:
         href: articles/criterion-matrix.html
       - text: Sectioned symbol plot
         href: articles/sectioned-symbols.html
+      - text: Boxplot panels
+        href: articles/boxplot-panels.html
+      - text: Ridgeline panels
+        href: articles/ridgeline-panels.html
       - text: Customization options
         href: articles/customization.html
     reference:
@@ -55,6 +59,8 @@ articles:
   - articles/benchmark-table
   - articles/criterion-matrix
   - articles/sectioned-symbols
+  - articles/boxplot-panels
+  - articles/ridgeline-panels
   - articles/customization
 - title: Project
   navbar: ~
@@ -76,6 +82,7 @@ reference:
   - bench_annotation
   - bench_layout
   - bench_geom_bar
+  - bench_geom_distribution
   - bench_geom_icon
   - bench_icon
 - title: Inspect and score

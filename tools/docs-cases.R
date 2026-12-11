@@ -235,6 +235,33 @@ recipe("Groups and geometries", "Dataset band background",
   section_fill = RColorBrewer::brewer.pal(9, "Blues")[8]))--",
   "bench_layout@section_fill", panels = 'list("Default pale dataset bands" = section_plot, "Dark dataset bands with white text" = q)')
 
+recipe("Groups and geometries", "Repeated runs and rank badges",
+  "Supply one numeric vector of repeated observations per method. Method colours can link the boxes and badges, while the axis shows raw values. The badge prints a supplied number at the chosen precision.",
+  r"--(runs <- data.frame(Method = c("Aster", "Birch", "Cedar"), Overall = c(2, 3, 1))
+runs$Recall <- list(c(.6, .74, .85), c(.55, .56, .62), c(.59, .86, .95))
+method_colours <- c(Aster = "#ADCDE2", Birch = "#F5CCA5", Cedar = "#A5CEC0")
+q <- benchplot(runs, "Method") + bench_layout("boxplot") +
+  bench_group("Repeated scores", "Recall",
+    bench_geom_distribution(method_colours, breaks = c(0, .5, 1)), bounds = list(Recall = c(0, 1))) +
+  bench_group("Overall", "Overall", bench_geom_badge(method_colours, decimals = 0), labels = "Rank"))--",
+  c("bench_geom_distribution@colours", "bench_geom_distribution@breaks", "bench_geom_badge@colours",
+    "bench_geom_badge@decimals"), panels = 'list("Observed runs and overall rank" = q)')
+
+recipe("Groups and geometries", "Independent summary size",
+  "Supply a separate column for square area. Reverse its scale to draw larger marks for smaller values. The legend still uses the original units.",
+  r"--(runs <- data.frame(Method = c("Aster", "Birch", "Cedar"), MeanRank = c(1.5, 2.7, 1.8),
+                   Spread = c(.8, .5, .3))
+runs$Recall <- list(c(.6, .74, .85), c(.55, .56, .62), c(.59, .86, .95))
+q <- benchplot(runs, "Method") + bench_layout("ridgeline") +
+  bench_group("Repeated scores", "Recall", "distribution", bounds = list(Recall = c(0, 1))) +
+  bench_scale_fill("Repeated scores", show = FALSE) +
+  bench_group("Overall", "MeanRank", bench_geom_square(size_column = "Spread"),
+    fill = "raw", size = "raw", labels = "Rank") +
+  bench_scale_size("Overall", limits = c(0, 1), breaks = c(0, .5, 1), title = "Spread", reverse = TRUE) +
+  bench_legend(position = "right"))--",
+  c("bench_geom_square@size_column", "bench_scale_size@reverse"),
+  panels = 'list("Rank colour and spread area" = q)')
+
 # Each public theme field receives its own illustrated recipe.
 theme_recipe <- function(title, description, code, parameter,
                           panels = 'list("Default" = p, "Customized" = q)', columns = 1L) {

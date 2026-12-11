@@ -10,7 +10,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "whi
 
 ## Choose this option
 
-The **benchmark table** is one of BenchPlot's three independent plotting options. Choose it to align method metadata, summary bars and detailed measurements in a compact figure. Methods occupy rows; metrics occupy columns under grouped headers. This is the default option when no dataset section is declared.
+Choose the **benchmark table** to align method metadata, summary bars and detailed measurements in a compact figure. Methods occupy rows and metrics occupy columns under grouped headers. This is the default option when no dataset section is declared.
 
 This guide is self-contained. Install the package using [Installation](installation.html), then run the code below. All measurements are synthetic.
 

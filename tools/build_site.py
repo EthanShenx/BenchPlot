@@ -23,6 +23,8 @@ PLOT_GUIDES = [
     ("Benchmark table", "/articles/benchmark-table"),
     ("Criterion matrix", "/articles/criterion-matrix"),
     ("Sectioned symbol plot", "/articles/sectioned-symbols"),
+    ("Boxplot panels", "/articles/boxplot-panels"),
+    ("Ridgeline panels", "/articles/ridgeline-panels"),
 ]
 
 SITE_NAV = [
@@ -272,8 +274,8 @@ def validate_site(root):
     if not reference.find("a", href="benchplot.html"):
         raise ValueError("The function index must link to the generated benchplot page.")
     gallery = pages[(root / "articles/gallery.html").resolve()]
-    if len(gallery.select("article img")) != 6:
-        raise ValueError("The gallery must contain all six example plots.")
+    if len(gallery.select("article img")) != 8:
+        raise ValueError("The gallery must contain all eight example plots.")
     home = pages[(root / "index.html").resolve()]
     nav = home.select_one("nav.bd-links")
     if nav is None:

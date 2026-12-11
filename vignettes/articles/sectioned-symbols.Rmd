@@ -10,7 +10,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", dev.args = list(bg = "whi
 
 ## Choose this option
 
-The **sectioned symbol plot** is one of BenchPlot's three independent plotting options. Choose it to compare methods across datasets in stacked sections. Methods occupy rows within each dataset; metrics occupy columns with shared top labels. Symbols become progressively squarer as performance improves, and each metric group can have its own palette.
+Choose the **sectioned symbol plot** to compare methods across datasets in stacked sections. Methods occupy rows within each dataset and metrics occupy columns with shared top labels. Symbols become progressively squarer as performance improves, and each metric group can have its own palette.
 
 This guide is self-contained. Follow [Installation](installation.html) if needed, then run the code below. All measurements are synthetic.
 

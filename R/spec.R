@@ -9,10 +9,9 @@
 #'   and missing values sort last. For best-first ordering set decreasing to
 #'   TRUE for a higher-is-better raw score.
 #' @param decreasing Logical sort direction.
-#' @details BenchPlot provides three independent plotting options: a benchmark
-#'   table, a criterion matrix and a sectioned symbol plot. Select an option with
-#'   [bench_layout()]. All accept wide measurements and share the scoring,
-#'   geometry, scale and export components.
+#' @details Use [bench_layout()] to choose a benchmark table, criterion matrix,
+#'   sectioned symbol plot, boxplot panels or ridgeline panels. All accept wide
+#'   measurements. Distribution cells accept list columns of repeated observations.
 #' @return A benchplot specification. Add groups, scales, annotations, guides
 #'   and a theme with the plus operator.
 #' @examples
@@ -60,7 +59,8 @@ component <- function(class_name, ...) structure(list(...), class = c(class_name
 #' @param name Unique displayed group name, also used to target scales.
 #' @param metrics Ordered columns. Text geometry also accepts character, factor and logical columns.
 #' @param geom A geometry name or constructor, or a list with one per metric.
-#'   Supported names are bar, bubble, square, symbol, heatmap, text, rank and icon.
+#'   Supported names are bar, bubble, square, symbol, heatmap, text, rank,
+#'   distribution and badge. Use [bench_geom_icon()] for image icons.
 #' @param palette RColorBrewer palette name (Teals is an alias for BuGn)
 #'   or at least two R colours, from low to high numeric scale value.
 #' @param header_fill Optional group header colour. Overrides the theme's
@@ -73,7 +73,8 @@ component <- function(class_name, ...) structure(list(...), class = c(class_name
 #' @param parent Optional character path of enclosing header names, outermost
 #'   first. Adjacent groups with the same prefix share a header.
 #' @param labels Optional display names in metric order or named by metric.
-#' @param bounds Named list of fixed raw limits for normalization.
+#' @param bounds Named list of fixed raw limits for normalization. Distribution
+#'   panels also use these limits for the horizontal axis and validate every run.
 #' @param decimals Optional decimal places, one value for the group or a named
 #'   numeric vector for selected metrics. Overrides geometry-specific decimals.
 #' @param ties Rank tie method passed to [bench_rank()].
@@ -144,10 +145,17 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
       for (j in seq_along(e2$metrics)) {
         metric <- e2$metrics[j]
         x <- e1$data[[metric]]
-        categorical <- e2$geoms[[j]]$type %in% c("text", "icon") && is.null(dim(x)) &&
+        geom <- e2$geoms[[j]]
+        categorical <- geom$type %in% c("text", "icon") && is.null(dim(x)) &&
           (is.character(x) || is.factor(x) || is.logical(x))
-        if (!categorical) validate_metric(x, metric)
+        if (geom$type == "distribution") {
+          validate_samples(x, metric, e2$bounds[[metric]])
+        } else if (!categorical) validate_metric(x, metric)
         if (categorical && !is.null(e2$bounds[[metric]])) abort("Categorical text cannot have numeric bounds.")
+        if (!is.null(geom$size_column)) {
+          columns_exist(e1$data, geom$size_column)
+          validate_metric(e1$data[[geom$size_column]], geom$size_column)
+        }
       }
       e1$groups[[e2$name]] <- e2
     },
@@ -188,6 +196,10 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 #'   Normalization and ranking use the methods within each dataset. When
 #'   categorical metrics are present, raw_text holds
 #'   their original labels and their numeric fields and direction are NA.
+#'   For distribution cells, raw is the median of observed runs. The optional
+#'   samples list column retains the original vectors, including NA runs.
+#'   When an independent square size column is used, size_value holds the
+#'   value selected for the size channel.
 #'   These logical indices do not transpose in a criterion matrix and do not
 #'   count dataset-band rows. Use method, metric, group and section to identify
 #'   cells, rather than treating row/column as physical display coordinates.
@@ -200,27 +212,48 @@ bench_annotation <- function(columns, colours = NULL, binary = FALSE, icons = NU
 bench_data <- function(plot) {
   if (!inherits(plot, "benchplot") || !length(plot$groups)) abort("Add at least one metric group.")
   cells <- list()
+  geoms <- unlist(lapply(plot$groups, "[[", "geoms"), recursive = FALSE)
+  has_samples <- any(vapply(geoms, function(g) g$type == "distribution", logical(1)))
+  has_size_column <- any(vapply(geoms, function(g) !is.null(g$size_column), logical(1)))
   partition <- if (is.null(plot$section)) rep(1L, length(plot$rows)) else
     match(plot$data[[plot$section]][plot$rows], unique(plot$data[[plot$section]]))
   for (g in plot$groups) {
     for (j in seq_along(g$metrics)) {
       metric <- g$metrics[j]
       x <- plot$data[[metric]][plot$rows]
+      geom <- g$geoms[[j]]
+      samples <- if (has_samples) vector("list", length(x))
+      if (geom$type == "distribution") {
+        samples <- x
+        x <- vapply(samples, function(runs) {
+          observed <- runs[!is.na(runs)]
+          if (length(observed)) stats::median(observed) else NA_real_
+        }, numeric(1))
+      }
       categorical <- !is.numeric(x)
       raw <- if (categorical) rep(NA_real_, length(x)) else x
       normalized <- rank <- rep(NA_real_, length(x))
+      size <- if (!is.null(geom$size_column)) plot$data[[geom$size_column]][plot$rows]
+      size_value <- size
       for (block in unique(partition)) {
         idx <- which(partition == block)
         normalized[idx] <- bench_normalize(raw[idx], g$direction[j], g$bounds[[metric]])
         rank[idx] <- bench_rank(raw[idx], g$direction[j], g$ties)
+        if (!is.null(size) && g$size != "raw") {
+          size_value[idx] <- if (g$size == "normalized") bench_normalize(size[idx], g$direction[j]) else
+            bench_rank(size[idx], g$direction[j], g$ties)
+        }
       }
-      cells[[length(cells) + 1L]] <- data.frame(
+      cell <- data.frame(
         row = seq_along(x), column = length(cells) + 1L,
         method = as.character(plot$data[[plot$method]][plot$rows]),
         group = g$name, metric = metric, direction = if (categorical) NA_character_ else g$direction[j],
         raw = raw, raw_text = if (categorical) as.character(x) else NA_character_,
         normalized = normalized, rank = rank, stringsAsFactors = FALSE
       )
+      if (has_samples) cell$samples <- I(samples)
+      if (has_size_column) cell$size_value <- size_value %or% cell[[g$size]]
+      cells[[length(cells) + 1L]] <- cell
     }
   }
   out <- do.call(rbind, unname(cells))

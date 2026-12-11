@@ -25,7 +25,8 @@ bench_scale_size(
   breaks = NULL,
   title = NULL,
   show = TRUE,
-  reset = FALSE
+  reset = FALSE,
+  reverse = FALSE
 )
 
 bench_scale_length(
@@ -58,7 +59,7 @@ to rename a combined symbol guide without separating its channels.}
 domain and mapping uses the same key by default. Set show = TRUE in
 bench_scale_length() to display a separate length key.}
 
-\item{reverse}{Reverse the displayed palette.}
+\item{reverse}{Reverse the fill palette, or map smaller size values to larger areas.}
 
 \item{palette_range}{Two increasing swatch indices from the named Brewer
 palette in its original order. For example c(3, 8) excludes its extremes.}

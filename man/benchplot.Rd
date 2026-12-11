@@ -29,10 +29,9 @@ A benchplot specification. Add groups, scales, annotations, guides
 Start a benchmark plot
 }
 \details{
-BenchPlot provides three independent plotting options: a benchmark
-  table, a criterion matrix and a sectioned symbol plot. Select an option with
-  [bench_layout()]. All accept wide measurements and share the scoring,
-  geometry, scale and export components.
+Use [bench_layout()] to choose a benchmark table, criterion matrix,
+  sectioned symbol plot, boxplot panels or ridgeline panels. All accept wide
+  measurements. Distribution cells accept list columns of repeated observations.
 }
 \examples{
 d <- data.frame(Method = c("A", "B"), Accuracy = c(.85, .9))

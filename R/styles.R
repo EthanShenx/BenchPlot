@@ -4,24 +4,32 @@
 #'   in rows and methods in columns, with top labels and row-group colour strips.
 #'   "sectioned" puts datasets in stacked bands, methods in rows and metric
 #'   labels at the top. Declare datasets with benchplot(section = ...).
+#'   "boxplot" aligns horizontal boxplots and observations across metrics.
+#'   "ridgeline" uses framed panels for densities, bars and summary marks.
 #' @param title Optional title over the left label column. NULL uses method_header
-#'   for matrix layouts and leaves the sectioned corner empty.
+#'   for matrix and boxplot layouts and leaves the sectioned and ridgeline corners empty.
 #' @param strip_colours Optional named colours for matrix metric-group strips.
 #'   Unspecified groups use their header_fill or a Brewer palette swatch.
 #' @param section_fill Dataset band colour, independent of row stripe_fill.
 #' @param reset Replace previous layout settings with constructor defaults before
 #'   applying this component. Otherwise only explicitly supplied fields change.
 #'   Explicit NULL clears an optional override.
-#' @return A layout component. Existing geometry, scale, theme and export
-#'   components work with all three plotting options. Matrix layouts require
-#'   unsectioned data. Parent groups become additional strip tracks in a matrix;
-#'   sectioned layouts use dataset bands instead of metric group headers.
+#' @return A layout component. Only the sectioned layout accepts dataset sections.
+#'   Parent groups become extra strip tracks in a matrix. In a sectioned plot,
+#'   dataset bands replace metric group headers. In the two distribution layouts,
+#'   use [bench_geom_distribution()] for repeated observations and mix it with
+#'   scalar geometries such as bars, squares and [bench_geom_badge()]. Panel axes
+#'   use raw observations for distributions and the length scale for bars.
 #' @examples
 #' d <- data.frame(Method = c("A", "B"), Quality = c(.4, .9))
 #' p <- benchplot(d, "Method") + bench_group("Quality", "Quality", "square")
 #' p + bench_layout("matrix", title = "Criteria")
+#' d$Runs <- list(c(.3, .4, .6), c(.7, .9, .95))
+#' q <- benchplot(d, "Method") + bench_group("Quality", "Runs", geom = "distribution")
+#' q + bench_layout("boxplot")
+#' q + bench_layout("ridgeline")
 #' @export
-bench_layout <- function(type = c("table", "matrix", "sectioned"), title = NULL,
+bench_layout <- function(type = c("table", "matrix", "sectioned", "boxplot", "ridgeline"), title = NULL,
                           strip_colours = NULL, section_fill = "#E5F5E0", reset = FALSE) {
   type <- match.arg(type)
   if (!is.null(title)) one_string(title, "title")

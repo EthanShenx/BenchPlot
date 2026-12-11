@@ -1,11 +1,11 @@
 Package: BenchPlot
 Type: Package
 Title: A Grammar of Benchmark Visualization
-Version: 0.5.0
+Version: 0.6.0
 Authors@R: person("Ethan", "Shen", email = "ethanshen111@gmail.com", role = c("aut", "cre", "cph"))
-Description: Compose benchmark tables, criterion matrices and sectioned symbol
-    plots with independent visual encodings, grouped metrics, annotations and
-    explicit scoring rules.
+Description: Compose benchmark tables, criterion matrices, sectioned symbol
+    plots, boxplots and ridgeline panels with independent visual encodings,
+    grouped metrics, annotations and explicit scoring rules.
     Draw editable vector graphics using the native 'grid' graphics system.
 License: MIT + file LICENSE
 Copyright: Package code copyright 2026 Ethan Shen. Third-party artwork
@@ -15,7 +15,7 @@ URL: https://ethanshenx.github.io/BenchPlot/,
 BugReports: https://github.com/EthanShenx/BenchPlot/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: graphics, grid, grDevices, png, RColorBrewer, tools, utils
+Imports: graphics, grid, grDevices, png, RColorBrewer, stats, tools, utils
 Suggests: jpeg, knitr, pkgdown, ragg, rmarkdown, rsvg, roxygen2, svglite, testthat (>= 3.2.0), vdiffr
 VignetteBuilder: knitr
 Config/testthat/edition: 3

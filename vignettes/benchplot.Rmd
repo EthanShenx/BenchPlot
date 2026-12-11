@@ -13,13 +13,15 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 5.1, fig.heig
 library(BenchPlot)
 ```
 
-BenchPlot offers **three independent plotting options**. Each has a self-contained guide with data preparation, a complete figure, display controls, legends and export.
+BenchPlot offers **five plotting options**. Each has a self-contained guide with data preparation, a complete figure, display controls, legends and export.
 
 | Plotting option | Arrangement | Complete guide |
 |---|---|---|
 | Benchmark table | Method rows and grouped metric columns; mixed bars, bubbles and metadata. | [Benchmark table](https://ethanshenx.github.io/BenchPlot/articles/benchmark-table.html) |
 | Criterion matrix | Criterion rows and method columns; square scores and category strips. | [Criterion matrix](https://ethanshenx.github.io/BenchPlot/articles/criterion-matrix.html) |
 | Sectioned symbol plot | Methods repeated within datasets; shared top metric labels and progressively squarer symbols. | [Sectioned symbol plot](https://ethanshenx.github.io/BenchPlot/articles/sectioned-symbols.html) |
+| Boxplot panels | Horizontal boxplots, observed runs and numeric summary badges. | [Boxplot panels](https://ethanshenx.github.io/BenchPlot/articles/boxplot-panels.html) |
+| Ridgeline panels | Distribution shapes, bars and summary squares aligned across method rows. | [Ridgeline panels](https://ethanshenx.github.io/BenchPlot/articles/ridgeline-panels.html) |
 
 If BenchPlot is not installed, follow [Installation](https://ethanshenx.github.io/BenchPlot/articles/installation.html). The short example below starts with the benchmark table, which remains the default plotting option.
 

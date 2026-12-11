@@ -27,7 +27,8 @@ bench_group(
 \item{metrics}{Ordered columns. Text geometry also accepts character, factor and logical columns.}
 
 \item{geom}{A geometry name or constructor, or a list with one per metric.
-Supported names are bar, bubble, square, symbol, heatmap, text, rank and icon.}
+Supported names are bar, bubble, square, symbol, heatmap, text, rank,
+distribution and badge. Use [bench_geom_icon()] for image icons.}
 
 \item{palette}{RColorBrewer palette name (Teals is an alias for BuGn)
 or at least two R colours, from low to high numeric scale value.}
@@ -43,7 +44,8 @@ first. Adjacent groups with the same prefix share a header.}
 
 \item{labels}{Optional display names in metric order or named by metric.}
 
-\item{bounds}{Named list of fixed raw limits for normalization.}
+\item{bounds}{Named list of fixed raw limits for normalization. Distribution
+panels also use these limits for the horizontal axis and validate every run.}
 
 \item{ties}{Rank tie method passed to [bench_rank()].}
 

@@ -16,6 +16,10 @@
 #' @param binary Display logical, yes/no, 1/0 or +/- values as plus and minus
 #'   signs. Matching is case-insensitive for binary conversion. NA stays missing.
 #' @param decimals Optional fixed number of decimal places for raw value labels.
+#' @param size_column Optional numeric input column for square area. The group
+#'   selects its raw, normalized or ranked values through `size`. The displayed
+#'   metric still determines the square's fill and label. The group's direction
+#'   for that metric also applies when normalizing or ranking the size column.
 #' @param draw Function taking one list per cell and returning a grid grob in
 #'   local [0, 1] viewport coordinates. The list contains the fields of
 #'   [bench_data()], fill (mapped colour), area and length (fractions) and theme.
@@ -53,9 +57,10 @@ bench_geom_bubble <- function(labels = TRUE, decimals = NULL) {
 
 #' @rdname bench_geom_bar
 #' @export
-bench_geom_square <- function(labels = FALSE, decimals = NULL) {
+bench_geom_square <- function(labels = FALSE, decimals = NULL, size_column = NULL) {
   geom <- geom_spec("square", c("fill", "size"), labels)
   geom$decimals <- decimal_places(decimals)
+  if (!is.null(size_column)) geom$size_column <- one_string(size_column, "size_column")
   geom
 }
 
@@ -104,5 +109,6 @@ as_geom <- function(x) {
   switch(one_string(x, "geom"), bar = bench_geom_bar(), bubble = bench_geom_bubble(),
          square = bench_geom_square(), symbol = bench_geom_symbol(),
          heatmap = bench_geom_heatmap(), text = bench_geom_text(), rank = bench_geom_rank(),
+         distribution = bench_geom_distribution(), badge = bench_geom_badge(),
          abort("Unknown geometry: ", x))
 }

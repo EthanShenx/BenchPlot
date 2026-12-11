@@ -13,15 +13,17 @@ Use this workflow to separate measured results, scoring choices and visual encod
 
 ## Choose a plotting option
 
-Choose the plot's reading task first. The three independent options have separate, self-contained guides:
+Choose the arrangement that suits the comparison. Each option has a self-contained guide.
 
 | Option | Display | Usage and display guide |
 |---|---|---|
 | Benchmark table | Method rows, grouped metric columns, mixed marks and metadata. | [Benchmark table](benchmark-table.html) |
 | Criterion matrix | Criterion rows, method columns, coloured category strips and summary rows. | [Criterion matrix](criterion-matrix.html) |
 | Sectioned symbol plot | Dataset bands, repeated method rows, shared top metric labels and progressive symbols. | [Sectioned symbol plot](sectioned-symbols.html) |
+| Boxplot panels | Metric axes with quartiles, observed runs and numeric summary badges. | [Boxplot panels](boxplot-panels.html) |
+| Ridgeline panels | Density curves, scalar bars and summary squares on aligned method rows. | [Ridgeline panels](ridgeline-panels.html) |
 
-The scoring and reproducibility steps below apply to all three. Its worked example uses the benchmark table; the matrix and sectioned guides each build their own data and figure.
+The worked example below uses the benchmark table. For repeated measurements, store runs in numeric list columns and choose a distribution layout. BenchPlot scores distribution cells by their medians and retains the observations in `bench_data()`.
 
 ## 1. Identify the experimental unit
 

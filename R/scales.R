@@ -3,7 +3,7 @@
 #' @param group Target name of an existing group.
 #' @param palette Optional named palette or vector of colours in increasing
 #'   numeric order. Named sequential palettes run from dark at the low end to pale at the high end.
-#' @param reverse Reverse the displayed palette.
+#' @param reverse Reverse the fill palette, or map smaller size values to larger areas.
 #' @param palette_range Two increasing swatch indices from the named Brewer
 #'   palette in its original order. For example c(3, 8) excludes its extremes.
 #' @param mapping "discrete" samples the nearest palette swatch (the default).
@@ -56,8 +56,10 @@ bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL
 
 #' @rdname bench_scale_fill
 #' @export
-bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE, reset = FALSE) {
+bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE,
+                             reset = FALSE, reverse = FALSE) {
   scale <- scale_spec(group, "size", NULL, limits, breaks, title, show)
+  scale$reverse <- flag(reverse, "reverse")
   component_update(scale, setdiff(names(match.call())[-1L], c("group", "reset")), reset)
 }
 
@@ -149,7 +151,8 @@ train_scales <- function(plot, cells) {
         next
       }
       variable <- switch(a, fill = g$fill, size = g$size, length = g$length_by)
-      values <- cells[[variable]][cells$group == g$name & cells$metric %in% g$metrics[uses]]
+      field <- if (a == "size" && "size_value" %in% names(cells)) "size_value" else variable
+      values <- cells[[field]][cells$group == g$name & cells$metric %in% g$metrics[uses]]
       cfg <- plot$scales[[g$name]][[a]]
       n <- if (is.null(plot$section)) nrow(plot$data) else max(table(plot$data[[plot$section]]))
       domain <- scale_domain(values, variable, a, n, cfg$limits)
@@ -187,6 +190,8 @@ train_scales <- function(plot, cells) {
                          explicit_mapping = isTRUE(cfg$explicit_mapping), omit = omit, automatic = is.null(cfg$breaks),
                          title = cfg$title %or% heading,
                          show = cfg$show %or% (!redundant_length))
+      if (field != variable) specs[[a]]$field <- field
+      if (a == "size" && isTRUE(cfg$reverse)) specs[[a]]$reverse <- TRUE
     }
     if (!is.null(specs$size) && all(vapply(g$geoms, function(geom) geom$type == "square", logical(1)))) {
       specs$size$glyph <- "square"
@@ -199,6 +204,7 @@ train_scales <- function(plot, cells) {
         if (!is.null(specs$fill) && specs$fill$show && specs$size$show &&
             identical(specs$fill$variable, "normalized") &&
             identical(specs$size$variable, "normalized") &&
+            !isTRUE(specs$size$reverse) &&
             identical(specs$fill$domain, specs$size$domain) &&
             identical(specs$fill$breaks, specs$size$breaks) &&
             is.null(plot$scales[[g$name]]$fill$title) &&
@@ -227,10 +233,10 @@ train_scales <- function(plot, cells) {
 }
 
 mapped_fraction <- function(scale, value) {
-  if (isTRUE(all(scale$domain == 0)) && scale$aesthetic != "fill") {
-    return(ifelse(is.na(value), NA_real_, 0))
-  }
-  fraction(value, scale$domain)
+  area <- if (isTRUE(all(scale$domain == 0)) && scale$aesthetic != "fill") {
+    ifelse(is.na(value), NA_real_, 0)
+  } else fraction(value, scale$domain)
+  if (isTRUE(scale$reverse)) 1 - area else area
 }
 
 mapped_colour <- function(scale, value) {

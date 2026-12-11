@@ -1,6 +1,6 @@
 # Design and implementation plan
 
-An input row identifies one evaluated method or configuration. Input columns hold measurements and metadata. BenchPlot exposes three independent plotting options: benchmark table, criterion matrix and sectioned symbol plot. They share a grammar and data model while giving display rows, columns, headers and legends different roles. The four original references informed the benchmark table option.
+An input row identifies one evaluated method or configuration. Input columns hold measurements and metadata. BenchPlot exposes five plotting options that share a grammar and data model. The four original references informed the benchmark table option.
 
 | Reference | Reading task | Design decision |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ An input row identifies one evaluated method or configuration. Input columns hol
 3. Train per-group scales and derive keys from the same domains and mappings used in cells.
 4. Allocate aligned rows, nested header spans and space for labels and guides. Render grid primitives and accept a user callback returning a grob.
 5. Export with device-specific writers. Install the built archive, render deterministic examples, check scoring edge cases and compare a reference SVG.
-6. Publish examples, a worked vignette, API documentation and automated package checks. Future work includes repeated-run uncertainty and paginated tables.
+6. Publish examples, a worked vignette, API documentation and automated package checks. Future work includes interval estimates and paginated tables.
 
 ## Dependencies
 
@@ -102,3 +102,15 @@ The correction suite checks all three layouts and guide placements, partial
 updates, explicit clearing/reset, retained raw data and import recovery. Public
 API replays also compare exported SVG colours and explicit labels. These are
 regression checks of a simulated first-use audit, not a human usability study.
+
+## Distribution panels (0.6.0)
+
+Boxplot and ridgeline layouts share the existing cell table, scales, geometry
+rendering and grid export. A numeric list column stores repeated runs. The cell
+table retains the input vectors and uses medians for scoring and ranking.
+Each distribution panel trains a raw axis across its methods or uses explicit
+metric bounds. Boxplots show quartiles, Tukey whiskers and observations.
+Ridgelines share a kernel bandwidth and height normalization within each metric.
+Scalar bars use the same trained length mapping for cells and panel ticks.
+Summary badges print raw numbers, and squares can map an independent input column
+to area with a reversible size scale.

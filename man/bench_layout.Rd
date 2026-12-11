@@ -5,7 +5,7 @@
 \title{Choose a benchmark plotting option}
 \usage{
 bench_layout(
-  type = c("table", "matrix", "sectioned"),
+  type = c("table", "matrix", "sectioned", "boxplot", "ridgeline"),
   title = NULL,
   strip_colours = NULL,
   section_fill = "#E5F5E0",
@@ -16,10 +16,12 @@ bench_layout(
 \item{type}{"table" retains the default grouped table. "matrix" puts metrics
 in rows and methods in columns, with top labels and row-group colour strips.
 "sectioned" puts datasets in stacked bands, methods in rows and metric
-labels at the top. Declare datasets with benchplot(section = ...).}
+labels at the top. Declare datasets with benchplot(section = ...).
+"boxplot" aligns horizontal boxplots and observations across metrics.
+"ridgeline" uses framed panels for densities, bars and summary marks.}
 
 \item{title}{Optional title over the left label column. NULL uses method_header
-for matrix layouts and leaves the sectioned corner empty.}
+for matrix and boxplot layouts and leaves the sectioned and ridgeline corners empty.}
 
 \item{strip_colours}{Optional named colours for matrix metric-group strips.
 Unspecified groups use their header_fill or a Brewer palette swatch.}
@@ -31,10 +33,12 @@ applying this component. Otherwise only explicitly supplied fields change.
 Explicit NULL clears an optional override.}
 }
 \value{
-A layout component. Existing geometry, scale, theme and export
-  components work with all three plotting options. Matrix layouts require
-  unsectioned data. Parent groups become additional strip tracks in a matrix;
-  sectioned layouts use dataset bands instead of metric group headers.
+A layout component. Only the sectioned layout accepts dataset sections.
+  Parent groups become extra strip tracks in a matrix. In a sectioned plot,
+  dataset bands replace metric group headers. In the two distribution layouts,
+  use [bench_geom_distribution()] for repeated observations and mix it with
+  scalar geometries such as bars, squares and [bench_geom_badge()]. Panel axes
+  use raw observations for distributions and the length scale for bars.
 }
 \description{
 Choose a benchmark plotting option
@@ -43,4 +47,8 @@ Choose a benchmark plotting option
 d <- data.frame(Method = c("A", "B"), Quality = c(.4, .9))
 p <- benchplot(d, "Method") + bench_group("Quality", "Quality", "square")
 p + bench_layout("matrix", title = "Criteria")
+d$Runs <- list(c(.3, .4, .6), c(.7, .9, .95))
+q <- benchplot(d, "Method") + bench_group("Quality", "Runs", geom = "distribution")
+q + bench_layout("boxplot")
+q + bench_layout("ridgeline")
 }

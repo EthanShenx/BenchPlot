@@ -1,6 +1,6 @@
-# API stability for BenchPlot 0.5
+# API stability for BenchPlot 0.6
 
-BenchPlot is pre-1.0. The 0.5 release fixes the current contract for its 26
+BenchPlot is pre-1.0. The 0.6 release records the current contract for its 28
 exported functions, their argument order/defaults and three registered S3 methods.
 Patch releases preserve this contract. A future minor release may change it,
 with migration guidance in NEWS; new functionality should prefer additive optional
@@ -16,7 +16,10 @@ promise that every internal object is stable.
   raw measurements, normalized utilities and ranks. `section` and `raw_text`
   appear when relevant. Use column names and cell identifiers; do not infer
   physical matrix positions or dataset bands from indices.
-* The table, matrix and sectioned options share encodings and scoring. Shapes,
+* All five layouts share encodings and scoring. Boxplot and ridgeline layouts accept
+  distributions stored as numeric list columns, which `bench_data()` reports as
+  medians with the original vectors in `samples`. Squares can map a separate
+  input column to size. Shapes,
   labels, palettes and guides follow their documented controls. Snapshot updates
   require an intentional visual-design change and review.
 * Adding scales, layouts or legends updates only explicitly supplied settings.

@@ -3,7 +3,7 @@ title: "Plot gallery"
 output: rmarkdown::html_document
 ---
 
-BenchPlot has three independent plotting options: [Benchmark table](benchmark-table.html), [Criterion matrix](criterion-matrix.html) and [Sectioned symbol plot](sectioned-symbols.html). Each linked guide covers usage and display separately. These six gallery examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
+These eight examples use fixed synthetic observations. Each figure is available as an editable SVG and a PDF, with a complete R script to reproduce it.
 
 ## Two test distributions
 
@@ -44,6 +44,18 @@ Plotting option: **Sectioned symbol plot**. Follow its [complete guide](sectione
 ![Two dataset sections with repeated method labels, shared angled metric labels and four compact bottom keys for blue, green, yellow and orange adaptive symbols](../reference/figures/sectioned-symbols.png)
 
 `benchplot(section = "Dataset")` scores each dataset separately and stacks its methods beneath a dataset band. `bench_geom_symbol()` becomes progressively squarer as scores improve, with intermediate rounded shapes throughout the scale. Symbol area grows continuously too. Compatible normalized colour and area mappings share a Worse-to-Better symbol key; independently mapped channels retain separate guides. [PDF](../reference/figures/sectioned-symbols.pdf) · [SVG](../reference/figures/sectioned-symbols.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/styles.R)
+
+## Observations and overall rank
+
+![Horizontal coloured boxplots with individual run dots and matching rank badges](../reference/figures/benchmark-boxplots.png)
+
+Methods share row positions across four metrics. The boxes show quartiles and points show individual runs. The badge summarises rank across the displayed metrics and runs. [Guide](boxplot-panels.html) · [PDF](../reference/figures/benchmark-boxplots.pdf) · [SVG](../reference/figures/benchmark-boxplots.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/distribution-panels.R)
+
+## Distributions and holdout performance
+
+![Framed ridge and bar panels next to rank squares with separate colour and area keys](../reference/figures/benchmark-ridgelines.png)
+
+Each distribution metric has its own sequential palette, with darker ridges for higher medians. Bars show raw holdout scores. Square colour shows mean rank, and square area grows as rank variability decreases. [Guide](ridgeline-panels.html) · [PDF](../reference/figures/benchmark-ridgelines.pdf) · [SVG](../reference/figures/benchmark-ridgelines.svg) · [R script](https://github.com/EthanShenx/BenchPlot/blob/main/inst/examples/distribution-panels.R)
 
 ## Reproduce a figure
 

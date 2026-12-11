@@ -78,6 +78,10 @@ guide_layout <- function(guides, width, ncol, fs, measure, row_h) {
 
 build_layout <- function(plot) {
   type <- plot$layout$type %or% "table"
+  if (type %in% c("boxplot", "ridgeline")) return(build_panel_layout(plot, type))
+  if (any(vapply(plot$groups, function(g) {
+    any(vapply(g$geoms, function(geom) geom$type == "distribution", logical(1)))
+  }, logical(1)))) abort("Distribution geometry requires bench_layout('boxplot') or bench_layout('ridgeline').")
   if (type != "table") return(build_style_layout(plot))
   if (!is.null(plot$section)) abort("Use the sectioned layout for data with sections.")
   build_table_layout(plot)
@@ -156,7 +160,7 @@ build_table_layout <- function(plot) {
           text_columns[[k]]$label[!is.na(source)] <- cell_values(source[!is.na(source)], geom, th)
         }
         value_w[k] <- measure(text_columns[[k]]$label)
-      } else if (geom$labels || geom$type == "rank") {
+      } else if (geom$labels || geom$type %in% c("rank", "badge")) {
         value_w[k] <- measure(c(cell_values(txt, geom, th), th$na_label))
       }
       if (geom$type == "icon") {
@@ -176,6 +180,7 @@ build_table_layout <- function(plot) {
         widths[k] <- max(widths[k], mark_w + if (outside_values[k]) value_w[k] + 1.6 else 0)
       }
       if (geom$type %in% c("text", "rank")) widths[k] <- max(widths[k], value_w[k] + 1.2)
+      if (geom$type == "badge") widths[k] <- max(widths[k], value_w[k] + 2)
     }
     needed <- measure(g$name) + 1.8
     widths[idx] <- widths[idx] + max(0, needed - sum(widths[idx])) / length(idx)
