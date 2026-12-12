@@ -292,8 +292,9 @@ def validate_site(root):
     home = pages[(root / "index.html").resolve()]
     cards = home.select("#example-figures .benchplot-figures__list > li")
     layouts = Counter(card.get("data-layout") for card in cards)
-    if layouts != Counter(dict.fromkeys(("table", "matrix", "sectioned", "boxplot", "ridgeline", "dotgrid"), 2)):
-        raise ValueError("The homepage must contain two figures for each of the six layouts.")
+    expected_layouts = Counter(table=2, matrix=2, sectioned=4, boxplot=2, ridgeline=2, dotgrid=2)
+    if layouts != expected_layouts:
+        raise ValueError(f"Unexpected homepage figures by layout: {dict(layouts)}")
     if len({img.get("src") for card in cards for img in card.select("img")}) != len(cards):
         raise ValueError("Every homepage example must show a distinct figure.")
     nav = home.select_one("nav.bd-links")
@@ -317,8 +318,9 @@ def validate_site(root):
                         "display-options", "legends", "export"):
             if guide.find(id=section) is None:
                 raise ValueError(f"Missing {section} in plotting guide: {route}")
-        if len(guide.select("article img")) != 2:
-            raise ValueError(f"Plotting guide requires a main plot and display example: {route}")
+        for section in ("create-the-plot", "display-options"):
+            if len(guide.find(id=section).select("img")) != 1:
+                raise ValueError(f"Expected one figure in {section}: {route}")
     customization = pages[(root / "articles/customization.html").resolve()]
     with Path("tools/docs-coverage.csv").open() as file:
         recipes = {row["section"] for row in csv.DictReader(file)}

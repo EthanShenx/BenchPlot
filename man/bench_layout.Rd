@@ -9,7 +9,13 @@ bench_layout(
   title = NULL,
   strip_colours = NULL,
   section_fill = "#E5F5E0",
-  reset = FALSE
+  reset = FALSE,
+  section_labels = c("band", "left", "none"),
+  metric_labels = c("top", "bottom"),
+  group_headers = c("none", "text", "fill"),
+  group_rules = c("none", "solid", "dashed"),
+  metadata_headers = FALSE,
+  section_colours = NULL
 )
 }
 \arguments{
@@ -34,11 +40,28 @@ Unspecified groups use their header_fill or a Brewer palette swatch.}
 \item{reset}{Replace previous layout settings with constructor defaults before
 applying this component. Otherwise only explicitly supplied fields change.
 Explicit NULL clears an optional override.}
+
+\item{section_labels}{Sectioned layout only. Use full-width `"band"` labels,
+a `"left"` column beside the methods, or `"none"` to omit dataset labels.
+Use `"none"` for a single unsectioned panel.}
+
+\item{metric_labels}{Place sectioned metric labels at the `"top"` or `"bottom"`.}
+
+\item{group_headers}{Sectioned layout only. Show group names as `"text"`,
+with a palette-derived `"fill"`, or omit them with `"none"`.}
+
+\item{group_rules}{Sectioned layout only. Draw `"solid"` or `"dashed"`
+vertical rules at the starts of metric groups, or use `"none"`.}
+
+\item{metadata_headers}{Show sectioned annotation column names at the same
+edge and angle as metric labels. Use `title` for the method column.}
+
+\item{section_colours}{Optional named colours for dataset labels when
+`section_labels = "left"`. Unspecified datasets use the theme ink.}
 }
 \value{
 A layout component. Only the sectioned layout accepts dataset sections.
-  Parent groups become extra strip tracks in a matrix. In a sectioned plot,
-  dataset bands replace metric group headers. In the two distribution layouts,
+  Parent groups become extra strip tracks in a matrix. In the two distribution layouts,
   use [bench_geom_distribution()] for repeated observations and mix it with
   scalar geometries such as bars, squares and [bench_geom_badge()]. Panel axes
   use raw observations for distributions and the length scale for bars.

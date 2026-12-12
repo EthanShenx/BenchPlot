@@ -685,6 +685,72 @@ local({
 })
 ```
 
+### Compact benchmark with rank colours
+
+Place annotation labels above the cells, draw dashed group rules, and omit the dataset band for a single panel. Rank governs fill while normalized score governs bubble area. A nonzero lower area keeps zero scores visible, and shorter bars add space between rows.
+
+```r
+q <- benchplot(d, "Method") + bench_annotation("Stage") +
+  bench_layout("sectioned", section_labels = "none", metadata_headers = TRUE,
+               group_rules = "dashed") +
+  bench_group("Accuracy", c("AUROC", "F1"), bench_geom_bubble(labels = FALSE),
+              bounds = quality_bounds[c("AUROC", "F1")], fill = "rank", palette = "Greens") +
+  bench_group("Resource use", "Time", bench_geom_bar(height = .55),
+    direction = "minimize", bounds = resource_bounds["Time"], palette = "Oranges") +
+  bench_scale_size("Accuracy", area_range = c(.07, .9), title = "Score") +
+  theme_bench(cell_width = 7, na_label = "-")
+```
+
+```{r option-compact-benchmark-with-rank-colours, echo=FALSE, fig.width=3.9282, fig.height=5.9450, fig.alt="Compact benchmark with rank colours: Default; Customized."}
+local({
+  q <- benchplot(d, "Method") + bench_annotation("Stage") +
+    bench_layout("sectioned", section_labels = "none", metadata_headers = TRUE,
+                 group_rules = "dashed") +
+    bench_group("Accuracy", c("AUROC", "F1"), bench_geom_bubble(labels = FALSE),
+                bounds = quality_bounds[c("AUROC", "F1")], fill = "rank", palette = "Greens") +
+    bench_group("Resource use", "Time", bench_geom_bar(height = .55),
+      direction = "minimize", bounds = resource_bounds["Time"], palette = "Oranges") +
+    bench_scale_size("Accuracy", area_range = c(.07, .9), title = "Score") +
+    theme_bench(cell_width = 7, na_label = "-")
+  draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
+})
+```
+
+### Dataset labels and rank badges
+
+Place dataset names to the left and metric labels at the bottom. Group titles sit above the metrics. Only top-three ranks are printed in bubbles, while every available overall rank appears in a square badge.
+
+```r
+q <- benchplot(section_data, "Method", section = "Dataset") +
+  bench_layout("sectioned", title = "Method", section_labels = "left",
+    metric_labels = "bottom", group_headers = "fill", group_rules = "solid",
+    section_colours = c(Simulation = "black", Experiment = "#225EA8")) +
+  bench_group("Accuracy", c("AUROC", "F1"),
+    bench_geom_bubble(labels = FALSE, rank_labels = 3),
+    bounds = quality_bounds[c("AUROC", "F1")]) +
+  bench_group("Rank", "Precision", bench_geom_rank(boxed = TRUE),
+    fill = "rank", palette = "RdYlGn", labels = "Precision rank") +
+  bench_legend(show = FALSE) +
+  theme_bench(cell_width = 8, na_label = "-", label_angle = 45)
+```
+
+```{r option-dataset-labels-and-rank-badges, echo=FALSE, fig.width=3.9282, fig.height=5.1726, fig.alt="Dataset labels and rank badges: Default; Customized."}
+local({
+  q <- benchplot(section_data, "Method", section = "Dataset") +
+    bench_layout("sectioned", title = "Method", section_labels = "left",
+      metric_labels = "bottom", group_headers = "fill", group_rules = "solid",
+      section_colours = c(Simulation = "black", Experiment = "#225EA8")) +
+    bench_group("Accuracy", c("AUROC", "F1"),
+      bench_geom_bubble(labels = FALSE, rank_labels = 3),
+      bounds = quality_bounds[c("AUROC", "F1")]) +
+    bench_group("Rank", "Precision", bench_geom_rank(boxed = TRUE),
+      fill = "rank", palette = "RdYlGn", labels = "Precision rank") +
+    bench_legend(show = FALSE) +
+    theme_bench(cell_width = 8, na_label = "-", label_angle = 45)
+  draw_panels(list("Default" = p, "Customized" = q), columns = 1L)
+})
+```
+
 ### Repeated runs and rank badges
 
 Supply one numeric vector of repeated observations per method. Method colours can link the boxes and badges, while the axis shows raw values. The badge prints a supplied number at the chosen precision.

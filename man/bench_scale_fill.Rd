@@ -26,7 +26,8 @@ bench_scale_size(
   title = NULL,
   show = TRUE,
   reset = FALSE,
-  reverse = FALSE
+  reverse = FALSE,
+  area_range = NULL
 )
 
 bench_scale_length(
@@ -70,6 +71,10 @@ palette in its original order. For example c(3, 8) excludes its extremes.}
 \item{reset}{Replace this channel's previous scale settings with constructor
 defaults. Otherwise only explicitly supplied fields change. Explicit NULL
 clears optional overrides such as limits, breaks, palette or title.}
+
+\item{area_range}{Optional pair of nondecreasing fractions in [0, 1] for
+the smallest and largest glyph areas. Equal endpoints give constant areas.
+The size guide uses the same range. NULL restores the full range.}
 
 \item{omit}{Optional pair of limits for an open interval omitted from the
 bar length axis. Supply values in the units of length_by (set it to "raw"

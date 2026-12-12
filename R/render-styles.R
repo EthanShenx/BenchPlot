@@ -45,6 +45,15 @@ draw_style <- function(plot, l, zoom) {
       radius = th$header_radius %or% 0)
     label(band$label, l$body_left + l$table_w / 2, band$y + band$h / 2, col = contrast_ink(fill))
   }
+  for (heading in l$group_headers) {
+    fill <- heading$fill
+    if (!is.null(fill)) rect(heading$x + .08, heading$y, heading$w - .16,
+      heading$h - .22, fill, radius = th$header_radius %or% 0)
+    label(heading$label, heading$x + heading$w / 2, heading$y + heading$h / 2,
+      col = if (is.null(fill)) th$ink else contrast_ink(fill))
+  }
+  for (section in l$side_labels) label(section$label, l$side_x, section$y, col = section$col)
+  if (!is.null(l$section_heading)) label(l$section_heading, l$side_x, l$top - l$row_h / 2)
   for (strip in l$strips) rect(strip$x, strip$y, strip$w, strip$h, strip$fill)
   if (!panels && !is.null(l[["title"]])) {
     box <- l$title_box
@@ -56,6 +65,9 @@ draw_style <- function(plot, l, zoom) {
     just = c(l$axis$just[i], .5), rot = (l$axis_angles[i] %or% th$label_angle) %% 360)
   for (i in seq_along(l$row_labels)) label(l$row_labels[i], l$row_label_x,
     l$row_label_y[i], just = "right")
+  for (y in l$section_rules) rule(l$side_x, y, l$body_left + l$table_w, y)
+  if (length(l$group_headers)) rule(l$body_left, l$top, l$body_left + l$table_w, l$top)
+  for (x in l$group_rules) rule(x, l$top, x, l$bottom, l$style$group_rules)
   for (pos in l$metadata_positions) for (i in seq_len(nrow(pos))) {
     j <- pos$j[i]
     r <- pos$r[i]
@@ -102,7 +114,7 @@ draw_style <- function(plot, l, zoom) {
     }
     fill <- if ("fill" %in% geom$channels) mapped_colour(scales$fill, cell[[scales$fill$variable]]) else NA
     area <- if ("size" %in% geom$channels) {
-      mapped_fraction(scales$size, cell[[scales$size$field %or% scales$size$variable]])
+      mapped_area(scales$size, cell[[scales$size$field %or% scales$size$variable]])
     } else NA_real_
     length <- if ("length" %in% geom$channels) mapped_fraction(scales$length, cell[[scales$length$variable]]) else NA_real_
     label_space <- if (isTRUE(l$outside_values[k])) l$value_w[k] + .8 else 0
@@ -114,7 +126,7 @@ draw_style <- function(plot, l, zoom) {
         else if (side > 0) rect(cx - side / 2, y - side / 2, side, side, fill)
       },
       symbol = draw_symbol(cx, y, area, fill, geom$threshold, l$row_h, rect, circle, th$ink),
-      bubble = circle(cx, y, area, fill),
+      bubble = draw_ranked_bubble(cell$rank, geom, area, fill, cx, y, circle, label),
       dot = {
         add(grid::circleGrob(native(cx), native(y), mm(l$dot_diameter / 2),
           gp = grid::gpar(fill = fill, col = NA)))
@@ -123,11 +135,12 @@ draw_style <- function(plot, l, zoom) {
       heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92, fill, th$ink),
       bar = {
         track <- w - .24 - label_space
-        bar_h <- l$row_h * if (l$type == "dotgrid") .52 else if (panels) .72 else .92
+        default_height <- if (l$type == "dotgrid") .52 else if (panels) .72 else .92
+        bar_h <- l$row_h * (geom$height %or% default_height)
         draw_bar(scales$length, cell[[scales$length$variable]], x0 + .12, y - bar_h / 2,
           track, bar_h, fill, if (panels) NA else th$ink, rect, rule, geom$radius %or% 0)
       },
-      rank = label(format_value(cell$rank, th$digits), cx, y),
+      rank = draw_rank(cell$rank, geom, fill, cx, y, l, k, rect, label),
       badge = draw_badge(cell, geom, fill, cx, y, l, k, rect, label),
       distribution = draw_distribution(panel$marks[[entry$row]], panel, cell, geom,
         fill, y, l, zoom, add, mm, rect, rule),

@@ -146,7 +146,8 @@ draw_table <- function(plot, l, zoom) {
       for (a in intersect(c("size", "length"), geom$channels)) {
         key <- if (a == "size") "area" else "length"
         field <- scales[[a]]$field %or% scales[[a]]$variable
-        if (length(drawn)) cells[[key]][drawn] <- mapped_fraction(scales[[a]], cells[[field]][drawn])
+        map <- if (a == "size") mapped_area else mapped_fraction
+        if (length(drawn)) cells[[key]][drawn] <- map(scales[[a]], cells[[field]][drawn])
       }
       x0 <- l$left[k]
       w <- l$widths[k]
@@ -174,10 +175,12 @@ draw_table <- function(plot, l, zoom) {
         switch(geom$type,
           bar = {
             track <- w - .24 - label_space
-            draw_bar(scales$length, cells[[scales$length$variable]][r], x0 + .12, y - l$row_h * .46,
-                     track, l$row_h * .92, cells$fill[r], th$ink, rect, rule, geom$radius %or% 0)
+            bar_h <- l$row_h * (geom$height %or% .92)
+            draw_bar(scales$length, cells[[scales$length$variable]][r], x0 + .12, y - bar_h / 2,
+                     track, bar_h, cells$fill[r], th$ink, rect, rule, geom$radius %or% 0)
           },
-          bubble = circle(cx, y, cells$area[r], cells$fill[r]),
+          bubble = draw_ranked_bubble(cells$rank[r], geom, cells$area[r], cells$fill[r],
+                                     cx, y, circle, label),
           square = {
             side <- l$row_h * .92 * sqrt(cells$area[r])
             if (side > 0) rect(cx - side / 2, y - side / 2, side, side, cells$fill[r])
@@ -186,7 +189,7 @@ draw_table <- function(plot, l, zoom) {
                                l$row_h, rect, circle, th$ink),
           heatmap = rect(x0 + .12, y - l$row_h * .46, w - .24, l$row_h * .92,
                          cells$fill[r], th$ink),
-          rank = label(format_value(cells$rank[r], th$digits), cx, y),
+          rank = draw_rank(cells$rank[r], geom, cells$fill[r], cx, y, l, k, rect, label),
           badge = draw_badge(cells[r, ], geom, cells$fill[r], cx, y, l, k, rect, label),
           custom = {
             cell <- as.list(cells[r, , drop = FALSE])
@@ -229,4 +232,24 @@ draw_table <- function(plot, l, zoom) {
   if (th$border) rect(l$left[1], l$top, l$table_w, l$bottom - l$top, NA, th$line)
   draw_guides(l, rect, label, circle, rule)
   shapes
+}
+
+draw_ranked_bubble <- function(rank, geom, area, fill, x, y, circle, label) {
+  circle(x, y, area, fill)
+  if (!is.null(geom$rank_labels) && rank <= geom$rank_labels && area > 0) {
+    value <- format_value(rank, 4)
+    label(value, x, y, size = min(.85, 1.3 * sqrt(area) / max(1, nchar(value) / 1.4)),
+          col = contrast_ink(fill))
+  }
+}
+
+draw_rank <- function(rank, geom, fill, x, y, l, column, rect, label) {
+  value <- format_value(rank, l$th$digits)
+  if (!isTRUE(geom$boxed)) {
+    label(value, x, y)
+    return(invisible(NULL))
+  }
+  side <- l$row_h * .78
+  rect(x - side / 2, y - side / 2, side, side, fill, l$th$ink)
+  label(value, x, y, size = min(.85, side / (l$value_w[column] + .8)), col = contrast_ink(fill))
 }

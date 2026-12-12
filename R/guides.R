@@ -66,15 +66,16 @@ draw_guides <- function(l, rect, label, circle, rule) {
                       function(x, y, area, fill) circle(x, y, area * .78^2, fill), l$th$ink)
         }
       } else if (s$aesthetic == "size") {
-        for (i in seq_along(frac)) {
-          radius <- l$row_h * .46 * sqrt(frac[i])
+        area <- mapped_area(s, s$breaks)
+        for (i in seq_along(area)) {
+          radius <- l$row_h * .46 * sqrt(area[i])
           if (identical(s$glyph, "square")) {
-            side <- l$row_h * .92 * sqrt(frac[i])
+            side <- l$row_h * .92 * sqrt(area[i])
             if (side > 0) rect(xx[i] - side / 2, base - side, side, side, l$th$background, l$th$ink)
           } else if (!is.null(s$symbol_threshold)) {
-            draw_symbol(xx[i], base - l$row_h * .46, frac[i], l$th$background,
+            draw_symbol(xx[i], base - l$row_h * .46, area[i], l$th$background,
                         s$symbol_threshold, l$row_h, rect, circle, l$th$ink)
-          } else circle(xx[i], base - radius, frac[i], l$th$background)
+          } else circle(xx[i], base - radius, area[i], l$th$background)
         }
       } else {
         for (i in seq_along(frac)) {
@@ -90,7 +91,7 @@ draw_guides <- function(l, rect, label, circle, rule) {
 
 # Match the renderer, including the visible zero floor of adaptive symbols.
 guide_glyph_widths <- function(scale, row_h) {
-  area <- mapped_fraction(scale, scale$breaks)
+  area <- mapped_area(scale, scale$breaks)
   if (scale$aesthetic == "symbol") {
     symbol_dimensions(area, scale$symbol_threshold, row_h * .78)$side
   } else if (scale$aesthetic == "size") {

@@ -4,6 +4,9 @@
 #' @param palette Optional named palette or vector of colours in increasing
 #'   numeric order. Named sequential palettes run from dark at the low end to pale at the high end.
 #' @param reverse Reverse the fill palette, or map smaller size values to larger areas.
+#' @param area_range Optional pair of nondecreasing fractions in [0, 1] for
+#'   the smallest and largest glyph areas. Equal endpoints give constant areas.
+#'   The size guide uses the same range. NULL restores the full range.
 #' @param palette_range Two increasing swatch indices from the named Brewer
 #'   palette in its original order. For example c(3, 8) excludes its extremes.
 #' @param mapping "discrete" samples the nearest palette swatch (the default).
@@ -57,9 +60,16 @@ bench_scale_fill <- function(group, palette = NULL, limits = NULL, breaks = NULL
 #' @rdname bench_scale_fill
 #' @export
 bench_scale_size <- function(group, limits = NULL, breaks = NULL, title = NULL, show = TRUE,
-                             reset = FALSE, reverse = FALSE) {
+                             reset = FALSE, reverse = FALSE, area_range = NULL) {
+  if (!is.null(area_range)) {
+    numbers(area_range, "area_range")
+    if (length(area_range) != 2L || any(area_range < 0 | area_range > 1) ||
+        area_range[1] > area_range[2]) abort("area_range needs two nondecreasing fractions in [0, 1].")
+    if (all(area_range == c(0, 1))) area_range <- NULL
+  }
   scale <- scale_spec(group, "size", NULL, limits, breaks, title, show)
   scale$reverse <- flag(reverse, "reverse")
+  scale["area_range"] <- list(area_range)
   component_update(scale, setdiff(names(match.call())[-1L], c("group", "reset")), reset)
 }
 
@@ -192,6 +202,7 @@ train_scales <- function(plot, cells) {
                          show = cfg$show %or% (!redundant_length))
       if (field != variable) specs[[a]]$field <- field
       if (a == "size" && isTRUE(cfg$reverse)) specs[[a]]$reverse <- TRUE
+      if (a == "size" && !is.null(cfg$area_range)) specs[[a]]$area_range <- cfg$area_range
     }
     if (!is.null(specs$size) && all(vapply(g$geoms, function(geom) geom$type == "square", logical(1)))) {
       specs$size$glyph <- "square"
@@ -205,6 +216,7 @@ train_scales <- function(plot, cells) {
             identical(specs$fill$variable, "normalized") &&
             identical(specs$size$variable, "normalized") &&
             !isTRUE(specs$size$reverse) &&
+            is.null(specs$size$area_range) &&
             identical(specs$fill$domain, specs$size$domain) &&
             identical(specs$fill$breaks, specs$size$breaks) &&
             is.null(plot$scales[[g$name]]$fill$title) &&
@@ -237,6 +249,12 @@ mapped_fraction <- function(scale, value) {
     ifelse(is.na(value), NA_real_, 0)
   } else fraction(value, scale$domain)
   if (isTRUE(scale$reverse)) 1 - area else area
+}
+
+mapped_area <- function(scale, value) {
+  area <- mapped_fraction(scale, value)
+  range <- scale$area_range
+  if (is.null(range)) area else range[1] + diff(range) * area
 }
 
 mapped_colour <- function(scale, value) {

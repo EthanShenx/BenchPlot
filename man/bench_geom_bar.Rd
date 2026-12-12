@@ -15,10 +15,11 @@ bench_geom_bar(
   labels = FALSE,
   decimals = NULL,
   label_position = c("outside", "inside"),
-  radius = 0
+  radius = 0,
+  height = NULL
 )
 
-bench_geom_bubble(labels = TRUE, decimals = NULL)
+bench_geom_bubble(labels = TRUE, decimals = NULL, rank_labels = NULL)
 
 bench_geom_square(labels = FALSE, decimals = NULL, size_column = NULL)
 
@@ -28,7 +29,7 @@ bench_geom_heatmap()
 
 bench_geom_text(colours = NULL, binary = FALSE)
 
-bench_geom_rank()
+bench_geom_rank(boxed = FALSE)
 
 bench_geom_custom(draw, channels = character())
 }
@@ -41,6 +42,13 @@ bench_geom_custom(draw, channels = character())
 too short to contain its value, the value uses the outside position.}
 
 \item{radius}{Bar corner radius in mm, zero by default.}
+
+\item{height}{Optional bar height as a fraction of the row, in (0, 1].
+NULL uses the layout's default.}
+
+\item{rank_labels}{Optional positive integer. Centre ranks up to this cutoff
+in bubbles. Ranks are computed per metric and dataset, respecting direction
+and ties. Plotted bubbles can also show an adjacent raw value with `labels`.}
 
 \item{size_column}{Optional numeric input column for square area. The group
 selects its raw, normalized or ranked values through `size`. The displayed
@@ -60,6 +68,9 @@ Unmatched values and missing cells use the theme ink.}
 
 \item{binary}{Display logical, yes/no, 1/0 or +/- values as plus and minus
 signs. Matching is case-insensitive for binary conversion. NA stays missing.}
+
+\item{boxed}{Draw the calculated rank in a filled, square badge. Use the
+group's `fill = "rank"` to colour by rank or keep the default score fill.}
 
 \item{draw}{Function taking one list per cell and returning a grid grob in
 local [0, 1] viewport coordinates. The list contains the fields of

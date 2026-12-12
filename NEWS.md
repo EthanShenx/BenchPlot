@@ -1,5 +1,6 @@
 # BenchPlot 0.6.0
 
+* Customize compact benchmark tables with left-side dataset labels, top or bottom metric headings, category headers and group rules. Label top ranks inside bubbles, tune bubble area ranges and show ranks in square badges.
 * Add boxplot and ridgeline panel templates. Align repeated observations, scalar bars and summary cells on method rows with per-metric axes.
 * Add `bench_layout("dotgrid")` for labelled, equal-sized dots with angled metric headings and dashed row separators. BenchPlot now has six plotting templates.
 * Add `bench_geom_distribution()` for numeric run vectors and `bench_geom_badge()` for numeric summaries. `bench_data()` reports distribution medians and preserves the supplied run vectors.

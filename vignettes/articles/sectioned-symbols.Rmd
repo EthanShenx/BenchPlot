@@ -96,12 +96,15 @@ head(subset(bench_data(p), metric == "Time",
 
 ## Display options
 
-This option uses dataset title bands rather than method/metric-group header bands. A single set of top metric labels and guides serves all datasets.
+The default arrangement uses dataset title bands and shares metric labels and guides across datasets.
 
 | Control | Effect in a sectioned symbol plot |
 |---|---|
 | `benchplot(section = ...)` | Defines dataset identity and the partition used for scoring. |
 | `bench_layout("sectioned", section_fill = ...)` | Colours dataset title bands, with automatic contrasting text. |
+| `section_labels = "left"` or `"none"` | Moves dataset names beside the method rows or hides them. |
+| `metric_labels = "bottom"` | Places the shared metric labels below the last dataset. |
+| `group_headers`, `group_rules` | Add category titles or vertical group dividers. |
 | `theme_bench(header_radius = ...)` | Rounds dataset-band corners. |
 | `theme_bench(label_angle = ...)` | Rotates the **top metric labels**. |
 | `row_height`, `cell_width` | Set preferred method-row height and metric-column width. |
@@ -119,7 +122,7 @@ q
 
 To reach square corners earlier, use `bench_geom_symbol(threshold = .7)` when declaring a group. Roundness still decreases continuously before that point. Shape follows the mapped **size** channel: keep `size = "normalized"` when squareness should indicate better performance. Mapping size to rank makes larger rank numbers larger and squarer.
 
-`bench_annotation()` adds metadata columns beside method names, including text, binary signs or icons. `method_header_fill`, `group_header_fill` and `parent_header_fill` do not create the classic table headers in this option; use `section_fill` for the dataset bands. Group `parent` paths and `separators` do not add header bands or body rules here. Other cell geometries can be composed in selected groups using the same sectioned arrangement.
+`bench_annotation()` adds metadata columns beside method names, including text, binary signs or icons. `metadata_headers = TRUE` labels those annotation columns. Use `section_fill` for dataset bands, `group_headers = "fill"` for group headings, and `group_rules` for vertical dividers. Parent paths are used by the benchmark table and criterion matrix.
 
 The second figure edits `p` incrementally. Only explicitly supplied layout, scale, legend or theme fields change. For example, `p + bench_layout(title = "Methods")` preserves dataset-band colours and the sectioned option. `p + bench_legend(titles = c(Quality = "Quality utility"))` preserves the joint guide and its mappings. Use `title = NULL` to clear that override or `reset = TRUE` in a scale, layout or legend call to restore its defaults. To change a group's metrics or geometry, edit its original `bench_group()` declaration; adding the same group name does not replace it.
 
@@ -136,6 +139,32 @@ p + bench_scale_size("Quality", title = "Quality area")
 ```
 
 Changing to independent channels, different domains/breaks or explicit individual-channel titles produces separate guides. `bench_legend(titles = ...)` renames the combined guide without splitting it; the second figure demonstrates this. For example, colouring by rank while sizing by normalized score requires separate rank-colour and score-size keys. [Adaptive symbol geometry](customization.html#adaptive-symbol-geometry) illustrates progression controls; [Legends](customization.html#legends) covers placement and visibility.
+
+## Compact benchmark tables
+
+The package includes two runnable examples with simulated data. Open the R script at `system.file("examples", "compact-benchmarks.R", package = "BenchPlot")` to adapt the complete specifications.
+
+```{r compact-benchmarks-setup}
+source(system.file("examples", "compact-benchmarks.R", package = "BenchPlot"),
+       local = TRUE)
+compact <- compact_benchmarks()
+```
+
+### Rank colours and score areas
+
+Use `section_labels = "none"` with unsectioned data, `metadata_headers = TRUE` for the scenario label, and `group_rules = "dashed"` to divide the categories. The bubbles map rank to fill and normalized score to area. `bench_scale_size(area_range = ...)` keeps a visible mark at zero. Summary bars map utility to length and rank to fill.
+
+```{r compact-rank-colours, fig.width=8.4, fig.height=4.2, fig.alt="Compact benchmark grid with vertical metric headings, rank-coloured bubbles, squared summary bars, grey stripes and rank and area keys on the right."}
+compact$single
+```
+
+### Side labels and top ranks across datasets
+
+Use `section_labels = "left"` with a dataset column, `metric_labels = "bottom"` for angled labels below the table, and `group_headers = "fill"` for category titles. `bench_geom_bubble(rank_labels = 3, labels = FALSE)` prints the top ranks inside each metric’s bubbles. `bench_geom_rank(boxed = TRUE)` draws the overall rank as a square. Calculate the overall score explicitly and use that score for both its bar and its rank.
+
+```{r compact-ranked-datasets, fig.width=7.3, fig.height=6.1, fig.alt="Four datasets named in a left-hand column, with coloured metric categories above, angled labels below, numbers inside top-ranked bubbles, overall bars and rank squares."}
+compact$sectioned
+```
 
 ## Export
 
