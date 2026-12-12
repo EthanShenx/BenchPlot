@@ -15,31 +15,6 @@ install.packages("remotes")  # once
 remotes::install_github("EthanShenx/BenchPlot")
 ```
 
-## Your first benchmark
-
-```r
-library(BenchPlot)
-
-results <- data.frame(
-  Method  = c("Centroid", "Linear SVM", "Boosted trees"),
-  AUROC   = c(0.71, 0.82, 0.95),
-  F1      = c(0.65, 0.78, 0.86),
-  Seconds = c(2, 14, 44)
-)
-
-p <- benchplot(results, method = "Method") +
-  bench_group("Accuracy", c("AUROC", "F1"), geom = "bubble",
-              size = "raw", fill = "rank", palette = "Blues") +
-  bench_scale_size("Accuracy", limits = c(0, 1)) +
-  bench_group("Runtime", "Seconds", geom = bench_geom_bar(labels = TRUE),
-              direction = "minimize", length_by = "raw", palette = "Oranges")
-
-print(p)
-bench_save(p, "benchmark.pdf")  # .svg and .png also supported
-```
-
-Here, circle area shows the raw accuracy score, colour shows rank within each metric (1 is best), and bar length shows elapsed seconds. Use `bench_data(p)` to inspect raw values, direction-aware normalized scores and ranks side by side. Use `bench_aggregate()` to calculate a weighted composite explicitly.
-
 ## Gallery
 
 These 14 plots use synthetic data. Select a plot to open it at full size. [Documentation gallery](https://ethanshenx.github.io/BenchPlot/index.html#example-figures) · [Showcase R script](inst/examples/showcase.R) · [Compact benchmark R examples](inst/examples/compact-benchmarks.R)
@@ -109,6 +84,31 @@ Use `bench_layout("ridgeline")` to align densities with scalar metrics. Each dis
 ![Raw benchmark scores centred inside coloured dots with angled metric headings and dashed row separators](man/figures/benchmark-dot-grid.png)
 
 Use `bench_layout("dotgrid")` to show raw scores inside equal-sized dots alongside an optional column of overall-score bars. Colour shows relative performance within each metric. [Guide](vignettes/articles/dot-grid.Rmd) · [R script](inst/examples/dot-grid.R)
+
+## Your first benchmark
+
+```r
+library(BenchPlot)
+
+results <- data.frame(
+  Method  = c("Centroid", "Linear SVM", "Boosted trees"),
+  AUROC   = c(0.71, 0.82, 0.95),
+  F1      = c(0.65, 0.78, 0.86),
+  Seconds = c(2, 14, 44)
+)
+
+p <- benchplot(results, method = "Method") +
+  bench_group("Accuracy", c("AUROC", "F1"), geom = "bubble",
+              size = "raw", fill = "rank", palette = "Blues") +
+  bench_scale_size("Accuracy", limits = c(0, 1)) +
+  bench_group("Runtime", "Seconds", geom = bench_geom_bar(labels = TRUE),
+              direction = "minimize", length_by = "raw", palette = "Oranges")
+
+print(p)
+bench_save(p, "benchmark.pdf")  # .svg and .png also supported
+```
+
+Here, circle area shows the raw accuracy score, colour shows rank within each metric (1 is best), and bar length shows elapsed seconds. Use `bench_data(p)` to inspect raw values, direction-aware normalized scores and ranks side by side. Use `bench_aggregate()` to calculate a weighted composite explicitly.
 
 ## Customize the figure
 
