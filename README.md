@@ -42,7 +42,35 @@ Here, circle area shows the raw accuracy score, colour shows rank within each me
 
 ## Gallery
 
-Explore the [12 examples on the documentation homepage](https://ethanshenx.github.io/BenchPlot/index.html#example-figures), with two synthetic benchmarks for each layout. The [R source](inst/examples/showcase.R) reproduces every figure.
+These 14 plots use synthetic data. Select a plot to open it at full size. [Documentation gallery](https://ethanshenx.github.io/BenchPlot/index.html#example-figures) · [Showcase R script](inst/examples/showcase.R) · [Compact benchmark R examples](inst/examples/compact-benchmarks.R)
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="man/figures/showcase-search-under-load.png"><img src="man/figures/showcase-search-under-load.png" alt="Search methods with language logos, ranked retrieval bubbles and a broken latency axis." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-forecast-horizons.png"><img src="man/figures/showcase-forecast-horizons.png" alt="Error and training-time bars beside black sparklines with red points, rank labels and a coverage heatmap." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-developer-experience.png"><img src="man/figures/showcase-developer-experience.png" alt="Tools in columns with implementation logos, rubric squares, category strips and an overall score row." width="260"></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="man/figures/showcase-edge-inference.png"><img src="man/figures/showcase-edge-inference.png" alt="Holdout heatmaps, resource-headroom bars, engine logos and budget-utility symbols." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-classification-drift.png"><img src="man/figures/showcase-classification-drift.png" alt="Three dataset bands align classifier logos, progressive utility symbols and latency bars." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-solver-scale-up.png"><img src="man/figures/showcase-solver-scale-up.png" alt="Two problem sizes with efficiency heatmaps, residual-rank symbols and convergence labels." width="260"></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="man/figures/compact-rank-colours.png"><img src="man/figures/compact-rank-colours.png" alt="A compact benchmark table with rank-coloured bubbles, summary bars, vertical metric labels and guides on the right." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/compact-ranked-datasets.png"><img src="man/figures/compact-ranked-datasets.png" alt="Four datasets with names on the left, top-three ranks inside bubbles, overall bars and square rank badges." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-build-latency.png"><img src="man/figures/showcase-build-latency.png" alt="Boxplots for cold and warm builds and time saved, with language logos and rank badges." width="260"></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="man/figures/showcase-robust-regression.png"><img src="man/figures/showcase-robust-regression.png" alt="Boxplots and observed runs compare clean and corrupted target error, with median-change badges." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-image-compression.png"><img src="man/figures/showcase-image-compression.png" alt="Throughput and similarity densities with output-size bars and rank squares." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-request-bursts.png"><img src="man/figures/showcase-request-bursts.png" alt="Quiet and burst latency ridges with signed queueing changes, engine logos, completion bars and retry badges." width="260"></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="man/figures/showcase-clustering-agreement.png"><img src="man/figures/showcase-clustering-agreement.png" alt="Six labelled metric dots, implementation logos and a weighted utility bar for each method." width="260"></a></td>
+    <td align="center" width="33%"><a href="man/figures/showcase-route-planning.png"><img src="man/figures/showcase-route-planning.png" alt="Signed travel-time changes in blue and red dots alongside on-time and budget bars." width="260"></a></td>
+    <td width="33%"></td>
+  </tr>
+</table>
 
 The following examples also use synthetic data. Each script reproduces its figure.
 
